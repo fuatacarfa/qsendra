@@ -1,0 +1,48 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const base=process.env.APP_URL||'http://127.0.0.1:3120'
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']})
+ try{
+ const p=await b.newPage({viewport:{width:1440,height:940}})
+ p.setDefaultTimeout(13000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(String(e)))
+ for(const section of ['about','privacy','security','roadmap','github','docs']){
+ const response=await p.goto(base+'/'+section)
+ assert.equal(response.status(),200)
+ assert(await p.locator('main h1').count())
+ }
+ await p.goto(base,{waitUntil:'networkidle'})
+ await p.screenshot({path:'docs/home.png',fullPage:true})
+ await p.addInitScript(()=>{window.walletReads=0;Object.defineProperty(window,'ethereum',{get(){window.walletReads++;throw Error('Wallet access in demo')}})})
+ const requests=[]
+ p.on('request',r=>{if(r.resourceType()==='xhr'||r.resourceType()==='fetch'||!r.url().startsWith(base+'/'))requests.push(r.url())})
+ await p.getByText('Explore demo',{exact:true}).click()
+ await p.waitForSelector('button.row')
+ await p.evaluate(()=>document.fonts.ready)
+ await p.screenshot({path:'docs/demo.png',fullPage:true})
+ const initial=await p.locator('.money').first().innerText()
+ await p.getByText('Fill sample',{exact:true}).click()
+ assert.equal(await p.inputValue('#amount'),'0.01')
+ await p.locator('.transfer .primary').click()
+ await p.getByText('Simulate transfer',{exact:true}).click()
+ await p.getByText('Simulation complete').first().waitFor()
+ await p.waitForTimeout(500)
+ assert.notEqual(initial,await p.locator('.money').first().innerText())
+ const [file]=await Promise.all([p.waitForEvent('download'),p.getByText('Download receipt').click()])
+ assert.match(require('fs').readFileSync(await file.path()).subarray(0,5).toString(),/^%PDF-/)
+ await p.keyboard.press('Escape')
+ await p.waitForSelector('dialog',{state:'hidden'})
+ await p.getByText('Receive',{exact:true}).last().click()
+ await p.fill('.request input','0.01')
+ await p.waitForSelector('.qr')
+ await p.setViewportSize({width:390,height:844})
+ assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ await p.screenshot({path:'docs/receive.png',fullPage:true})
+ assert.equal(await p.evaluate(()=>window.walletReads),0)
+ assert.deepEqual(requests,[])
+ assert.deepEqual(errors,[])
+ console.log('Six pages, send, receipt, balance change, receive and mobile passed. No wallet reads or external requests.')
+ }finally{await b.close()}
+})()

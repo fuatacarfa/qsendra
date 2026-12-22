@@ -1,0 +1,187 @@
+import { getAddress, parseEther, formatEther, ZeroAddress } from "ethers";
+export const chain = "0x4c18",
+  rpc = "https://rpc.testnet.qms.finance",
+  explorer = "https://testnet.qmsscan.io";
+export type Tx = {
+  from: string;
+  to: string;
+  hash: string;
+  amount: string;
+  time: number;
+  fee: string;
+  status: "Confirmed" | "Failed" | "Pending";
+  block?: number;
+};
+export const short = (x: string) => x.slice(0, 6) + "…" + x.slice(-4);
+export function address(s: string) {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(s) || s === ZeroAddress)
+    throw Error("Enter a valid, nonzero wallet address.");
+  return getAddress(s);
+}
+export function units(s: string) {
+  if (!/^\d{1,40}(\.\d{1,18})?$/.test(s) || parseEther(s) <= BigInt(0))
+    throw Error("Enter a positive amount with up to 18 decimal places.");
+  return parseEther(s);
+}
+export function payment(s: string) {
+  if (s.startsWith("0x")) return { to: address(s), amount: "" };
+  if (
+    s.length > 2048 ||
+    !s.startsWith(location.origin + location.pathname + "?") ||
+    /[\s#]/.test(s)
+  )
+    throw Error("Invalid payment link.");
+  const u = new URL(s);
+  const q = u.searchParams;
+  if (
+    u.username ||
+    u.password ||
+    q.getAll("to").length !== 1 ||
+    q.getAll("amount").length > 1 ||
+    Array.from(q.keys()).some((k) => k !== "to" && k !== "amount") ||
+    q.get("amount") === ""
+  )
+    throw Error("Invalid payment link.");
+  if (u.origin !== location.origin || u.pathname !== location.pathname)
+    throw Error("Use a Qsendra request or a wallet address.");
+  const amount = u.searchParams.get("amount") || "";
+  if (amount) units(amount);
+  return { amount, to: address(u.searchParams.get("to") || "") };
+}
+export function read<T>(key: string, fallback: T): T {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+export function save(key: string, data: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+export const request = (method: string, params: unknown[] = []) =>
+  (window as any).ethereum.request({ method, params });
+export async function connect() {
+  const [selected] = await request("eth_requestAccounts");
+  return address(selected);
+}
+export async function switchNetwork() {
+  await request("wallet_switchEthereumChain", [{ chainId: chain }]);
+}
+export async function addNetwork() {
+  await request("wallet_addEthereumChain", [
+    {
+      chainId: chain,
+      chainName: "QMS Testnet",
+      nativeCurrency: { name: "QMS", symbol: "QMS", decimals: 18 },
+      rpcUrls: [rpc],
+      blockExplorerUrls: [explorer],
+    },
+  ]);
+}
+export async function check(account: string) {
+  if (
+    (await request("eth_chainId")) !== chain ||
+    address((await request("eth_accounts"))[0]) !== account
+  )
+    throw Error("Wallet changed. Reconnect to QMS Testnet.");
+}
+export async function historyPage(account: string, cursor: string) {
+  const r = await fetch(
+    explorer +
+      "/api/v2/addresses/" +
+      address(account) +
+      "/transactions" +
+      cursor,
+    { signal: AbortSignal.timeout(12000) },
+  );
+  if (!r.ok) throw Error("Explorer unavailable");
+  const { items, next_page_params } = await r.json();
+  const rows: Tx[] = [];
+  for (const t of items) {
+    if (
+      !t.to?.hash ||
+      !/^0x[0-9a-f]{64}$/i.test(t.hash) ||
+      !t.timestamp ||
+      BigInt(t.value) <= BigInt(0)
+    )
+      continue;
+    const from = getAddress(t.from.hash),
+      to = getAddress(t.to.hash);
+    if (from !== account && to !== account) continue;
+    rows.push({
+      from,
+      to,
+      hash: t.hash,
+      time: Date.parse(t.timestamp),
+      amount: formatEther(t.value),
+      fee: t.fee?.value ? formatEther(t.fee.value) : "",
+      block: t.block_number ?? t.height,
+      status:
+        t.status === "ok"
+          ? "Confirmed"
+          : t.status === "error"
+            ? "Failed"
+            : "Pending",
+    });
+  }
+  return {
+    rows,
+    cursor: next_page_params ? "?" + new URLSearchParams(next_page_params) : "",
+  };
+}
+export async function verify(t: Tx): Promise<Tx> {
+  await check(t.from);
+  const r = await request("eth_getTransactionReceipt", [t.hash]);
+  if (!r) return t;
+  const tx = await request("eth_getTransactionByHash", [t.hash]);
+  if (
+    tx.hash !== t.hash ||
+    r.transactionHash !== t.hash ||
+    getAddress(tx.from) !== t.from ||
+    getAddress(tx.to) !== t.to ||
+    BigInt(tx.value) !== units(t.amount)
+  )
+    throw Error("Transaction mismatch");
+  const b = await request("eth_getBlockByNumber", [r.blockNumber, false]);
+  return {
+    ...t,
+    time: Number(b.timestamp) * 1000,
+    block: Number(r.blockNumber),
+    status: Number(r.status) === 1 ? "Confirmed" : "Failed",
+    fee: formatEther(
+      BigInt(r.gasUsed) * BigInt(r.effectiveGasPrice ?? tx.gasPrice),
+    ),
+  };
+}
+export function download(file: string, text: string, type = "text/plain") {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = file;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+export function receipt(t: Tx) {
+  return [
+    demo
+      ? "QSENDRA DEMO / SIMULATED RECEIPT / NO PAYMENT"
+      : "QSENDRA    /    TRANSFER RECEIPT",
+    "QMS Testnet · Chain 19480 · No monetary value",
+    t.status,
+    new Date(t.time).toISOString(),
+    "Amount: " + t.amount + " QMS",
+    "From: " + t.from,
+    "To: " + t.to,
+    "Network fee: " + (t.fee || "Unknown") + " QMS",
+    "Transaction: " + t.hash,
+    demo
+      ? "This record exists only in the simulation."
+      : explorer + "/tx/" + t.hash,
+  ].join("\n");
+}
+
+export const demo = process.env.QSENDRA_DEMO === "1";
