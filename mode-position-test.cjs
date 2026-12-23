@@ -10,6 +10,14 @@ const { chromium } = require("playwright"),
       ["", "/demo"].map(async (path) => {
         const p = await b.newPage();
         await p.goto(process.env.APP_URL + path, { waitUntil: "networkidle" });
+        assert.equal(await p.locator("header .network").count(), 0);
+        assert.equal(
+          await p
+            .locator(".modeTabs")
+            .getByText("QMS Testnet", { exact: true })
+            .count(),
+          1,
+        );
         return p;
       }),
     );

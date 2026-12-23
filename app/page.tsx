@@ -759,9 +759,6 @@ function Dashboard({
           </nav>
         )}
         <div className="flex">
-          <span className="network">
-            <QmsMark /> QMS Testnet
-          </span>
           <Language />
           {theme}
           <button
