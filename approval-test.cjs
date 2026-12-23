@@ -86,7 +86,7 @@ const assert = require("node:assert/strict"),
 
     for (let i = 0; i < 3; i++) {
       if (i === 2) {
-        await p.locator(".desk .tabs button").first().click();
+        await p.click(".markets>button");
         await input.fill("1");
       }
       await p.click(".desk .primary");
@@ -99,17 +99,12 @@ const assert = require("node:assert/strict"),
       assert.equal(sent.length, i);
       await p.check(".desk .consent input");
       await p.click(".desk .primary");
-      await p.waitForFunction(
-        () =>
-          document
-            .querySelector(".desk [role=status]")
-            .textContent.includes("onaylandı") ||
-          document.querySelector(".desk [role=status]").textContent ===
-            "Onaylandı",
-      );
-      console.log(await p.innerText(".desk [role=status]"), sent);
+      if (i === 0)
+        await p.waitForSelector(
+          ".desk[open] [role=status]:has-text('onaylandı')",
+        );
+      else await p.waitForSelector(".desk", { state: "hidden" });
     }
-    await p.keyboard.press("Escape");
     await p.waitForFunction(
       () =>
         document.querySelectorAll(".row:has(.marketAmounts) .Confirmed")

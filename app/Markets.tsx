@@ -47,7 +47,7 @@ export default function Markets({
   connecting: boolean;
   blocked: boolean;
   stop: () => void;
-  refresh: () => void;
+  refresh: (completed: boolean) => void;
 }) {
   const { tr } = useLanguage(),
     ref = useRef<HTMLDialogElement>(null);
@@ -94,16 +94,18 @@ export default function Markets({
             if (!demo) sessionStorage.removeItem(receiptKey);
           } catch {}
           track("");
-          refresh();
-          say(
-            result.status === "0x0"
-              ? "Failed"
-              : approvalStep
-                ? "Approval confirmed. Review the transaction again."
-                : demo
-                  ? "Simulation complete"
-                  : "Confirmed",
-          );
+          const completed = result.status === "0x1" && !approvalStep;
+          refresh(completed);
+          if (completed) {
+            say("");
+            ref.current?.close();
+          } else {
+            say(
+              result.status === "0x0"
+                ? "Failed"
+                : "Approval confirmed. Review the transaction again.",
+            );
+          }
           return;
         }
       } catch (e: any) {

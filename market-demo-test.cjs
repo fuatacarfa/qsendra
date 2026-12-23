@@ -22,18 +22,18 @@ const { chromium } = require("playwright"),
     );
     await p.goto(process.env.APP_URL + "/demo");
     const click = (s) => p.locator(s).first().click();
-    const submit = async () => {
+    const submit = async (approval = false) => {
       await click(".desk .primary");
       await p.check(".desk .consent input");
       await click(".desk .primary");
-      await p.waitForFunction(
-        () =>
-          !document.querySelector(".desk .consent") &&
-          /Simulation complete|Approval confirmed/.test(
-            document.querySelector(".desk [role=status]").textContent,
-          ),
-      );
-      console.log(await p.innerText(".desk [role=status]"));
+      if (approval) {
+        await p.waitForSelector(
+          ".desk[open] [role=status]:has-text('Approval confirmed')",
+        );
+      } else {
+        await p.waitForSelector(".desk", { state: "hidden" });
+        await p.waitForSelector("text=Simulation complete");
+      }
     };
     await click(".markets > button");
     await p.locator(".asset input").first().fill("1");
@@ -41,14 +41,16 @@ const { chromium } = require("playwright"),
       () => document.querySelectorAll(".asset input")[1].value,
     );
     await submit();
+    await click(".markets > button");
     await p.waitForFunction(() =>
       document.querySelector(".assetFunds").innerText.includes("247"),
     );
     console.log(await p.locator(".assetFunds").allTextContents());
     await p.locator(".desk .tabs button").last().click();
     await p.locator(".asset input").first().fill("2");
+    await submit(true);
     await submit();
-    await submit();
+    await click(".markets > button");
     await p.waitForFunction(() =>
       document.querySelector(".assetFunds").innerText.includes("245"),
     );

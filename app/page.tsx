@@ -733,7 +733,10 @@ function Dashboard({
           account={account}
           blocked={blocked || busy}
           stop={() => blockWallet(true)}
-          refresh={() => refresh((x) => x + 1)}
+          refresh={(completed) => {
+            refresh((x) => x + 1);
+            if (completed) say(demo ? "Simulation complete" : "Confirmed");
+          }}
           connect={() => show("Connect wallet")}
         />
       </div>
