@@ -1,6 +1,8 @@
 import { useLanguage } from "./Language";
 import {
   ArrowDownLeft,
+  Layers,
+  ArrowDownUp,
   ArrowUpRight,
   ArrowRight,
   ChevronRight,
@@ -50,11 +52,13 @@ export default function Activity({
     [days, setDays] = useState(0),
     [page, setPage] = useState(0);
   const sent = (t: Tx) => account === t.from;
+  const kind = (t: Tx) => t.market?.kind ?? (sent(t) ? "Sent" : "Received");
   const list = items.filter(
     (t) =>
-      (filter === "All" || sent(t) === (filter === "Sent")) &&
+      (filter === "All" || kind(t) === filter) &&
       (!days || Date.now() - t.time < days * 86400000) &&
-      (t.from + t.to + t.hash)
+      [t.from, t.to, t.hash, tr(kind(t)), t.market?.first, t.market?.second]
+        .join(" ")
         .toLowerCase()
         .includes(search.toLowerCase().trim()),
   );
@@ -71,7 +75,11 @@ export default function Activity({
             tr("Date") + " UTC",
             tr("From"),
             tr("To"),
-            tr("Amount") + " QMS",
+            tr("Type"),
+            tr("Amount"),
+            "Token",
+            tr("Quoted amounts"),
+            "Token 2",
             tr("Network fee") + " QMS",
             tr("Status"),
             tr(demo ? "Simulation ID" : "Transaction hash"),
@@ -81,7 +89,11 @@ export default function Activity({
             new Date(t.time).toISOString(),
             t.from,
             t.to,
+            tr(kind(t)),
             t.amount,
+            t.market?.first ?? "QMS",
+            t.market?.quote ?? "",
+            t.market?.second ?? "",
             t.fee,
             tr(t.status),
             t.hash,
@@ -115,7 +127,7 @@ export default function Activity({
         <>
           <div className="filters">
             <div className="tabs">
-              {["All", "Sent", "Received"].map((x) => (
+              {["All", "Sent", "Received", "Swap", "Liquidity"].map((x) => (
                 <button
                   key={x}
                   className={filter === x ? "active" : ""}
@@ -150,7 +162,7 @@ export default function Activity({
           </div>
           <div className="row labels">
             <span>{tr("Type")}</span>
-            <span>{tr("Address")}</span>
+            <span>{tr("Address / Pair")}</span>
             <span>{tr("Date and time · UTC")}</span>
             <span>{tr("Status")}</span>
             <span>{tr("Amount")}</span>
@@ -160,7 +172,12 @@ export default function Activity({
       {list.slice(start, start + (compact ? 3 : 8)).map((t) => (
         <button key={t.hash} className="row" onClick={() => open(t)}>
           <span>
-            {sent(t) ? (
+            {t.market ? (
+              <>
+                {t.market.kind === "Swap" ? <ArrowDownUp /> : <Layers />}
+                {tr(t.market.kind)}
+              </>
+            ) : sent(t) ? (
               <>
                 <ArrowUpRight />
                 {tr("Sent")}
@@ -172,28 +189,43 @@ export default function Activity({
               </>
             )}
           </span>
-          <span>{short(sent(t) ? t.to : t.from)}</span>
+          <span>
+            {t.market
+              ? t.market.first +
+                (t.market.kind === "Swap" ? " → " : " + ") +
+                t.market.second
+              : short(sent(t) ? t.to : t.from)}
+          </span>
           <span>{date(t.time, lang)}</span>
           <span className={t.status}>{tr(t.status)}</span>
           <span>
-            {t.status === "Failed" ? "" : sent(t) ? "−" : "+"}
-            {display(t.amount)} QMS
+            {t.market ? (
+              <b className="marketAmounts">
+                {display(t.amount)} {t.market.first}
+                <small>
+                  ≈ {display(t.market.quote)} {t.market.second}
+                </small>
+              </b>
+            ) : (
+              <>
+                {t.status === "Failed" ? "" : sent(t) ? "−" : "+"}
+                {display(t.amount)} QMS
+              </>
+            )}
           </span>
           {!compact && <ChevronRight />}
         </button>
       ))}
       {!list.length && (
         <p>
-          {notice === "Syncing…"
-            ? tr(notice)
-            : tr("No matching QMS transfers.")}
+          {notice === "Syncing…" ? tr(notice) : tr("No matching activity.")}
         </p>
       )}
       <div className="line meta">
         <small>
           {tr(notice)}
           {!compact &&
-            " " + tr("· Filters and export apply to loaded transfers.")}
+            " " + tr("· Filters and export apply to loaded activity.")}
         </small>
         {!compact && (
           <div className="flex">

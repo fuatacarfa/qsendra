@@ -53,6 +53,30 @@ const { chromium } = require("playwright"),
       document.querySelector(".assetFunds").innerText.includes("245"),
     );
     console.log(await p.locator(".assetFunds").allTextContents());
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(".row .marketAmounts");
+    assert.equal(await p.locator(".row .marketAmounts").count(), 2);
+    await p.locator("header nav button").nth(1).click();
+    await p.waitForFunction(
+      () =>
+        document.querySelectorAll(".row:has(.marketAmounts) .Confirmed")
+          .length === 2,
+    );
+    for (const kind of ["Swap", "Liquidity"]) {
+      await p.locator(".filters .tabs button", { hasText: kind }).click();
+      assert.equal(await p.locator("button.row").count(), 1);
+      await click("button.row");
+      await p.waitForSelector(".marketSummary");
+      assert.match(await p.innerText(".marketSummary"), /tQMS.*USDT/);
+      await p.keyboard.press("Escape");
+    }
+    await click(".filters .tabs button");
+    if (process.env.CAPTURE) {
+      await p.setViewportSize({ width: 1440, height: 1000 });
+      await p.mouse.move(1, 1);
+      await p.waitForTimeout(600);
+      await p.screenshot({ path: "docs/activity.png", fullPage: true });
+    }
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

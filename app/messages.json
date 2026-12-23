@@ -1790,5 +1790,45 @@
     "模拟",
     "Simulasikan",
     "Смоделировать"
+  ],
+  "Swap": [
+    "Takas",
+    "Intercambio",
+    "Troca",
+    "兑换",
+    "Tukar",
+    "Обмен"
+  ],
+  "Quoted amounts": [
+    "Teklif edilen tutarlar",
+    "Importes cotizados",
+    "Valores cotados",
+    "报价金额",
+    "Jumlah estimasi",
+    "Суммы по котировке"
+  ],
+  "Address / Pair": [
+    "Adres / Parite",
+    "Dirección / Par",
+    "Endereço / Par",
+    "地址 / 币对",
+    "Alamat / Pasangan",
+    "Адрес / Пара"
+  ],
+  "No matching activity.": [
+    "Eşleşen işlem yok.",
+    "Sin coincidencias.",
+    "Nenhuma operação encontrada.",
+    "没有匹配的记录。",
+    "Tidak ada aktivitas yang cocok.",
+    "Операций не найдено."
+  ],
+  "· Filters and export apply to loaded activity.": [
+    "· Filtreler ve dışa aktarma yüklenen işlemleri kapsar.",
+    "· Solo se filtran y exportan los registros cargados.",
+    "· Filtros e exportação abrangem os registros carregados.",
+    "· 仅筛选和导出已加载的记录。",
+    "· Filter dan ekspor mencakup aktivitas yang dimuat.",
+    "· Фильтры и экспорт применяются к загруженным операциям."
   ]
 }

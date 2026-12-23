@@ -282,14 +282,20 @@ function Dashboard({
     }, 190);
     return () => clearTimeout(timer);
   }, [leaving]);
+  const sitePath = (path: string) =>
+    demo && typeof location !== "undefined" && location.protocol === "file:"
+      ? "https://qsendra.vercel.app" + path
+      : path;
   const dialog = useRef<HTMLDialogElement>(null);
   const localKey = "qs-tx-" + account,
     book = "qs-book-" + account;
   const items = Array.from(
     new Map(
-      [...local, ...remote, ...local.filter((t) => t.status !== "Pending")].map(
-        (t) => [t.hash, t],
-      ),
+      [
+        ...local,
+        ...remote,
+        ...local.filter((t) => t.market || t.status !== "Pending"),
+      ].map((t) => [t.hash.toLowerCase(), t]),
     ).values(),
   ).sort((a, b) => b.time - a.time);
   const draft = useRef("");
@@ -715,19 +721,14 @@ function Dashboard({
             <a href="/demo">{tr("Simulation")}</a>
           )}
         </div>
-        {demo && (
-          <a
-            className="walletEntry"
-            href={
-              location.protocol === "file:"
-                ? "https://qsendra.vercel.app/#wallet"
-                : "/#wallet"
-            }
-          >
-            {tr("Connect wallet")} <ArrowRight />
-          </a>
-        )}
         <Markets
+          record={(row) => {
+            const updated = [row, ...local.filter((t) => t.hash !== row.hash)];
+            if (!save(localKey, updated))
+              say("Local storage unavailable. Save the transaction hash.");
+            setLocal(updated);
+            refresh((x) => x + 1);
+          }}
           connecting={!!modal}
           account={account}
           blocked={blocked || busy}
@@ -759,13 +760,17 @@ function Dashboard({
         )}
         <div className="flex">
           <span className="network">
-            {!demo && <QmsMark />}
-            {demo ? tr("Simulation") : "QMS Testnet"}
+            <QmsMark /> QMS Testnet
           </span>
           <Language />
           {theme}
           <button
             className="account"
+            aria-haspopup="dialog"
+            aria-expanded={modal === (account ? "Wallet" : "Connect wallet")}
+            aria-label={
+              account ? tr("Wallet") + " " + short(account) : undefined
+            }
             disabled={busy}
             onClick={() => (account ? show("Wallet") : run(send))}
           >
@@ -988,8 +993,6 @@ function Dashboard({
                         {tr("Paste")}
                       </button>
                       <button
-                        hidden={demo}
-                        style={demo ? { display: "none" } : undefined}
                         title={tr("Scan QR")}
                         onClick={() => show("Scan QR code")}
                       >
@@ -1081,16 +1084,24 @@ function Dashboard({
       </main>
       <footer>
         <span>Qsendra · {demo ? tr("Simulation") : tr("Testnet only")}</span>
-        {!demo && (
-          <>
-            <a href="/about">{tr("About")}</a>
-            <a href="/security">{tr("Security")}</a>
-            <a href="/privacy">{tr("Privacy")}</a>
-            <a href="/docs">{tr("Docs")}</a>
-            <a href="/roadmap">{tr("Roadmap")}</a>
+        <a href={sitePath("/about")}>{tr("About")}</a>
+        <a href={sitePath("/security")}>{tr("Security")}</a>
+        <a href={sitePath("/privacy")}>{tr("Privacy")}</a>
+        <a href={sitePath("/docs")}>{tr("Docs")}</a>
+        <a href={sitePath("/roadmap")}>{tr("Roadmap")}</a>
 
-            <a href="https://github.com/fuatacarfa/qsendra">GitHub</a>
-          </>
+        <a href="https://github.com/fuatacarfa/qsendra">GitHub</a>
+        {demo && (
+          <a
+            className="walletEntry"
+            href={
+              location.protocol === "file:"
+                ? "https://qsendra.vercel.app/#wallet"
+                : "/#wallet"
+            }
+          >
+            {tr("Connect wallet")} <ArrowRight />
+          </a>
         )}
         {demo && (
           <button onClick={() => location.reload()}>
@@ -1229,7 +1240,7 @@ function Dashboard({
             </div>
             <div className="line walletStatus">
               <span className="network">
-                <QmsMark /> QMS Testnet
+                <QmsMark /> {demo ? tr("Simulation") : "QMS Testnet"}
               </span>
               <small>{tr("Chain ID 19480")}</small>
             </div>
@@ -1586,21 +1597,33 @@ function Dashboard({
         ) : (
           detail && (
             <>
-              <h1>
-                {detail.status === "Failed"
-                  ? ""
-                  : detail.from === account
-                    ? "−"
-                    : "+"}
-                {display(detail.amount)} QMS
-              </h1>
+              {detail.market ? (
+                <div className="marketSummary">
+                  <strong>{tr(detail.market.kind)}</strong>
+                  <p>
+                    {detail.amount} {detail.market.first}{" "}
+                    {detail.market.kind === "Swap" ? "→" : "+"}{" "}
+                    {detail.market.quote} {detail.market.second}
+                  </p>
+                  <small>{tr("Quoted amounts")}</small>
+                </div>
+              ) : (
+                <h1>
+                  {detail.status === "Failed"
+                    ? ""
+                    : detail.from === account
+                      ? "−"
+                      : "+"}
+                  {display(detail.amount)} QMS
+                </h1>
+              )}
               <span className={detail.status}>
                 {detail.status === "Confirmed" && <CheckCircle2 />}
                 {tr(detail.status)}
               </span>
               <dl>
                 {[
-                  ["Network", "QMS Testnet"],
+                  ["Network", demo ? tr("Simulation") : "QMS Testnet"],
                   [
                     "Date",
                     detail.time
@@ -1627,7 +1650,7 @@ function Dashboard({
                   </div>
                 ))}
               </dl>
-              {detail.status === "Confirmed" && (
+              {!detail.market && detail.status === "Confirmed" && (
                 <>
                   <Receipt key={detail.hash + lang} t={detail} />
                   <details className="receiptText" key={detail.hash}>

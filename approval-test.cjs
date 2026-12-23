@@ -109,6 +109,13 @@ const assert = require("node:assert/strict"),
       );
       console.log(await p.innerText(".desk [role=status]"), sent);
     }
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(
+      () =>
+        document.querySelectorAll(".row:has(.marketAmounts) .Confirmed")
+          .length === 2,
+    );
+    assert.equal(await p.locator(".marketAmounts").count(), 2);
     assert.deepEqual(sent, ["0x095ea7b3", "0xf305d719", "0x7ff36ab5"]);
   } finally {
     await b.close();

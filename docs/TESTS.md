@@ -7,6 +7,7 @@ export APP_URL=http://127.0.0.1:3120
 npm test
 node demo-test.cjs
 node modes-test.cjs
+node mode-position-test.cjs
 node theme-test.cjs
 node languages-test.cjs
 node receipt-test.cjs

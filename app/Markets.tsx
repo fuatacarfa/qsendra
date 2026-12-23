@@ -14,7 +14,7 @@ import {
   poolFor,
   decimals,
 } from "./qwap";
-import { demo, request, check, explorer, short } from "./payments";
+import { type Tx, demo, request, check, explorer, short } from "./payments";
 import { Layers } from "lucide-react";
 function TokenIcon({ symbol }: { symbol: string }) {
   return symbol === "tQMS" ? (
@@ -35,6 +35,7 @@ function TokenIcon({ symbol }: { symbol: string }) {
 export default function Markets({
   account,
   connect,
+  record,
   connecting,
   blocked,
   stop,
@@ -42,6 +43,7 @@ export default function Markets({
 }: {
   account: string;
   connect: () => void;
+  record: (tx: Tx) => void;
   connecting: boolean;
   blocked: boolean;
   stop: () => void;
@@ -224,6 +226,22 @@ export default function Markets({
       sign(!demo);
       const hash = await request("eth_sendTransaction", [quote.tx]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
+      if (!quote.approval)
+        record({
+          hash,
+          from: account,
+          to: router,
+          amount: values[0],
+          time: Date.now(),
+          status: "Pending",
+          fee: "",
+          market: {
+            kind: pool ? "Liquidity" : "Swap",
+            first: pair[0],
+            second: pair[1],
+            quote: quote.output,
+          },
+        });
       setApprovalStep(!!quote.approval);
       try {
         if (!demo)
@@ -276,7 +294,7 @@ export default function Markets({
   return (
     <div className="markets">
       <button onClick={() => open(false)}>
-        <ArrowDownUp /> Swap
+        <ArrowDownUp /> {tr("Swap")}
       </button>
       <button onClick={() => open(true)}>
         <Layers /> {tr("Liquidity")}
@@ -301,7 +319,7 @@ export default function Markets({
           }
         }}
         ref={ref}
-        aria-label={pool ? tr("Liquidity") : "Swap"}
+        aria-label={pool ? tr("Liquidity") : tr("Swap")}
         onClick={(e) => {
           if (!busy && !quote && !pending && e.target === ref.current)
             ref.current.close();
@@ -326,7 +344,7 @@ export default function Markets({
                 className={!pool ? "active" : ""}
                 onClick={() => tab(false)}
               >
-                Swap
+                {tr("Swap")}
               </button>
               <button
                 className={pool ? "active" : ""}

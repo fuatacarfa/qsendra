@@ -11,6 +11,12 @@ export type Tx = {
   fee: string;
   status: "Confirmed" | "Failed" | "Pending";
   block?: number;
+  market?: {
+    kind: "Swap" | "Liquidity";
+    first: string;
+    second: string;
+    quote: string;
+  };
 };
 export const short = (x: string) => x.slice(0, 6) + "…" + x.slice(-4);
 export function address(s: string) {
@@ -146,6 +152,24 @@ export async function verify(t: Tx): Promise<Tx> {
   await check(t.from);
   const r = await request("eth_getTransactionReceipt", [t.hash]);
   if (!r) return t;
+  if (t.market) {
+    if (
+      r.transactionHash?.toLowerCase() !== t.hash.toLowerCase() ||
+      (r.from && getAddress(r.from) !== t.from) ||
+      (r.to && getAddress(r.to) !== getAddress(t.to)) ||
+      !["0x0", "0x1"].includes(r.status)
+    )
+      throw Error("Transaction mismatch");
+    return {
+      ...t,
+      block: Number(r.blockNumber),
+      status: r.status === "0x1" ? "Confirmed" : "Failed",
+      fee:
+        r.gasUsed && r.effectiveGasPrice
+          ? formatEther(BigInt(r.gasUsed) * BigInt(r.effectiveGasPrice))
+          : "",
+    };
+  }
   const tx = await request("eth_getTransactionByHash", [t.hash]);
   if (
     tx.hash !== t.hash ||

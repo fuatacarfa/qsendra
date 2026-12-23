@@ -10,7 +10,25 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 ![Qsendra home](docs/home.png)
 
-![Simulated payment dashboard](docs/demo.png)
+## Payment dashboard
+
+![Qsendra simulation in dark mode](docs/payments-dark.png)
+
+[Light mode](docs/demo.png) · [Mobile home](docs/home390.png) · [Mobile dashboard](docs/demo390.png) · [QR payment request](docs/receive.png)
+
+## Wallet and markets
+
+These mobile screens use sample balances and pools in Simulation.
+
+| Wallet | Swap | Liquidity |
+| --- | --- | --- |
+| ![Wallet with sample address](docs/wallet.png) | ![Simulated tQMS swap](docs/swap.png) | ![Simulated liquidity contribution](docs/liquidity.png) |
+
+## Activity
+
+![Sample transfer, swap and liquidity history](docs/activity.png)
+
+Activity combines native payments with swaps and liquidity deposits submitted through Qsendra in this browser. Filter by type or search by token symbol. The second amount is the quote at review time. Check the explorer for final execution amounts. Token approvals are separate permissions and do not count as trades. Simulation history resets on reload.
 
 ## Try it in 90 seconds
 
@@ -20,8 +38,6 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 4. Select Receive, enter an amount and save the QR. Demo requests use the reserved qsendra.invalid domain. Never send assets to example addresses.
 5. Try Swap or Liquidity. Simulated pools use sample reserves, a constant-product formula and an illustrative 0.3% swap fee. Approval and deposit are separate steps. No real tokens or LP shares are issued.
 6. Reload to discard the simulation. A downloaded file or copied link stays on your device.
-
-[Testnet home](docs/home.png) · [Mobile payment request](docs/receive.png)
 
 ## Languages
 
@@ -45,7 +61,7 @@ A tester can exchange a QMS payment request with another developer and compare w
 | demo.cjs | Separate esbuild bundle, sample ledger, in-memory provider and storage |
 | app/[section]/page.tsx | About, security, privacy, documentation, roadmap and source pages |
 
-The live interface reads the injected wallet and uses the QMS Testnet explorer for top-level native transactions with positive values. This excludes internal transfers, token movements and zero-value calls. Filters and CSV apply to loaded rows. Explorer responses can be delayed, partial or unavailable. While connected, balance checks run every 12 seconds and visible activity refreshes every 20 seconds. A successful transaction receipt indicates inclusion, not finality.
+The live interface reads the injected wallet and uses the QMS Testnet explorer for top-level native transactions with positive values. The explorer feed excludes internal transfers, token movements and zero-value calls. Locally recorded market actions take precedence when hashes match. Filters and CSV apply to loaded rows. Explorer responses can be delayed, partial or unavailable. While connected, balance checks run every 12 seconds and visible activity refreshes every 20 seconds. A successful transaction receipt indicates inclusion, not finality.
 
 ## Local development
 
