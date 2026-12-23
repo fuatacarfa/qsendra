@@ -24,6 +24,7 @@ import {
   ScanLine,
   ArrowRight,
   ArrowUpRight,
+  Users,
   ChevronDown,
   Download,
   Grid2x2,
@@ -630,6 +631,33 @@ function Dashboard({
     setContacts(list);
     show("");
   }
+  const recipientBox = useRef<HTMLDivElement>(null);
+  const matches = contacts.filter((c) =>
+    [c.name, c.addr].some((v) =>
+      v.toLowerCase().includes(to.trim().toLowerCase()),
+    ),
+  );
+  const selectedContact = contacts.find(
+    (c) => c.addr.toLowerCase() === to.toLowerCase(),
+  );
+  function pickRecipient(value: string) {
+    chooseContact(false);
+    setTo(value);
+    setFee("");
+  }
+  useEffect(() => {
+    if (!choosing) return;
+    function outside(e: Event) {
+      if (!recipientBox.current?.contains(e.target as Node))
+        chooseContact(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [choosing]);
   const contactRows = (
     <>
       {" "}
@@ -646,11 +674,7 @@ function Dashboard({
           <button
             className="blue"
             onClick={() => {
-              if (choosing && page === "Overview") {
-                chooseContact(false);
-                setReceive(false);
-                setFee("");
-              } else tab(false);
+              tab(false);
               setTo(c.addr);
             }}
           >
@@ -944,38 +968,19 @@ function Dashboard({
               <section className="transfer">
                 <div className="tabs">
                   <button
-                    className={!choosing && !receive ? "active" : ""}
-                    onClick={() => {
-                      if (choosing) {
-                        chooseContact(false);
-                        setReceive(false);
-                      } else tab(false);
-                    }}
+                    className={!receive ? "active" : ""}
+                    onClick={() => tab(false)}
                   >
                     {tr("Send")}
                   </button>
                   <button
-                    className={!choosing && receive ? "active" : ""}
+                    className={receive ? "active" : ""}
                     onClick={() => tab(true)}
                   >
                     {tr("Receive")}
                   </button>
-                  <button
-                    className={choosing ? "active" : ""}
-                    onClick={() => chooseContact(true)}
-                  >
-                    {tr("Contacts")}
-                  </button>
                 </div>
-                {choosing ? (
-                  <div className="contactPicker">
-                    <button className="outline" onClick={() => contact()}>
-                      <Plus />
-                      {tr("Add contact")}
-                    </button>
-                    {contactRows}
-                  </div>
-                ) : receive ? (
+                {receive ? (
                   requestPanel
                 ) : (
                   <>
@@ -1012,38 +1017,109 @@ function Dashboard({
                       />
                       QMS
                     </div>
-                    <label htmlFor="recipient">{tr("Recipient")}</label>
-                    <div className="field">
-                      <input
-                        autoComplete="off"
-                        autoCorrect="off"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        id="recipient"
-                        placeholder={tr("Wallet address")}
-                        value={to}
-                        onChange={(e) => {
-                          const s = e.target.value.trim();
-                          if (/^https?:/.test(s)) decode(s);
-                          else setTo(s);
-                          setFee("");
-                        }}
-                      />
-                      <button
-                        onClick={() =>
-                          run(async () =>
-                            decode(await navigator.clipboard.readText()),
-                          )
-                        }
-                      >
-                        {tr("Paste")}
-                      </button>
-                      <button
-                        title={tr("Scan QR")}
-                        onClick={() => show("Scan QR code")}
-                      >
-                        <ScanLine />
-                      </button>
+                    <div
+                      ref={recipientBox}
+                      className="recipientBox"
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") chooseContact(false);
+                      }}
+                    >
+                      <label htmlFor="recipient">
+                        {tr("Recipient")}
+                        {selectedContact && (
+                          <strong> · {selectedContact.name}</strong>
+                        )}
+                      </label>
+                      <div className="field">
+                        <input
+                          autoComplete="off"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          id="recipient"
+                          onFocus={() => chooseContact(contacts.length > 0)}
+                          onClick={() => chooseContact(contacts.length > 0)}
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowDown" && choosing) {
+                              e.preventDefault();
+                              recipientBox.current
+                                ?.querySelector<HTMLButtonElement>(
+                                  ".contactPicker button",
+                                )
+                                ?.focus();
+                            }
+                          }}
+                          placeholder={tr("Wallet address")}
+                          value={to}
+                          onChange={(e) => {
+                            const s = e.target.value.trim();
+                            chooseContact(
+                              contacts.length > 0 &&
+                                !/^https?:|^0x[0-9a-f]{40}$/i.test(s),
+                            );
+                            if (/^https?:/.test(s)) decode(s);
+                            else setTo(s);
+                            setFee("");
+                          }}
+                        />
+                        <button
+                          className="recipientContacts"
+                          title={tr("Contacts")}
+                          aria-label={tr("Contacts")}
+                          aria-expanded={choosing}
+                          onClick={() => chooseContact(!choosing)}
+                        >
+                          <Users />
+                        </button>
+                        <button
+                          onClick={() =>
+                            run(async () => {
+                              chooseContact(false);
+                              decode(await navigator.clipboard.readText());
+                            })
+                          }
+                        >
+                          {tr("Paste")}
+                        </button>
+                        <button
+                          title={tr("Scan QR")}
+                          onClick={() => show("Scan QR code")}
+                        >
+                          <ScanLine />
+                        </button>
+                      </div>
+                      {choosing && (
+                        <div
+                          className="contactPicker"
+                          role="group"
+                          aria-label={tr("Contacts")}
+                        >
+                          {(selectedContact ? contacts : matches).map((c) => (
+                            <button
+                              key={c.addr}
+                              className="chooseRecipient"
+                              title={c.addr}
+                              onClick={() => pickRecipient(c.addr)}
+                            >
+                              <span>
+                                <strong>{c.name}</strong>
+                                <small>{short(c.addr)}</small>
+                              </span>
+                              <ArrowRight />
+                            </button>
+                          ))}
+                          <button
+                            className="blue addRecipient"
+                            onClick={() => {
+                              chooseContact(false);
+                              contact();
+                            }}
+                          >
+                            <Plus />
+                            {tr("Add contact")}
+                          </button>
+                        </div>
+                      )}
                     </div>
                     <div className="line">
                       <span>{tr("Network fee")}</span>
@@ -1499,6 +1575,7 @@ function Dashboard({
                     contacts.some((c) => c.addr === a && a !== editing)
                   )
                     throw Error("Enter a name and a unique address.");
+                  if (page === "Overview" && !editing) pickRecipient(a);
                   storeContacts([
                     ...contacts.filter((c) => c.addr !== editing),
                     { name: name.trim(), addr: a },

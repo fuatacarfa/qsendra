@@ -2726,23 +2726,73 @@ header .account:focus-visible {
   gap: clamp(10px, 2vw, 30px);
   flex-wrap: wrap;
 }
-.contactPicker {
-  padding: 20px 0;
-  max-height: 370px;
-  overflow: auto;
+.recipientBox {
+  position: relative;
+  min-width: 0;
 }
-.contactPicker .person {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 14px;
-}
-.contactPicker .person strong {
-  width: 100%;
+.recipientBox label strong {
+  color: var(--blue);
   overflow-wrap: anywhere;
 }
-.contactPicker .outline {
-  margin-bottom: 16px;
+.recipientBox .field {
+  gap: 12px;
+}
+.recipientBox .field input {
+  min-width: 0;
+}
+.recipientBox .field button {
+  min-height: 32px;
+  min-width: 24px;
+  justify-content: center;
+}
+.contactPicker {
+  position: absolute;
+  top: calc(100% + 5px);
+  inset-inline: 0;
+  z-index: 5;
+  max-height: min(275px, 42dvh);
+  overflow: auto;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #07173521;
+}
+.contactPicker button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.contactPicker button:hover,
+.contactPicker button:focus-visible {
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+}
+.contactPicker .chooseRecipient {
+  justify-content: space-between;
+  text-align: left;
+}
+.chooseRecipient span {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.chooseRecipient small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.chooseRecipient svg {
+  color: var(--blue);
+  flex: none;
+}
+@media (max-width: 480px) {
+  .recipientBox .field {
+    gap: 7px;
+  }
+  .recipientBox .field input {
+    font-size: 16px;
+  }
 }
 @media (max-width: 500px) {
   .grid .transfer .tabs {
