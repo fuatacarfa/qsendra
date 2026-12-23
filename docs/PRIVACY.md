@@ -7,3 +7,13 @@ The testnet tab remembers the selected public address in session storage (qs-act
 
 Qsendra Wallet keeps its encrypted testnet keystore in local browser storage. Optional passkey support stores a credential ID and a separately encrypted copy. No password, private key or backup is sent to the RPC. Public RPC requests include transaction parameters, addresses and signed transactions. A downloaded backup stays on the device until removed. Clearing browser data removes the local keystore. Preserve a separate password and backup first.
 The same-tab wallet view uses qs-vault-view in session storage for the public address and idle deadline. It expires after five minutes without interaction. Reloading does not extend that deadline. No password or signing key is stored in this entry.
+
+## Testnet analytics
+
+On the production domain, a final submission sends a digest of sender, destination, value and calldata before the wallet request. The server returns a signed checkpoint with the current QMS block height. The browser queues the checkpoint and transaction hash locally for retries. Successful reports and rejected records leave the queue. No reporting runs in simulation.
+
+The server verifies the transaction against the checkpoint and checks its receipt and block on chain 19480. The transaction must be included after the checkpoint and within 15 minutes of issuance. A private Vercel Blob store holds transaction hash, UTC block time, kind, native payment amount and a keyed sender pseudonym. The public page shows aggregate counts and recent explorer links. Public hashes can identify addresses. The display window is 7 or 30 UTC calendar days. Stored records may outlast the display window.
+
+Counts represent distinct sending addresses. No historical import, passive receipts, spending approvals or failed transactions are counted. Missing reports can cause undercounts. Attribution relies on the application submission flow. A public client can be imitated and the blockchain alone cannot prove which UI initiated an action. Receipt checks do not guarantee finality.
+
+Run `node analytics-test.cjs` for isolated verification tests. Production requires a private store with BLOB_READ_WRITE_TOKEN. Keep the token server-side. Rotating the token changes pseudonyms and invalidates pending checkpoints.

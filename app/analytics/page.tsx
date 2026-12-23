@@ -1,0 +1,223 @@
+"use client";
+import { useEffect, useState } from "react";
+import { RefreshCw, SunMoon, ArrowLeft } from "lucide-react";
+import { formatEther } from "ethers";
+import Language, { useLanguage } from "../Language";
+import Wordmark from "../Wordmark";
+import QmsMark from "../QmsMark";
+import { day, type aggregate } from "../metrics";
+import "./panel.css";
+
+export default function Analytics() {
+  const { tr, lang } = useLanguage();
+  const [days, range] = useState(30),
+    [tick, refresh] = useState(0),
+    [data, set] = useState<ReturnType<typeof aggregate> | null>(null),
+    [error, fail] = useState(false);
+  useEffect(() => {
+    const c = new AbortController();
+    fail(false);
+    set(null);
+    fetch("/api/analytics?days=" + days, { signal: c.signal })
+      .then((r) => r.json())
+      .then((v) => {
+        if (!c.signal.aborted) set(v);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) fail(true);
+      });
+    return () => c.abort();
+  }, [days, tick]);
+  const fmt = (time: number, full = false) =>
+    new Date(time).toLocaleString(lang, {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "short",
+      ...(full ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
+    });
+  const kinds = ["Transfers", "Swaps", "Liquidity deposits"].map(tr);
+  const amount = (wei: string) => {
+    const n = Number(formatEther(wei));
+    return n > 0 && n < 0.000001
+      ? "<0.000001"
+      : n.toLocaleString(lang, { maximumFractionDigits: 6 });
+  };
+  return (
+    <div className="app">
+      <div className="qsPanel">
+        <div className="paTop">
+          <a href="/" aria-label="Qsendra" className="logo">
+            <Wordmark />
+          </a>
+          <Language />
+          <button
+            title={tr("Switch theme")}
+            onClick={() => {
+              const root = document.documentElement;
+              const dark = root.dataset.theme !== "dark";
+              root.dataset.theme = dark ? "dark" : "light";
+              try {
+                localStorage.setItem("qs-theme", String(dark));
+              } catch {}
+            }}
+          >
+            <SunMoon />
+          </button>
+        </div>
+        <div className="paRow">
+          <a href="/">
+            <ArrowLeft /> {tr("Overview")}
+          </a>
+          <div className="paRange">
+            {[7, 30].map((n) => (
+              <button
+                key={n}
+                aria-pressed={days === n}
+                onClick={() => range(n)}
+              >
+                {n} {tr("days")}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="paHero">
+          <svg viewBox="0 0 600 320" aria-hidden="true">
+            {Array.from({ length: 80 }, (_, i) => (
+              <path
+                key={i}
+                d={`M0 ${330 + i} C260 ${270 - i * 5} 340 ${-220 + i * 8} 630 ${130 - i * 2}`}
+                fill="none"
+                stroke="#adceff"
+                strokeWidth=".7"
+              />
+            ))}
+          </svg>
+          <div>
+            <QmsMark /> QMS Testnet
+          </div>
+          <h1>{tr("Analytics")}</h1>
+          <p>
+            {tr(
+              "Confirmed transactions submitted through Qsendra. Simulation excluded.",
+            )}
+          </p>
+        </div>
+        <div className="paRow">
+          <span>
+            {data
+              ? fmt(data.start) + " – " + fmt(data.now, true) + " UTC"
+              : error
+                ? tr("Data unavailable")
+                : "…"}
+          </span>
+          <button title={tr("Refresh")} onClick={() => refresh(tick + 1)}>
+            <RefreshCw />
+          </button>
+        </div>
+        {data && (
+          <>
+            <div className="paNumbers">
+              {[
+                data.wallets,
+                data.total,
+                amount(data.volume),
+                data.counts[1],
+                data.counts[2],
+              ].map((n, i) => (
+                <div key={i}>
+                  <span>
+                    {
+                      [
+                        tr("Active wallets"),
+                        tr("Transactions"),
+                        tr("Payments") + " · tQMS",
+                        kinds[1],
+                        kinds[2],
+                      ][i]
+                    }
+                  </span>
+                  <strong
+                    title={i === 2 ? formatEther(data.volume) : undefined}
+                  >
+                    {n}
+                  </strong>
+                </div>
+              ))}
+            </div>
+            <div className="paGrid">
+              <div>
+                <h2>{tr("Daily transactions")}</h2>
+                <div className="paBars">
+                  {!data.total && (
+                    <p>{tr("No confirmed transactions in this period.")}</p>
+                  )}
+                  {data.daily.map((n, i) => (
+                    <div
+                      key={i}
+                      title={fmt(data.start + i * day) + " · " + n}
+                      style={{
+                        height: (100 * n) / Math.max(...data.daily, 1) + "%",
+                      }}
+                    >
+                      {!!n && <small>{n}</small>}
+                    </div>
+                  ))}
+                </div>
+                <div className="paRow">
+                  <span>{fmt(data.start)}</span>
+                  <span>{fmt(data.now)}</span>
+                </div>
+              </div>
+              <div>
+                <h2>{tr("Transaction mix")}</h2>
+                {kinds.map((name, i) => (
+                  <div key={i}>
+                    <div className="paRow">
+                      {name}
+                      <b>{data.counts[i]}</b>
+                    </div>
+                    <div className="paTrack">
+                      <div
+                        style={{
+                          width:
+                            (100 * data.counts[i]) / (data.total || 1) + "%",
+                          background: ["var(--blue)", "#9070ee", "#16aa91"][i],
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="paRecent">
+              <h2>{tr("Recent activity")}</h2>
+              {!data.total && (
+                <p>{tr("No confirmed transactions in this period.")}</p>
+              )}
+              {data.recent.map((r) => (
+                <a
+                  key={r.hash}
+                  href={"https://testnet.qmsscan.io/tx/" + r.hash}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <b>{kinds[r.kind]}</b>
+                  <span>{fmt(r.time, true)} UTC</span>
+                  <span>{!r.kind && amount(r.wei) + " tQMS"}</span>
+                  <code>
+                    {r.hash.slice(0, 8)}…{r.hash.slice(-6)} ↗
+                  </code>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+        <p>
+          {tr(
+            "Active wallets count distinct senders. Payments include direct transfers only. Tracking starts at launch and may miss transactions if reporting is interrupted.",
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}

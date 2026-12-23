@@ -1,0 +1,230 @@
+.qsPanel {
+  max-width: 1176px;
+  margin: auto;
+  padding: 0 5% 52px;
+  box-sizing: content-box;
+  font-variant-numeric: tabular-nums;
+}
+.paTop,
+.paRow,
+.paRow a,
+.paHero > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.paTop {
+  height: 80px;
+  border-bottom: 1px solid var(--line);
+}
+.paTop .logo {
+  margin-right: auto;
+}
+.paTop .wordmark {
+  width: 132px;
+}
+.paRow {
+  justify-content: space-between;
+  font-size: 14px;
+  margin: 22px 0;
+}
+.paRow a {
+  gap: 6px;
+}
+.paRange {
+  display: flex;
+  border-radius: 14px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.paRange button {
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+.paRange [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.paHero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 95% 120%, #446cf7, transparent 57%),
+    linear-gradient(120deg, #101320, #142956);
+  border-radius: 26px;
+  color: white;
+  padding: clamp(25px, 4vw, 54px);
+}
+.paHero > svg {
+  position: absolute;
+  width: 60%;
+  height: auto;
+  right: -3%;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.65;
+  z-index: -1;
+}
+.paHero > div {
+  font-size: 14px;
+  gap: 8px;
+}
+.paHero h1 {
+  font-size: clamp(36px, 5vw, 66px);
+  line-height: 1.13;
+  letter-spacing: -0.045em;
+  margin: 28px 0 12px;
+}
+.qsPanel p,
+.qsPanel span {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.paHero p {
+  margin: 0;
+  color: #e2eaff;
+  max-width: min(480px, 60%);
+  font-size: 16px;
+}
+.paNumbers,
+.paGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.paNumbers > div,
+.paGrid > div,
+.paRecent {
+  background: color-mix(in srgb, var(--bg), white 5%);
+  border: 1px solid color-mix(in srgb, var(--line) 67%, transparent);
+  border-radius: 20px;
+  padding: clamp(16px, 2vw, 26px);
+  overflow-wrap: anywhere;
+}
+html:not([data-theme="dark"])
+  .qsPanel
+  :is(.paNumbers > div, .paGrid > div, .paRecent) {
+  background: #fff;
+}
+.paNumbers > div {
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+}
+.paNumbers strong {
+  font-size: clamp(24px, 2.4vw, 36px);
+  letter-spacing: -0.04em;
+}
+.paNumbers > div:first-child strong {
+  color: var(--blue);
+}
+.paGrid {
+  grid-template-columns: 1.85fr 1fr;
+}
+.qsPanel h2 {
+  font-size: 19px;
+  margin: 0 0 20px;
+  letter-spacing: -0.025em;
+}
+.paBars {
+  height: 166px;
+  display: flex;
+  position: relative;
+  align-items: end;
+  justify-content: space-around;
+  background: repeating-linear-gradient(
+    0deg,
+    var(--line),
+    transparent 1px,
+    transparent 33px
+  );
+  margin-top: 32px;
+}
+.paBars > div {
+  background: var(--blue);
+  border-radius: 6px 6px 0 0;
+  width: 2.5%;
+  position: relative;
+}
+.paBars small {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 100%;
+  font-size: 11px;
+}
+.paBars p {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: 100%;
+  text-align: center;
+}
+.paGrid .paRow {
+  margin: 22px 0 10px;
+}
+.paTrack,
+.paTrack div {
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+  height: 6px;
+  border-radius: 4px;
+}
+.paRecent a {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  font-size: 14px;
+}
+.paRecent code {
+  color: var(--blue);
+  text-align: right;
+}
+@media (max-width: 860px) {
+  .paNumbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .paNumbers > div:nth-child(3) {
+    grid-column: span 2;
+  }
+  .paGrid {
+    grid-template-columns: 100%;
+  }
+  .paRecent a {
+    grid-template-columns: 1fr 1fr;
+  }
+  .paHero > svg {
+    opacity: 0.32;
+    width: 95%;
+  }
+  .paHero p {
+    max-width: 100%;
+  }
+  .paRange button {
+    padding: 7px 9px;
+  }
+  .paTop .wordmark {
+    width: 108px;
+  }
+  .paRow,
+  .paRecent span {
+    font-size: 12px;
+  }
+  .paRange button {
+    font-size: 11px;
+  }
+  .paRecent code {
+    font-size: 11px;
+  }
+  .paBars small {
+    font-size: 8px;
+  }
+}

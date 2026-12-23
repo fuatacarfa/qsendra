@@ -74,7 +74,7 @@ const guides: Record<
       ],
       [
         "Testnet activity",
-        "The wallet provider processes account and network requests. QMS Explorer receives the queried public address. Transfers are public. The hosting provider may process request metadata including IP address and request URLs.",
+        "The wallet provider processes account and network requests. QMS Explorer receives the queried public address. Transfers are public. Analytics matches a pre-submission digest, counts pseudonymous senders and publishes confirmed transaction links. The hosting provider may process request metadata including IP address and request URLs.",
       ],
       [
         "On your device",

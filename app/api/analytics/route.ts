@@ -1,0 +1,155 @@
+import { createHmac } from "node:crypto";
+import { list, put } from "@vercel/blob";
+import { aggregate, day, commitment, type Entry } from "../../metrics";
+import { abi, router, tokens } from "../../qwap";
+import { rpc, chain } from "../../payments";
+export const dynamic = "force-dynamic";
+const mac = (data: string) =>
+  createHmac("sha256", process.env.BLOB_READ_WRITE_TOKEN!)
+    .update("qs/1/" + data)
+    .digest("hex");
+const valid = (s: string) =>
+  typeof s === "string" && /^0x[a-f0-9]{64}$/.test(s);
+async function call(method: string, params: unknown[] = []) {
+  const res = await fetch(rpc, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(5500),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error || data.result === undefined) throw Error();
+  return data.result;
+}
+function classify(tx: any) {
+  if (tx.to.toLowerCase() !== router.toLowerCase())
+    return tx.input === "0x" &&
+      BigInt(tx.value) > BigInt(0) &&
+      BigInt(tx.to) !== BigInt(0)
+      ? 0
+      : -1;
+  const decoded = abi.parseTransaction({ data: tx.input });
+  if (!decoded) return -1;
+  const { name, args } = decoded;
+  if (args[args.length - 2].toLowerCase() !== tx.from.toLowerCase()) return -1;
+  const swap = name.startsWith("swapExact");
+  if (!swap && !name.startsWith("addLiquidity")) return -1;
+  const path: string[] = swap
+    ? args[args.length - 3]
+    : args.slice(0, name === "addLiquidity" ? 2 : 1);
+  if (
+    !path.every((a) =>
+      Object.values(tokens).some((b) => a.toLowerCase() === b.toLowerCase()),
+    )
+  )
+    return -1;
+  return swap ? 1 : 2;
+}
+const status = (status: number) => new Response(null, { status });
+export async function POST(req: Request) {
+  if (
+    req.headers.get("origin") !== "https://qsendra.vercel.app" ||
+    req.headers.get("content-type") !== "application/json" ||
+    Number(req.headers.get("content-length")) > 1024
+  )
+    return status(400);
+  try {
+    const { ticket, digest, hash: raw } = await req.json();
+    if (valid(digest)) {
+      const [network, head] = await Promise.all([
+        call("eth_chainId"),
+        call("eth_blockNumber"),
+      ]);
+      if (network !== chain || !Number.isSafeInteger(Number(head)))
+        return status(503);
+      const data = [digest, head, Date.now()].join(".");
+      return Response.json({ ticket: data + "." + mac(data) });
+    }
+    const hash = typeof raw === "string" && raw.toLowerCase();
+    if (!valid(hash) || typeof ticket !== "string") return status(400);
+    const [expected, head, at, sig] = ticket.split(".");
+    if (
+      !valid(expected) ||
+      mac([expected, head, at].join(".")) !== sig ||
+      Date.now() - Number(at) > day
+    )
+      return status(400);
+    const [network, receipt, tx] = await Promise.all([
+      call("eth_chainId"),
+      call("eth_getTransactionReceipt", [hash]),
+      call("eth_getTransactionByHash", [hash]),
+    ]);
+    if (network !== chain) return status(503);
+    if (!receipt || !tx?.blockHash) return status(202);
+    if (
+      receipt.status !== "0x1" ||
+      receipt.transactionHash !== hash ||
+      tx.hash !== hash ||
+      tx.blockHash !== receipt.blockHash ||
+      Number(tx.blockNumber) <= Number(head) ||
+      !tx.to ||
+      commitment({ ...tx, data: tx.input }) !== expected
+    )
+      return status(400);
+    const block = await call("eth_getBlockByNumber", [tx.blockNumber, false]);
+    const time = Number(block.timestamp) * 1000,
+      kind = classify(tx);
+    if (
+      block.hash !== tx.blockHash ||
+      !block.transactions.includes(hash) ||
+      !Number.isSafeInteger(time) ||
+      time < Number(at) - 15000 ||
+      time > Number(at) + 900000 ||
+      kind < 0
+    )
+      return status(400);
+    const sender = mac("wallet/" + tx.from.toLowerCase()),
+      wei = kind ? "0" : String(BigInt(tx.value));
+    const path = [
+      "events",
+      new Date(time).toISOString().slice(0, 7),
+      hash,
+      time,
+      kind,
+      sender,
+      wei,
+    ].join("/");
+    await put(path, "1", {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    return status(200);
+  } catch {
+    return status(503);
+  }
+}
+export async function GET(req: Request) {
+  const days = new URL(req.url).searchParams.get("days") === "7" ? 7 : 30,
+    now = Date.now(),
+    rows: Entry[] = [];
+  try {
+    const months = new Set(
+      Array.from({ length: days }, (_, i) =>
+        new Date(now - i * day).toISOString().slice(0, 7),
+      ),
+    );
+    for (const month of months) {
+      let cursor: string | undefined;
+      do {
+        const page = await list({ prefix: "events/" + month + "/", cursor });
+        for (const b of page.blobs) {
+          const [, , hash, time, kind, sender, wei] = b.pathname.split("/");
+          rows.push({ hash, time: +time, kind: +kind, sender, wei });
+        }
+        cursor = page.cursor;
+      } while (cursor);
+    }
+    return Response.json(aggregate(rows, days, now), {
+      headers: { "Cache-Control": "public, s-maxage=30" },
+    });
+  } catch {
+    return status(503);
+  }
+}

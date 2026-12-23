@@ -1,4 +1,5 @@
 "use client";
+import {prepare,report,resumeReports} from "./report"
 import Language, { useLanguage } from "./Language";
 import VaultPanel from "./Vault";
 import { internal, setInternalProvider } from "./payments";
@@ -139,6 +140,7 @@ export default function Home() {
     ),
     [dark, setDark] = useState(false),
     [key, restart] = useState(0);
+  useEffect(()=>{if(!demo)resumeReports()},[]);
   useEffect(() => {
     const sync = () => {
       let on = document.documentElement.dataset.theme === "dark";
@@ -572,6 +574,7 @@ function Dashboard({
     }
     if (!approved || modal !== "Review transfer" || snapshot !== draft.current)
       throw Error("Review your transfer again.");
+    const ticket = demo ? undefined : await prepare(tx);
     await check(account);
     if (snapshot !== draft.current) throw Error("Review again.");
     let hash: string;
@@ -579,6 +582,7 @@ function Dashboard({
       hash = await request("eth_sendTransaction", [{ ...tx, chainId: chain }]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash))
         throw Error("Missing transaction hash");
+      report(ticket,hash);
     } catch (e: any) {
       if (
         [4001, 4100, -32002].includes(Number(e?.code)) ||
@@ -814,6 +818,7 @@ function Dashboard({
                 {tr(n)}
               </button>
             ))}
+            <a className="statsLink" href={sitePath("/analytics")}>{tr("Analytics")}</a>
           </nav>
         )}
         <div className="flex">
@@ -1186,6 +1191,7 @@ function Dashboard({
       </main>
       <footer>
         <span>Qsendra · {demo ? tr("Simulation") : tr("Testnet only")}</span>
+        <a href={sitePath("/analytics")}>{tr("Analytics")}</a>
         <a href={sitePath("/about")}>{tr("About")}</a>
         <a href={sitePath("/security")}>{tr("Security")}</a>
         <a href={sitePath("/privacy")}>{tr("Privacy")}</a>

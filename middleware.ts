@@ -30,6 +30,7 @@ export const config = {
     "/privacy",
     "/docs",
     "/about",
+    "/analytics",
     "/roadmap",
     "/github",
   ],

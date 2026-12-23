@@ -1,3 +1,4 @@
+import {prepare,report} from "./report"
 import { useState, useRef, useEffect } from "react";
 import { ArrowDownUp, ChevronDown, X } from "lucide-react";
 import { useLanguage } from "./Language";
@@ -224,10 +225,13 @@ export default function Markets({
       await check(account);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await request("eth_estimateGas", [quote.tx]);
+      const ticket=demo || quote.approval ? undefined : await prepare(quote.tx);
+      if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await check(account);
       sign(!demo);
       const hash = await request("eth_sendTransaction", [quote.tx]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
+      report(ticket,hash);
       if (!quote.approval)
         record({
           hash,

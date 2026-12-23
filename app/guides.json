@@ -303,12 +303,12 @@
    "QMS Testnet"
   ],
   [
-   "Cüzdan ve RPC sağlayıcısı ağ isteklerini işler. QMS Explorer açık adresi alır. Zincir kayıtları herkese açıktır.",
-   "La cartera y el proveedor RPC procesan solicitudes. QMS Explorer recibe la dirección pública. Las transacciones son públicas.",
-   "A carteira e o provedor RPC processam solicitações. QMS Explorer recebe o endereço público. Transações são públicas.",
-   "钱包和 RPC 提供商处理请求。QMS Explorer 接收公开地址。链上交易公开可见。",
-   "Dompet dan penyedia RPC memproses permintaan. QMS Explorer menerima alamat publik. Transaksi bersifat publik.",
-   "Кошелёк и RPC обрабатывают запросы. QMS Explorer получает открытый адрес. Транзакции публичны."
+   "Cüzdan ve RPC sağlayıcısı ağ isteklerini işler. QMS Explorer açık adresi alır. Zincir kayıtları herkese açıktır. Analizler işlem öncesi özeti doğrular, gönderenleri takma kimlikle sayar ve onaylı işlem bağlantılarını yayımlar.",
+   "La cartera y el proveedor RPC procesan solicitudes. QMS Explorer recibe la dirección pública. Las transacciones son públicas. Analítica verifica el resumen previo, cuenta remitentes con seudónimos y publica enlaces a transacciones confirmadas.",
+   "A carteira e o provedor RPC processam solicitações. QMS Explorer recebe o endereço público. Transações são públicas. A análise verifica o resumo prévio, conta remetentes por pseudônimo e publica links de transações confirmadas.",
+   "钱包和 RPC 提供商处理请求。QMS Explorer 接收公开地址。链上交易公开可见。 分析服务核对提交前的摘要，以化名统计发送方并公布已确认交易链接。",
+   "Dompet dan penyedia RPC memproses permintaan. QMS Explorer menerima alamat publik. Transaksi bersifat publik. Analitik memeriksa ringkasan awal, menghitung pengirim dengan nama samaran dan menampilkan tautan transaksi terkonfirmasi.",
+   "Кошелёк и RPC обрабатывают запросы. QMS Explorer получает открытый адрес. Транзакции публичны. Аналитика сверяет предварительный хеш, считает отправителей по псевдонимам и публикует ссылки на подтверждённые транзакции."
   ],
   [
    "Cihazında",

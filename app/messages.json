@@ -1854,5 +1854,117 @@
     "隐藏密码",
     "Sembunyikan kata sandi",
     "Скрыть пароль"
+  ],
+  "Analytics": [
+    "Analizler",
+    "Analítica",
+    "Análises",
+    "数据分析",
+    "Analitik",
+    "Аналитика"
+  ],
+  "days": [
+    "gün",
+    "días",
+    "dias",
+    "天",
+    "hari",
+    "дн."
+  ],
+  "Transfers": [
+    "Transferler",
+    "Transferencias",
+    "Transferências",
+    "转账",
+    "Transfer",
+    "Переводы"
+  ],
+  "Swaps": [
+    "Takaslar",
+    "Intercambios",
+    "Trocas",
+    "兑换",
+    "Pertukaran",
+    "Обмены"
+  ],
+  "Liquidity deposits": [
+    "Likidite ekleme",
+    "Aportes de liquidez",
+    "Depósitos de liquidez",
+    "添加流动性",
+    "Setoran likuiditas",
+    "Внесение ликвидности"
+  ],
+  "Confirmed transactions submitted through Qsendra. Simulation excluded.": [
+    "Qsendra üzerinden gönderilen ve onaylanan işlemler. Simülasyon hariç.",
+    "Transacciones confirmadas enviadas desde Qsendra. Sin simulaciones.",
+    "Transações confirmadas enviadas pelo Qsendra. Sem simulações.",
+    "仅显示通过 Qsendra 提交并确认的交易，不含模拟。",
+    "Transaksi terkonfirmasi melalui Qsendra. Tanpa simulasi.",
+    "Подтверждённые транзакции через Qsendra. Без симуляций."
+  ],
+  "Active wallets": [
+    "Aktif cüzdanlar",
+    "Billeteras activas",
+    "Carteiras ativas",
+    "活跃钱包",
+    "Dompet aktif",
+    "Активные кошельки"
+  ],
+  "Transactions": [
+    "İşlemler",
+    "Transacciones",
+    "Transações",
+    "交易",
+    "Transaksi",
+    "Транзакции"
+  ],
+  "Payments": [
+    "Ödemeler",
+    "Pagos",
+    "Pagamentos",
+    "付款",
+    "Pembayaran",
+    "Платежи"
+  ],
+  "Daily transactions": [
+    "Günlük işlemler",
+    "Transacciones diarias",
+    "Transações diárias",
+    "每日交易",
+    "Transaksi harian",
+    "Транзакции по дням"
+  ],
+  "Transaction mix": [
+    "İşlem dağılımı",
+    "Tipos de transacción",
+    "Tipos de transação",
+    "交易分布",
+    "Jenis transaksi",
+    "Типы транзакций"
+  ],
+  "Data unavailable": [
+    "Verilere ulaşılamadı",
+    "Datos no disponibles",
+    "Dados indisponíveis",
+    "数据不可用",
+    "Data tidak tersedia",
+    "Данные недоступны"
+  ],
+  "No confirmed transactions in this period.": [
+    "Bu dönemde onaylanmış işlem yok.",
+    "Sin transacciones confirmadas en este periodo.",
+    "Sem transações confirmadas neste período.",
+    "此期间暂无已确认的交易。",
+    "Belum ada transaksi terkonfirmasi dalam periode ini.",
+    "Нет подтверждённых транзакций за период."
+  ],
+  "Active wallets count distinct senders. Payments include direct transfers only. Tracking starts at launch and may miss transactions if reporting is interrupted.": [
+    "Her gönderen cüzdan bir kez sayılır. Ödemeler yalnızca doğrudan transferleri kapsar. Kayıtlar panelin yayına girmesiyle başlar. Bağlantı kesilirse bazı işlemler eksik kalabilir.",
+    "Se cuentan remitentes únicos y solo pagos directos. Los datos comienzan con el lanzamiento del panel y pueden faltar registros por interrupciones.",
+    "Contamos remetentes únicos e apenas pagamentos diretos. Os dados começam no lançamento do painel e podem ter lacunas em caso de interrupção.",
+    "按发送钱包去重，付款仅含直接转账。从面板上线起统计，上报中断可能导致遗漏。",
+    "Pengirim dihitung sekali. Pembayaran hanya transfer langsung. Data sejak peluncuran panel bisa tidak lengkap jika pelaporan terputus.",
+    "Считаются уникальные отправители и только прямые платежи. Данные с запуска панели могут быть неполными при обрыве связи."
   ]
 }
