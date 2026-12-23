@@ -2673,3 +2673,32 @@ header .account:focus-visible {
   font-weight: 700;
   margin: 8px 0;
 }
+.vault .passwordGroup {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.vault .passwordBox {
+  position: relative;
+}
+.vault .passwordBox input {
+  padding-right: 50px;
+}
+.vault .passwordBox button {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  color: var(--soft);
+  border-radius: 10px;
+}
+.vault .passwordBox button:is(:hover, :focus-visible) {
+  color: var(--blue);
+}
+.vault #vault-min {
+  color: var(--soft);
+  font-size: 13px;
+}

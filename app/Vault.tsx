@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   X,
+  Eye,
+  EyeOff,
   LockKeyhole,
   Download,
   Fingerprint,
@@ -125,7 +127,9 @@ export default function VaultPanel({
       events.forEach((k) => window.removeEventListener(k, checkTime, true));
     };
   }, [account]);
+  const [visible, setVisible] = useState([false, false]);
   function wipe() {
+    setVisible([false, false]);
     if (password.current) password.current.value = "";
     if (confirm.current) confirm.current.value = "";
   }
@@ -186,11 +190,12 @@ export default function VaultPanel({
     const pw = password.current?.value || "";
     if (
       page === "new" &&
-      (pw.trim().length < 14 || pw !== confirm.current?.value)
+      (Array.from(pw.trim()).length < 8 || pw !== confirm.current?.value)
     ) {
-      say("Use matching passwords of at least 14 characters.");
+      say("Use matching passwords of at least 8 characters.");
       return;
     }
+    setVisible([false, false]);
     wait(true);
     say("");
     try {
@@ -461,30 +466,55 @@ export default function VaultPanel({
               autoComplete="off"
             >
               <fieldset disabled={busy}>
-                <label>
-                  {tr("Wallet password")}
-                  <input
-                    placeholder={page === "new" ? "14+" : "••••••••"}
-                    type="password"
-                    autoComplete={
-                      page === "new" ? "new-password" : "current-password"
-                    }
-                    required
-                    ref={password}
-                    maxLength={256}
-                  />
-                </label>
-                {page === "new" && (
-                  <label>
-                    {tr("Repeat password")}
-                    <input
-                      type="password"
-                      autoComplete="new-password"
-                      required
-                      ref={confirm}
-                      maxLength={256}
-                    />
-                  </label>
+                {(page === "new" ? [password, confirm] : [password]).map(
+                  (field, i) => {
+                    const label = tr(i ? "Repeat password" : "Wallet password");
+                    const action = tr(
+                      visible[i] ? "Hide password" : "Show password",
+                    );
+                    return (
+                      <div className="passwordGroup" key={i}>
+                        <label htmlFor={"vault-password-" + i}>{label}</label>
+                        <div className="passwordBox">
+                          <input
+                            id={"vault-password-" + i}
+                            type={visible[i] ? "text" : "password"}
+                            autoComplete={
+                              page === "new"
+                                ? "new-password"
+                                : "current-password"
+                            }
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            required
+                            ref={field}
+                            maxLength={256}
+                            aria-describedby={
+                              page === "new" && !i ? "vault-min" : undefined
+                            }
+                          />
+                          <button
+                            type="button"
+                            aria-label={action + " · " + label}
+                            title={action}
+                            onClick={() =>
+                              setVisible((prev) =>
+                                prev.map((v, k) => (k === i ? !v : v)),
+                              )
+                            }
+                          >
+                            {visible[i] ? <EyeOff /> : <Eye />}
+                          </button>
+                        </div>
+                        {page === "new" && !i && (
+                          <small id="vault-min">
+                            {tr("At least 8 characters")}
+                          </small>
+                        )}
+                      </div>
+                    );
+                  },
                 )}
                 <button
                   className="primary"

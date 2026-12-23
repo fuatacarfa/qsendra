@@ -1679,14 +1679,6 @@
     "Simpan cadangan terenkripsi, lalu buka dengan kata sandi.",
     "Сохраните зашифрованную копию и введите пароль."
   ],
-  "Use matching passwords of at least 14 characters.": [
-    "Birbiriyle eşleşen en az 14 karakterlik bir parola gir.",
-    "Escribe la misma contraseña de al menos 14 caracteres.",
-    "Repita a senha com pelo menos 14 caracteres.",
-    "请两次输入相同的密码，至少14个字符。",
-    "Masukkan kata sandi yang sama minimal 14 karakter.",
-    "Пароли должны совпадать и содержать не менее 14 символов."
-  ],
   "Check the password, backup and browser storage.": [
     "Parolayı, yedek dosyasını ve tarayıcı depolama alanını kontrol et.",
     "Revisa la contraseña, la copia y el almacenamiento del navegador.",
@@ -1830,5 +1822,37 @@
     "· 仅筛选和导出已加载的记录。",
     "· Filter dan ekspor mencakup aktivitas yang dimuat.",
     "· Фильтры и экспорт применяются к загруженным операциям."
+  ],
+  "Use matching passwords of at least 8 characters.": [
+    "Birbiriyle eşleşen en az 8 karakterlik bir parola gir.",
+    "Escribe la misma contraseña de al menos 8 caracteres.",
+    "Repita a senha com pelo menos 8 caracteres.",
+    "请两次输入相同的密码，至少8个字符。",
+    "Masukkan kata sandi yang sama minimal 8 karakter.",
+    "Пароли должны совпадать и содержать не менее 8 символов."
+  ],
+  "At least 8 characters": [
+    "En az 8 karakter",
+    "Mínimo 8 caracteres",
+    "Mínimo de 8 caracteres",
+    "至少 8 个字符",
+    "Minimal 8 karakter",
+    "Минимум 8 символов"
+  ],
+  "Show password": [
+    "Parolayı göster",
+    "Mostrar contraseña",
+    "Mostrar senha",
+    "显示密码",
+    "Tampilkan kata sandi",
+    "Показать пароль"
+  ],
+  "Hide password": [
+    "Parolayı gizle",
+    "Ocultar contraseña",
+    "Ocultar senha",
+    "隐藏密码",
+    "Sembunyikan kata sandi",
+    "Скрыть пароль"
   ]
 }

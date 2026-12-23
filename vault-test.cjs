@@ -29,7 +29,7 @@ async function call(method, params) {
     const p = await b.newPage({ viewport: { width: 390, height: 860 } });
     p.setDefaultTimeout(25000);
     p.on("pageerror", (e) => console.log("page error", e.name));
-    const secret = randomUUID(),
+    const secret = randomUUID().slice(0, 8),
       base = process.env.APP_URL || "http://localhost:3381";
     assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
     let broadcasts = 0;
@@ -81,6 +81,14 @@ async function call(method, params) {
     await p
       .locator(".vault")
       .screenshot({ path: "../Wallet-Create.png" });
+    assert.equal(await p.innerText("#vault-min"), "At least 8 characters");
+    for (const input of await p.locator(".passwordBox input").all()) await input.fill(secret.slice(0, 7));
+    await click(".passwordBox button");
+    assert.equal(await p.locator(".passwordBox input[type=text]").count(), 1);
+    await click(".passwordBox button");
+    assert.equal(await p.locator(".passwordBox input[type=password]").count(), 2);
+    await submit();
+    await p.getByText("Use matching passwords of at least 8 characters.").waitFor();
     await pw();
     await p.locator(".vault input[type=password]").last().fill(secret);
     await submit();
