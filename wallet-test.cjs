@@ -21,7 +21,7 @@ const { chromium } = require("playwright"),
           },
         }),
     );
-    await p.goto(process.env.APP_URL + "/demo.html");
+    await p.goto(process.env.APP_URL + "/demo");
     await p.locator(".walletEntry").click();
     await p.getByText("Request account access").waitFor();
     assert.deepEqual(calls, []);

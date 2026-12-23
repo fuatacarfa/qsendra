@@ -1,15 +1,27 @@
+import { useLanguage } from "./Language";
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { demo, type Tx, explorer } from "./payments";
 
-async function pdf(t: Tx) {
+async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
-  const title = demo ? "Simulated receipt" : "Testnet transfer receipt";
+  const title = tr(demo ? "Simulated receipt" : "Testnet transfer receipt");
   doc.setTitle("Qsendra | " + title);
   const p = doc.addPage([595, 780]);
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  let local;
+  if (lang !== "en") {
+    const fontkit = await import("@pdf-lib/fontkit");
+    doc.registerFontkit(fontkit.default);
+    const font =
+      lang === "zh"
+        ? await import("./chineseFont")
+        : await import("./latinFont");
+    local = await doc.embedFont(font.default);
+  }
+  const numeric = await doc.embedFont(StandardFonts.HelveticaBold);
+  const regular = local ?? (await doc.embedFont(StandardFonts.Helvetica));
+  const bold = local ?? numeric;
   const mono = await doc.embedFont(StandardFonts.Courier);
   const ink = rgb(0.075, 0.09, 0.13),
     blue = rgb(0.06, 0.27, 0.92),
@@ -23,6 +35,7 @@ async function pdf(t: Tx) {
     x = 42,
     max = 511,
   ) {
+    s = tr(s);
     p.drawText(s, {
       x,
       y,
@@ -41,11 +54,12 @@ async function pdf(t: Tx) {
     });
   }
   p.drawRectangle({ x: 0, y: 773, width: 595, height: 7, color: blue });
-  text("Qsendra", 713, 25, bold);
-  text("QMS TESTNET   /   19480", 716, 10, bold, soft, 431);
+  const logo = await doc.embedPng((await import("./receiptLogo")).default);
+  p.drawImage(logo, { x: 42, y: 707, width: 135, height: 30.6 });
+  text("QMS TESTNET   /   19480", 716, 10, numeric, soft, 431);
   line(685);
-  text(title.toUpperCase(), 642, 12, bold, blue);
-  text(t.amount + " QMS", 585, 38, bold);
+  text(lang === "en" ? title.toUpperCase() : title, 642, 12, bold, blue);
+  text(t.amount + " QMS", 585, 38, numeric);
   text(
     demo
       ? "SIMULATION ONLY   /   No funds moved"
@@ -69,7 +83,7 @@ async function pdf(t: Tx) {
     const y = 518 - i * 77;
     line(y);
     text(label, y - 26, 11, bold, soft);
-    text(value, y - 49, 12, mono);
+    text(value, y - 49, 12, value === "Unavailable" ? regular : mono);
   });
   line(133);
   text(
@@ -86,7 +100,7 @@ async function pdf(t: Tx) {
       : explorer + "/tx/" + t.hash,
     70,
     11,
-    regular,
+    demo ? regular : mono,
     soft,
   );
   return URL.createObjectURL(
@@ -94,12 +108,13 @@ async function pdf(t: Tx) {
   );
 }
 export default function Receipt({ t }: { t: Tx }) {
+  const { tr, lang } = useLanguage();
   const [url, set] = useState("");
   const { hash, time, amount, from, to, fee } = t;
   useEffect(() => {
     let active = true,
       link = "";
-    pdf({ hash, time, amount, from, to, fee, status: "Confirmed" })
+    pdf({ hash, time, amount, from, to, fee, status: "Confirmed" }, lang, tr)
       .then((v) => {
         if (active) {
           link = v;
@@ -113,20 +128,20 @@ export default function Receipt({ t }: { t: Tx }) {
       active = false;
       if (link) URL.revokeObjectURL(link);
     };
-  }, [hash, time, amount, from, to, fee]);
+  }, [hash, time, amount, from, to, fee, lang]);
   if (url === "error")
-    return <p role="alert">PDF unavailable. Copy the receipt below.</p>;
+    return <p role="alert">{tr("PDF unavailable. Copy the receipt below.")}</p>;
   return url ? (
     <a
       className="primary"
       download={`${demo ? "Demo-" : ""}Qsendra-${hash.slice(-12)}.pdf`}
       href={url}
     >
-      <Download /> Download receipt
+      <Download /> {tr("Download receipt")}
     </a>
   ) : (
     <button disabled className="primary">
-      Preparing PDF…
+      {tr("Preparing PDF…")}
     </button>
   );
 }

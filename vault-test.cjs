@@ -1,0 +1,201 @@
+const assert = require("node:assert/strict"),
+  { chromium } = require("playwright"),
+  { spawn } = require("node:child_process"),
+  { randomUUID } = require("node:crypto");
+const rpc = "http://127.0.0.1:18989";
+const server = spawn(
+  process.env.ANVIL || "anvil",
+  ["--host", "127.0.0.1", "--port", "18989", "--chain-id", "19480", "--silent"],
+  { stdio: "ignore" },
+);
+async function call(method, params) {
+  return (
+    await (
+      await fetch(rpc, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: 1, jsonrpc: "2.0", method, params }),
+      })
+    ).json()
+  ).result;
+}
+(async () => {
+  let b;
+  try {
+    b = await chromium.launch({
+      executablePath: "/usr/bin/chromium",
+      args: ["--no-sandbox"],
+    });
+    const p = await b.newPage({ viewport: { width: 390, height: 860 } });
+    p.setDefaultTimeout(25000);
+    p.on("pageerror", (e) => console.log("page error", e.name));
+    const secret = randomUUID(),
+      base = process.env.APP_URL || "http://localhost:3381";
+    assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
+    let broadcasts = 0;
+    await p.route("**/*", async (r) => {
+      const req = r.request(),
+        url = req.url();
+      assert(!String(req.postData()).includes(secret));
+      if (
+        url.startsWith(base + "/") ||
+        url.startsWith("data:") ||
+        url.startsWith("blob:")
+      )
+        return r.continue();
+      if (url.startsWith("https://testnet.qmsscan.io/"))
+        return r.fulfill({ json: { items: [] } });
+      if (url === "https://rpc.testnet.qms.finance/") {
+        const { id, method, params } = req.postDataJSON();
+        if (method === "eth_sendRawTransaction") broadcasts++;
+        return r.fulfill({
+          json: { jsonrpc: "2.0", id, result: await call(method, params) },
+          headers: { "Access-Control-Allow-Origin": "*" },
+        });
+      }
+      return r.abort();
+    });
+    if (process.env.TEST_PASSKEY) {
+      const c = await p.context().newCDPSession(p);
+      await c.send("WebAuthn.enable");
+      await c.send("WebAuthn.addVirtualAuthenticator", {
+        options: {
+          protocol: "ctap2",
+          ctap2Version: "ctap2_1",
+          transport: "internal",
+          hasResidentKey: true,
+          hasUserVerification: true,
+          isUserVerified: true,
+          hasPrf: true,
+        },
+      });
+    }
+    await p.goto(base, { waitUntil: "networkidle" });
+    const click = (s) => p.locator(s).first().click(),
+      submit = () => click(".vault .primary"),
+      pw = async (s = secret) =>
+        p.locator(".vault input[type=password]").first().fill(s);
+    await click(".startActions .primary");
+    await click(".createChoice");
+    await p.waitForSelector(".vault input[type=password]");
+    await p
+      .locator(".vault")
+      .screenshot({ path: "../Wallet-Create.png" });
+    await pw();
+    await p.locator(".vault input[type=password]").last().fill(secret);
+    await submit();
+    const [d] = await Promise.all([
+      p.waitForEvent("download"),
+      click(".vault .outline"),
+    ]);
+    const backup = JSON.parse(
+      require("fs").readFileSync(await d.path(), "utf8"),
+    );
+    assert(!JSON.stringify(backup).includes(secret));
+    assert(!JSON.stringify(backup).includes("privateKey"));
+    assert.equal(JSON.parse(backup.json).Crypto.kdf, "scrypt");
+    await call("anvil_setBalance", [backup.address, "0x8ac7230489e80000"]);
+    console.log("encrypted backup OK");
+    await pw("incorrect-password");
+    await submit();
+    await p.waitForSelector(".vault [role=alert]");
+    await pw();
+    await submit();
+    await p.waitForSelector(".transfer");
+    console.log("unlock OK");
+    const dest = "0x" + "2".repeat(40);
+    await p.fill("#recipient", dest);
+    await p.fill("#amount", "0.01");
+    await click(".transfer .primary");
+    await p.check(".review .consent input");
+    await click(".review .primary");
+    await p.waitForSelector(".vaultSummary");
+    assert.equal(broadcasts, 0);
+    await click(".vault button[aria-label]");
+    await p.waitForSelector(".vault", { state: "hidden" });
+    assert.equal(broadcasts, 0);
+    await click(".review .primary");
+    await p.waitForSelector(".vaultSummary");
+    await pw();
+    await submit();
+    await p.waitForSelector(".vault", { state: "hidden" });
+    assert.equal(broadcasts, 1);
+    assert.equal(
+      BigInt(await call("eth_getBalance", [dest, "latest"])),
+      10000000000000000n,
+    );
+    console.log("cancel and local EVM transfer OK");
+    await p.evaluate(() => localStorage.removeItem("qsendra-testnet-v1"));
+    await p.reload({ waitUntil: "networkidle" });
+    await click(".startActions .primary");
+    await p.waitForSelector(".restoreChoice");
+    await p.setInputFiles(".vault input[type=file]", await d.path());
+    await p.waitForSelector('.vault h2:text("Restore backup")');
+    await pw();
+    await submit();
+    await p.waitForSelector(".transfer");
+    assert.equal(
+      await p.evaluate(
+        () => JSON.parse(localStorage.getItem("qsendra-testnet-v1")).address,
+      ),
+      backup.address,
+    );
+    console.log("restore OK");
+    const expiry = () =>
+      p.evaluate(
+        () => JSON.parse(sessionStorage.getItem("qs-vault-view"))?.until,
+      );
+    const before = await expiry();
+    assert(before);
+    await p.clock.install();
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector(".transfer");
+    assert.equal(await expiry(), before);
+    await p.clock.fastForward(200000);
+    await click(".account");
+    await p.waitForSelector(".fundWallet");
+    assert.equal(
+      await p.getAttribute(".fundWallet a", "href"),
+      "https://faucet.testnet.qms.finance/",
+    );
+    assert((await expiry()) > before);
+    await p.clock.fastForward(120000);
+    assert(await p.isVisible(".fundWallet"));
+    await p.clock.fastForward(181000);
+    await p.waitForSelector(".startActions");
+    assert(!(await expiry()));
+    console.log("faucet, reload, idle extension and auto-lock OK");
+    await click(".startActions .primary");
+    await click(".unlockChoice");
+    await pw();
+    await submit();
+    await p.waitForSelector(".transfer");
+    if (process.env.TEST_PASSKEY) {
+      await click(".account");
+      await p
+        .getByText("Qsendra Wallet", { exact: true })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await click(".vault .primary");
+      await pw();
+      await submit();
+      await p.waitForFunction(
+        () => !!JSON.parse(localStorage.getItem("qsendra-testnet-v1")).device,
+      );
+      await p.reload({ waitUntil: "networkidle" });
+      await p.waitForSelector(".transfer");
+      await click(".account");
+      await click(".endSession");
+      assert(!(await expiry()));
+      await click(".startActions .primary");
+      await click(".unlockChoice");
+      await click(".vault .outline");
+      await p.waitForSelector(".transfer");
+      console.log("passkey OK");
+    }
+  } finally {
+    await b?.close();
+    server.kill();
+  }
+})();

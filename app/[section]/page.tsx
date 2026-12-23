@@ -1,53 +1,72 @@
-import Wordmark from "../Wordmark";
+import GuideView from "../GuideView";
+
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+
 const guides: Record<
   string,
   { title: string; lead: string; sections: string[][] }
 > = {
   about: {
     title: "About Qsendra",
-    lead: "An independent payment interface for QMS Testnet. Built for people who want to request a payment, check its destination and keep a record of the result.",
+    lead: "Qsendra is an independent app for payments, swaps and liquidity on QMS Testnet. Test tokens have no monetary value.",
     sections: [
       [
-        "The use case",
-        "A tester needs to request 0.01 QMS from a teammate. A QR code carries the address and amount. The sender can compare the full destination and estimated fee before deciding whether to proceed.",
+        "Why QMS?",
+        "QMS Testnet lets us test a payment from both sides. The sender pays in tQMS with an EVM wallet. The recipient can use QMS Explorer to check the amount and status independently. Qwap lets us test swaps on the same network.",
       ],
       [
-        "Why QMS",
-        "Qsendra uses QMS Testnet’s EVM wallet interface, chain ID 19480, native QMS fees and QMS Explorer records. This makes it possible to compare what the wallet reports with what the network records.",
+        "Two ways to start",
+        "Create a new address in Qsendra Wallet or connect an existing wallet. Each address has its own balance.",
       ],
       [
-        "Project status",
-        "Independent prototype with no QMS affiliation. A local EVM transfer passed. Live wallet authorization remains unresolved. Use the demo for evaluation.",
+        "Payments and receipts",
+        "Request a payment by QR code or link. Check the transfer in the explorer and download a PDF receipt.",
+      ],
+      [
+        "Qwap integration",
+        "Swap tQMS, USDT, USDC and WBTC through Qwap. Add liquidity to supported pairs. Simulation runs separately without a wallet.",
       ],
     ],
   },
   security: {
     title: "Security",
-    lead: "Learn what Qsendra can access, how to review wallet permissions and how to verify a QMS Testnet payment.",
+    lead: "Use test tokens only. Qsendra has not undergone an independent security audit.",
     sections: [
       [
-        "If you already connected",
-        "Disconnect the site in your wallet’s connected sites settings. Review recent transactions and token approvals in the wallet. Disconnecting alone does not revoke allowances. Do not send real funds.",
+        "Backup and recovery",
+        "Keep the encrypted JSON and password separately. To use another device, choose Restore backup. Never share either with anyone.",
       ],
       [
-        "Permission boundaries",
-        "The testnet interface requests a public account. Network switching and network addition are separate actions. A transfer needs a distinct wallet confirmation. Never enter a seed phrase or private key.",
+        "Before signing",
+        "Check the network, full address, amount and fee. Token approval and the swap are separate actions. Cancel unexpected requests.",
       ],
       [
-        "Checking a payment",
-        "QR codes and links are unsigned. Verify the full address with the recipient through a trusted channel. If you do not receive a transaction hash, check wallet activity before considering another transfer.",
+        "Session and permissions",
+        "Qsendra Wallet locks after five minutes of inactivity. Disconnecting a wallet does not revoke token approvals.",
+      ],
+    ],
+  },
+  roadmap: {
+    title: "90-day roadmap",
+    lead: "Our next three priorities for QMS Testnet. These are plans and timing may change with test results.",
+    sections: [
+      [
+        "Days 1\u201330 \u00b7 Clearer payments",
+        "Simplify the transfer summary and make pending, completed and failed payments easier to distinguish in Activity.",
       ],
       [
-        "Known limits",
-        "A successful receipt indicates inclusion in a block. It does not prove finality. The app has not undergone an independent security audit. Wallet providers make their own permission decisions.",
+        "Days 31\u201360 \u00b7 Swaps and liquidity",
+        "Show price impact and pool shares. Add a withdrawal preview with estimated token amounts and fees.",
+      ],
+      [
+        "Days 61\u201390 \u00b7 Community testing",
+        "Run public testnet sessions, review permissions and publish fixes and known limits before the next release.",
       ],
     ],
   },
   privacy: {
     title: "Privacy",
-    lead: "Both modes remember your theme. The demo uses temporary sample records. A testnet session uses public blockchain data and local browser storage.",
+    lead: "Both modes remember your language and theme. The demo uses temporary sample records. A testnet session uses public blockchain data and local browser storage.",
     sections: [
       [
         "Demo session",
@@ -59,7 +78,7 @@ const guides: Record<
       ],
       [
         "On your device",
-        "Theme, contacts and local transaction records may persist in unencrypted browser storage. Clearing site data removes them from this browser. It cannot delete on-chain records.",
+        "Language, theme, contacts and local transaction records may persist in unencrypted browser storage. Clearing site data removes them from this browser. It cannot delete on-chain records.",
       ],
       [
         "Payment requests",
@@ -69,11 +88,11 @@ const guides: Record<
   },
   docs: {
     title: "Documentation",
-    lead: "Try the complete payment flow in less than two minutes. No extension, test tokens or account required.",
+    lead: "From simulation to QMS Testnet",
     sections: [
       [
         "01  /  Simulate a payment",
-        "Choose Explore demo and Fill sample. Review the amount, full destination and fee. Choose Simulate transfer to update the example balance and open the receipt.",
+        "Choose Explore demo and Fill sample. Review the amount, full destination and fee. Choose Simulate transfer to update the example balance and open the receipt. Swap and Liquidity use sample pools in simulation. Reload to reset the balances.",
       ],
       [
         "02  /  Create a request",
@@ -84,26 +103,16 @@ const guides: Record<
         "Open Activity, filter by direction and date, and select a row to inspect a sample record. CSV exports cover the loaded, filtered rows. Reload to start over.",
       ],
       [
-        "04  /  Interpret the evidence",
+        "04  /  Testnet payments",
+        "Create a test wallet or connect one on chain 19480. Get tQMS from the faucet. Review the address, amount and fee before signing. Check the hash in QMS Explorer before retrying.",
+      ],
+      [
+        "05  /  Qwap",
+        "Choose Swap or Liquidity, select a pair and enter an amount. Keep tQMS for gas. Check the quote. If a token approval is required, wait for confirmation and review the swap or deposit separately.",
+      ],
+      [
+        "06  /  Interpret the evidence",
         "The demo simulates confirmations. The local integration test runs a separate EVM and checks balance changes. A real QMS Testnet transfer has not been verified.",
-      ],
-    ],
-  },
-  roadmap: {
-    title: "90-day roadmap",
-    lead: "Proposed milestones from the start of the builder program. These are targets, not reported user counts.",
-    sections: [
-      [
-        "Days 01–30  /  Resolve wallet access",
-        "Document the warning, request a classification review through official support and publish the response when appropriate. Repeat local regression checks. Keep evaluation wallet-free while the warning persists.",
-      ],
-      [
-        "Days 31–60  /  Test with users",
-        "Recruit ten volunteer testers for the demo. Measure completion of the payment and receipt tasks with consent. Target eight successful runs. After security clearance, verify three QMS Testnet transfers and compare public receipts with wallet results.",
-      ],
-      [
-        "Days 61–90  /  Publish results",
-        "Target two pilot integrations for payment requests. Publish anonymized findings, remaining issues and reproducible tests. If wallet review is still open, keep pilots in simulation and report the blocker.",
       ],
     ],
   },
@@ -138,69 +147,11 @@ export default async function Guide({
     process.env.QSENDRA_PUBLIC_REPOSITORY ||
     "https://github.com/fuatacarfa/qsendra";
   return (
-    <div className="app">
-      <div className="wrap manual">
-        <header>
-          <a className="logo" aria-label="Qsendra" href="/">
-            <Wordmark />
-          </a>
-          <a className="blue" href="/demo.html">
-            Explore demo <ArrowRight />
-          </a>
-        </header>
-        <main>
-          <aside aria-label="Project pages">
-            {Object.keys(guides).map((k) => (
-              <a
-                key={k}
-                aria-current={k === section ? "page" : undefined}
-                href={"/" + k}
-              >
-                {k === "github"
-                  ? "GitHub"
-                  : k === "docs"
-                    ? "Documentation"
-                    : k[0].toUpperCase() + k.slice(1)}
-              </a>
-            ))}
-          </aside>
-          <section>
-            <small>QSENDRA / 1.4.4</small>
-            <h1>{guide.title}</h1>
-            <p>{guide.lead}</p>
-            {section === "github" &&
-              (repo && /^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(repo) ? (
-                <a className="blue" href={repo}>
-                  Open repository ↗
-                </a>
-              ) : (
-                <strong>
-                  Repository publication pending. The source archive is
-                  available from the builder.
-                </strong>
-              ))}
-            {guide.sections.map(([title, body]) => (
-              <div key={title}>
-                <h2>{title}</h2>
-                <p>{body}</p>
-              </div>
-            ))}
-            {section === "security" && (
-              <a
-                className="blue"
-                href="https://support.metamask.io/"
-                rel="noreferrer"
-              >
-                Official MetaMask support ↗
-              </a>
-            )}
-          </section>
-        </main>
-        <footer>
-          <span>Independent project · QMS Testnet</span>
-          <a href="/">Back to Qsendra</a>
-        </footer>
-      </div>
-    </div>
+    <GuideView
+      section={section}
+      english={guide}
+      repo={repo}
+      pages={Object.keys(guides)}
+    />
   );
 }

@@ -1,9 +1,11 @@
-# Proposed 90-day plan
+# Qsendra · 90-day plan
 
-| Days | Work | Evidence and decision |
+These are proposed priorities for QMS Testnet. Timing depends on feedback.
+
+| Days | Focus | How we will check progress |
 | --- | --- | --- |
-| 1–30 | Submit the reported warning to official support. Document authorization states, reproduce local tests and publish installation instructions. | Dated issue log and reproducible build. Keep evaluation in demo mode while warnings persist. |
-| 31–60 | Invite ten volunteers to try payment review and receipts. Record task success with consent. | Target eight completed sessions. Once wallet safety is resolved, target three independently verified QMS Testnet transfers. |
-| 61–90 | Pilot request links with two developer teams, improve mobile accessibility and publish findings. | Two pilot reports, anonymized task completion counts and a release checklist. Keep pilots simulated if unresolved. |
+| 1–30 | Simplify the payment summary and distinguish pending, completed and failed payments in Activity. | Review the three states on narrow and wide screens in every supported language. |
+| 31–60 | Show price impact and pool shares. Preview token amounts and fees before liquidity withdrawal. | Compare estimates with pool data and record differences. |
+| 61–90 | Hold community test sessions and review wallet permissions. | Publish reproducible issues, fixes and remaining limits. |
 
-These are planned milestones. Count distinct consenting testers separately from repeated sessions. Exclude automated runs from adoption metrics.
+[Live roadmap](https://qsendra.vercel.app/roadmap)

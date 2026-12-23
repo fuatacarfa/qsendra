@@ -1,0 +1,524 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  X,
+  LockKeyhole,
+  Download,
+  Fingerprint,
+  ArrowRight,
+  WalletCards,
+  Plus,
+  ChevronRight,
+  ArrowLeft,
+  FileKey2,
+} from "lucide-react";
+import { useLanguage } from "./Language";
+import { internal, setInternalProvider } from "./payments";
+import type { Review, Vault } from "./localWallet";
+import Wordmark from "./Wordmark";
+type Ask = {
+  review: Review;
+  resolve: (s: string) => void;
+  reject: (e: unknown) => void;
+};
+const sessionKey = "qs-vault-view",
+  idleMs = 300000;
+export default function VaultPanel({
+  login,
+  account,
+}: {
+  login: (a: string) => void;
+  account: string;
+}) {
+  const { tr } = useLanguage();
+  const ref = useRef<HTMLDialogElement>(null),
+    password = useRef<HTMLInputElement>(null),
+    confirm = useRef<HTMLInputElement>(null);
+  const [vault, setVault] = useState<Vault | null>(null),
+    [page, setPage] = useState(""),
+    [busy, wait] = useState(false),
+    [error, say] = useState(""),
+    [saved, save] = useState(false),
+    [ask, setAsk] = useState<Ask | null>(null);
+  const waiting = useRef<Ask | null>(null);
+  const expires = useRef(0);
+  function remember(addr: string) {
+    expires.current = Date.now() + idleMs;
+    try {
+      sessionStorage.setItem(
+        sessionKey,
+        JSON.stringify({ addr, until: expires.current }),
+      );
+    } catch {}
+  }
+  useEffect(() => {
+    let active = true;
+    async function resume() {
+      try {
+        if (account || sessionStorage.getItem("qs-active")) return;
+        const saved = sessionStorage.getItem(sessionKey);
+        if (!saved) return;
+        const { addr, until } = JSON.parse(saved);
+        const m = await import("./localWallet");
+        if (
+          !active ||
+          internal ||
+          sessionStorage.getItem(sessionKey) !== saved ||
+          sessionStorage.getItem("qs-active")
+        )
+          return;
+        if (
+          !Number.isSafeInteger(until) ||
+          until <= Date.now() ||
+          until > Date.now() + idleMs ||
+          m.current()?.address !== addr
+        ) {
+          sessionStorage.removeItem(sessionKey);
+          return;
+        }
+        expires.current = until;
+        setInternalProvider(m.provider(addr, prompt));
+        login(addr);
+      } catch {}
+    }
+    resume();
+    return () => {
+      active = false;
+    };
+  }, [account]);
+  useEffect(() => {
+    if (!internal || !account) return;
+    let timer: number;
+    const checkTime = (e?: Event) => {
+      clearTimeout(timer);
+      const remaining = expires.current - Date.now();
+      if (remaining <= 0 || remaining > idleMs) {
+        close();
+        login("");
+        return;
+      }
+      if (
+        e?.isTrusted &&
+        ["pointerdown", "keydown", "wheel", "touchstart"].includes(e.type) &&
+        !document.hidden
+      )
+        remember(account);
+      timer = window.setTimeout(
+        checkTime,
+        Math.max(1, expires.current - Date.now()),
+      );
+    };
+    const events = [
+      "pointerdown",
+      "keydown",
+      "wheel",
+      "touchstart",
+      "focus",
+      "pageshow",
+      "visibilitychange",
+    ];
+    events.forEach((k) =>
+      window.addEventListener(k, checkTime, { capture: true, passive: true }),
+    );
+    checkTime();
+    return () => {
+      clearTimeout(timer);
+      events.forEach((k) => window.removeEventListener(k, checkTime, true));
+    };
+  }, [account]);
+  function wipe() {
+    if (password.current) password.current.value = "";
+    if (confirm.current) confirm.current.value = "";
+  }
+  function close() {
+    wipe();
+    ref.current?.close();
+    setPage("");
+    say("");
+    setAsk(null);
+    waiting.current?.reject(
+      Object.assign(Error("Request cancelled."), { code: 4001 }),
+    );
+    waiting.current = null;
+  }
+  function open(next: string, v: Vault | null) {
+    wipe();
+    setVault(v);
+    setPage(next);
+    save(false);
+    say("");
+    ref.current?.showModal();
+  }
+  useEffect(() => {
+    function show() {
+      import("./localWallet").then((m) => {
+        try {
+          const v = m.current();
+          open(v && internal ? "manage" : "menu", v);
+        } catch {
+          open("invalid", null);
+        }
+      });
+    }
+    window.addEventListener("qs-open-vault", show);
+    return () => {
+      window.removeEventListener("qs-open-vault", show);
+      waiting.current?.reject(Object.assign(Error(), { code: 4001 }));
+    };
+  }, []);
+  function prompt(review: Review) {
+    return new Promise<string>((resolve, reject) => {
+      const a = { review, resolve, reject };
+      waiting.current = a;
+      setAsk(a);
+      import("./localWallet").then((m) => {
+        try {
+          const v = m.current();
+          if (!v) throw Error();
+          open("sign", v);
+        } catch {
+          close();
+        }
+      });
+    });
+  }
+  async function submit(device = false) {
+    if (busy) return;
+    const pw = password.current?.value || "";
+    if (
+      page === "new" &&
+      (pw.trim().length < 14 || pw !== confirm.current?.value)
+    ) {
+      say("Use matching passwords of at least 14 characters.");
+      return;
+    }
+    wait(true);
+    say("");
+    try {
+      const m = await import("./localWallet");
+      if (page === "new") {
+        if (m.current()) throw Error();
+        const v = await m.create(pw);
+        if (m.current()) throw Error();
+        localStorage.setItem(m.storeKey, JSON.stringify(v));
+        open("backup", v);
+        return;
+      }
+      if (!vault) throw Error();
+      if (page === "pass") {
+        const v = await m.enroll(vault, pw);
+        if (m.current()?.address !== v.address) throw Error();
+        localStorage.setItem(m.storeKey, JSON.stringify(v));
+        open("manage", v);
+        return;
+      }
+      const wallet = await m.unlock(vault, pw, device);
+      if (ask) {
+        if (
+          wallet.address !== account ||
+          !internal ||
+          Date.now() >= expires.current
+        )
+          throw Error();
+        const current = ask;
+        waiting.current = null;
+        try {
+          current.resolve(await current.review.sign(wallet));
+        } catch (e) {
+          current.reject(e);
+        }
+        close();
+        return;
+      }
+      if (page === "restore") {
+        const existing = m.current();
+        if (existing && existing.address !== wallet.address) throw Error();
+        if (!existing) localStorage.setItem(m.storeKey, JSON.stringify(vault));
+      }
+      setInternalProvider(m.provider(wallet.address, prompt));
+      close();
+      remember(wallet.address);
+      login(wallet.address);
+    } catch {
+      say(
+        page === "pass" || device
+          ? "Passkey unavailable. Use your password."
+          : "Check the password, backup and browser storage.",
+      );
+    } finally {
+      wipe();
+      wait(false);
+    }
+  }
+  function download() {
+    const file = new Blob(
+      [
+        JSON.stringify({
+          version: vault!.version,
+          address: vault!.address,
+          json: vault!.json,
+        }),
+      ],
+      { type: "application/json" },
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = "Qsendra-" + vault!.address.slice(0, 10) + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    save(true);
+  }
+  const file = useRef<HTMLInputElement>(null);
+  function menu() {
+    import("./localWallet").then((m) => {
+      try {
+        open("menu", m.current());
+      } catch {
+        open("invalid", null);
+      }
+    });
+  }
+  const unlock = page === "unlock" || page === "sign";
+  return (
+    <dialog
+      className="vault"
+      ref={ref}
+      aria-label="Qsendra Wallet"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <div className="line">
+        {["new", "unlock", "restore"].includes(page) && (
+          <button aria-label={tr("Back")} disabled={busy} onClick={menu}>
+            <ArrowLeft />
+          </button>
+        )}
+        <strong>Qsendra Wallet</strong>
+        <button disabled={busy} aria-label={tr("Close")} onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="vaultFace">
+        <Wordmark />
+        <LockKeyhole />
+        <small>QMS TESTNET · 19480</small>
+        <code>
+          {vault?.address ||
+            tr(
+              page === "menu"
+                ? "Your wallet on this device"
+                : "New testnet address",
+            )}
+        </code>
+      </div>
+      {page === "invalid" ? (
+        <p role="alert">
+          {tr("Check the password, backup and browser storage.")}
+        </p>
+      ) : (
+        <>
+          {page === "menu" && (
+            <div className="walletOptions">
+              <button
+                className="createChoice"
+                disabled={!!vault}
+                onClick={() => open("new", null)}
+              >
+                <Plus />
+                <span>
+                  <strong>{tr("Create wallet")}</strong>
+                  <small>{tr("New testnet address")}</small>
+                </span>
+                <ChevronRight />
+              </button>
+              <button
+                className="unlockChoice"
+                disabled={!vault}
+                onClick={() => open("unlock", vault)}
+              >
+                <WalletCards />
+                <span>
+                  <strong>{tr("Unlock wallet")}</strong>
+                  <small>
+                    {tr(
+                      vault
+                        ? "Your wallet on this device"
+                        : "No wallet saved here",
+                    )}
+                  </small>
+                </span>
+                <ChevronRight />
+              </button>
+              <button
+                className="restoreChoice"
+                onClick={() => file.current?.click()}
+              >
+                <FileKey2 />
+                <span>
+                  <strong>{tr("Restore backup")}</strong>
+                  <small>{tr("Encrypted JSON and password")}</small>
+                </span>
+                <ChevronRight />
+              </button>
+              <input
+                hidden
+                type="file"
+                ref={file}
+                accept=".json,application/json"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  try {
+                    if (f.size > 8192) throw Error();
+                    const m = await import("./localWallet"),
+                      next = m.parseBackup(await f.text());
+                    if (!ref.current?.open || !file.current) return;
+                    if (vault && next.address !== vault.address) {
+                      say("Use a new browser profile for a different wallet.");
+                      return;
+                    }
+                    open("restore", next);
+                  } catch {
+                    say("Check the password, backup and browser storage.");
+                  }
+                }}
+              />
+              {vault && (
+                <p>{tr("Use a new browser profile for a different wallet.")}</p>
+              )}
+            </div>
+          )}
+          {page === "new" && (
+            <>
+              <h2>{tr("Create wallet")}</h2>
+              <p>
+                {tr(
+                  "Test tokens only. Keep your password and backup separately. Neither can be recovered for you.",
+                )}
+              </p>
+            </>
+          )}
+          {page === "backup" && (
+            <p>
+              {tr(
+                "Save your encrypted backup, then unlock with your password.",
+              )}
+            </p>
+          )}
+          {page === "unlock" && <h2>{tr("Unlock wallet")}</h2>}
+          {page === "restore" && <h2>{tr("Restore backup")}</h2>}
+          {page === "sign" && ask && (
+            <>
+              <h2>{tr("Confirm in wallet")}</h2>
+              <div className="vaultSummary">
+                <strong>
+                  {ask.review.permission && tr("Token approval") + " · "}
+                  {ask.review.summary}
+                </strong>
+                <small>{tr("To")}</small>
+                <code>{ask.review.to}</code>
+                <small>{tr("Network fee")} · MAX</small>
+                <b>{ask.review.fee} tQMS</b>
+              </div>
+            </>
+          )}
+          {page === "pass" && (
+            <p>
+              {tr(
+                "Use a device passkey for future approvals. Keep your password and backup.",
+              )}
+            </p>
+          )}
+          {(page === "manage" || page === "backup") && (
+            <button className="outline" onClick={download}>
+              <Download />
+              {tr("Encrypted backup")}
+            </button>
+          )}
+          {page === "manage" && (
+            <>
+              <p>
+                {tr(
+                  "Test tokens only. Keep your password and backup separately. Neither can be recovered for you.",
+                )}
+              </p>
+              {!vault?.device && (
+                <button className="primary" onClick={() => open("pass", vault)}>
+                  <Fingerprint />
+                  {tr("Enable passkey")}
+                </button>
+              )}
+            </>
+          )}
+          {page && page !== "menu" && page !== "manage" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submit();
+              }}
+              autoComplete="off"
+            >
+              <fieldset disabled={busy}>
+                <label>
+                  {tr("Wallet password")}
+                  <input
+                    placeholder={page === "new" ? "14+" : "••••••••"}
+                    type="password"
+                    autoComplete={
+                      page === "new" ? "new-password" : "current-password"
+                    }
+                    required
+                    ref={password}
+                    maxLength={256}
+                  />
+                </label>
+                {page === "new" && (
+                  <label>
+                    {tr("Repeat password")}
+                    <input
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      ref={confirm}
+                      maxLength={256}
+                    />
+                  </label>
+                )}
+                <button
+                  className="primary"
+                  disabled={page === "backup" && !saved}
+                >
+                  {busy
+                    ? tr("Please wait…")
+                    : tr(
+                        page === "new"
+                          ? "Create wallet"
+                          : page === "pass"
+                            ? "Enable passkey"
+                            : page === "sign"
+                              ? "Sign and send"
+                              : "Unlock wallet",
+                      )}{" "}
+                  <ArrowRight />
+                </button>
+                {unlock && vault?.device && (
+                  <button
+                    type="button"
+                    className="outline"
+                    onClick={() => submit(true)}
+                  >
+                    <Fingerprint />
+                    {tr("Use passkey")}
+                  </button>
+                )}
+              </fieldset>
+            </form>
+          )}
+        </>
+      )}
+      {error && <p role="alert">{tr(error)}</p>}
+    </dialog>
+  );
+}

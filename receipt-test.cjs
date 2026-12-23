@@ -11,7 +11,7 @@ const { chromium } = require("playwright"),
     const click = (text) => p.getByText(text, { exact: true }).last().click();
     for (const width of [1018, 390]) {
       await p.setViewportSize({ width, height: 950 });
-      await p.goto(process.env.APP_URL + "/demo.html");
+      await p.goto(process.env.APP_URL + "/demo");
       await p.waitForSelector(".card");
       await p.evaluate(() => document.fonts.ready);
       const card = () => p.locator(".card").boundingBox();
@@ -22,6 +22,7 @@ const { chromium } = require("playwright"),
       }
       await click("Fill sample");
       await p.locator(".transfer .primary").click();
+      await p.locator(".consent input").check();
       await click("Simulate transfer");
       await p.getByText("Simulation complete", { exact: true }).waitFor();
       const [d] = await Promise.all([

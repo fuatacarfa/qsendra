@@ -1,4 +1,8 @@
 "use client";
+import Language, { useLanguage } from "./Language";
+import VaultPanel from "./Vault";
+import { internal, setInternalProvider } from "./payments";
+import Markets from "./Markets";
 import Receipt from "./Receipt";
 import QmsMark from "./QmsMark";
 import Wordmark from "./Wordmark";
@@ -100,10 +104,36 @@ function Scanner({ read }: { read: (s: string) => void }) {
       stream?.getTracks().forEach((t) => t.stop());
     };
   }, []);
-  return error ? <p>{error}</p> : <video muted playsInline ref={video} />;
+  const { tr } = useLanguage();
+  return error ? <p>{tr(error)}</p> : <video muted playsInline ref={video} />;
 }
 type Contact = { name: string; addr: string };
 export default function Home() {
+  const { tr } = useLanguage();
+  useEffect(() => {
+    if (demo) return;
+    let active = true;
+    async function restore() {
+      try {
+        const saved = sessionStorage.getItem("qs-active");
+        if (!saved) return;
+        await check(address(saved));
+        if (active && sessionStorage.getItem("qs-active") === saved)
+          setAccount(saved);
+      } catch {
+        if (active) forget();
+      }
+    }
+    restore();
+    return () => {
+      active = false;
+    };
+  }, []);
+  function forget() {
+    try {
+      sessionStorage.removeItem("qs-active");
+    } catch {}
+  }
   const [account, setAccount] = useState(
       demo ? address("0x71f2" + "a".repeat(32) + "8a42") : "",
     ),
@@ -130,19 +160,25 @@ export default function Home() {
     };
   }, []);
   useEffect(() => {
+    if (internal) return;
     const w = (window as any).ethereum;
     function reset() {
+      forget();
       setAccount("");
       restart((k) => k + 1);
     }
-    function network() {
-      if (account) reset();
+    function accounts(list: string[]) {
+      if (account && list?.[0]?.toLowerCase() !== account.toLowerCase())
+        reset();
     }
-    w?.on?.("accountsChanged", network);
+    function network(id: string) {
+      if (account && id?.toLowerCase() !== chain) reset();
+    }
+    w?.on?.("accountsChanged", accounts);
     w?.on?.("chainChanged", network);
     w?.on?.("disconnect", reset);
     return () => {
-      w?.removeListener?.("accountsChanged", network);
+      w?.removeListener?.("accountsChanged", accounts);
       w?.removeListener?.("chainChanged", network);
       w?.removeListener?.("disconnect", reset);
     };
@@ -153,12 +189,19 @@ export default function Home() {
         key={key}
         account={account}
         login={(a) => {
+          if (!demo)
+            try {
+              if (!a) setInternalProvider(null);
+              if (!a || !internal) sessionStorage.removeItem("qs-vault-view");
+              if (a && !internal) sessionStorage.setItem("qs-active", a);
+              else forget();
+            } catch {}
           setAccount(a);
           if (!a) restart((k) => k + 1);
         }}
         theme={
           <button
-            title="Switch theme"
+            title={tr("Switch theme")}
             onClick={() => {
               document.documentElement.dataset.theme = dark ? "light" : "dark";
               try {
@@ -183,11 +226,13 @@ function Dashboard({
   login: (s: string) => void;
   theme: React.ReactNode;
 }) {
+  const { tr, lang } = useLanguage();
+  const openVault = () => window.dispatchEvent(new Event("qs-open-vault"));
   const [page, go] = useState("Overview"),
     [modal, show] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
-  const [balance, setBalance] = useState(""),
+  const [balance, setBalance] = useState(demo ? "1248.50" : ""),
     [hidden, hide] = useState(false),
     [amount, setAmount] = useState(""),
     [to, setTo] = useState(""),
@@ -206,7 +251,14 @@ function Dashboard({
   const [base, url] = useState(""),
     [tick, refresh] = useState(0);
   const [leaving, leave] = useState(false);
+  const [approved, approve] = useState(false);
   const [blocked, blockWallet] = useState(false);
+  useEffect(() => {
+    if (blocked && !demo)
+      try {
+        sessionStorage.removeItem("qs-active");
+      } catch {}
+  }, [blocked]);
   const [uncertain, flag] = useState(false);
   const lock = useRef(false);
   const backdrop = useRef(false);
@@ -266,6 +318,7 @@ function Dashboard({
     }
   }, []);
   useEffect(() => {
+    approve(false);
     if (modal) {
       dialog.current?.showModal();
       dialog.current?.scrollTo(0, 0);
@@ -377,7 +430,10 @@ function Dashboard({
               : "Transfer successful"
             : "Transfer failed",
         );
-      else say("Transfer " + t.status.toLowerCase());
+      else
+        say(
+          t.status === "Confirmed" ? "Transfer successful" : "Transfer failed",
+        );
     }
   }, [items, pending, selected, modal]);
   async function run(fn: () => Promise<void>) {
@@ -401,9 +457,9 @@ function Dashboard({
         return;
       }
       say(
-        Number(e.code) === 4001
+        Number(e?.code) === 4001
           ? "Request cancelled."
-          : e.shortMessage || e.message?.slice(0, 145) || "Please try again.",
+          : e?.shortMessage || e?.message?.slice(0, 145) || "Please try again.",
       );
     } finally {
       lock.current = false;
@@ -491,6 +547,7 @@ function Dashboard({
         "An identical transfer is pending. Check Activity before sending again.",
       );
     if (!modal) {
+      approve(false);
       const cost =
         BigInt(await request("eth_estimateGas", [tx])) *
         BigInt(await request("eth_gasPrice"));
@@ -505,7 +562,7 @@ function Dashboard({
       show("Review transfer");
       return;
     }
-    if (modal !== "Review transfer" || snapshot !== draft.current)
+    if (!approved || modal !== "Review transfer" || snapshot !== draft.current)
       throw Error("Review your transfer again.");
     await check(account);
     if (snapshot !== draft.current) throw Error("Review again.");
@@ -570,7 +627,7 @@ function Dashboard({
   const requestPanel = (
     <div className="request">
       <label>
-        Amount (optional)
+        {tr("Amount (optional)")}
         <input
           autoComplete="off"
           autoCorrect="off"
@@ -585,11 +642,11 @@ function Dashboard({
       </label>
       {!account ? (
         <button className="primary" disabled={busy} onClick={() => run(send)}>
-          Connect wallet
+          {tr("Connect wallet")}
         </button>
       ) : valid ? (
         <>
-          {demo && <small>Preview only · No payment possible</small>}
+          {demo && <small>{tr("Preview only · No payment possible")}</small>}
           <QRCodeSVG
             className="qr"
             marginSize={4}
@@ -603,7 +660,7 @@ function Dashboard({
           </button>
           <button className="primary" onClick={() => copy(link)}>
             <Link2 />
-            Copy payment link
+            {tr("Copy payment link")}
           </button>
           <button
             onClick={() =>
@@ -618,28 +675,24 @@ function Dashboard({
             }
           >
             <Download />
-            Save QR
+            {tr("Save QR")}
           </button>
         </>
       ) : (
-        <p>Enter a positive QMS amount.</p>
+        <p>{tr("Enter a positive QMS amount.")}</p>
       )}
     </div>
   );
   const message = msg && (
     <div role="status" className="toast">
-      {msg}
+      {tr(msg)}
     </div>
   );
   return (
     <div className="wrap">
+      {!demo && <link rel="prefetch" href="/demo" as="document" />}
       <div className="modeBar">
-        <div className="modeTabs" role="group" aria-label="Payment mode">
-          {demo ? (
-            <strong aria-current="page">Simulation</strong>
-          ) : (
-            <a href="/demo.html">Simulation</a>
-          )}
+        <div className="modeTabs" role="group" aria-label={tr("Payment mode")}>
           {demo ? (
             <a
               className="switchWallet"
@@ -649,10 +702,17 @@ function Dashboard({
                   : "/"
               }
             >
-              QMS Testnet
+              <QmsMark /> QMS Testnet
             </a>
           ) : (
-            <strong aria-current="page">QMS Testnet</strong>
+            <strong aria-current="page">
+              <QmsMark /> QMS Testnet
+            </strong>
+          )}
+          {demo ? (
+            <strong aria-current="page">{tr("Simulation")}</strong>
+          ) : (
+            <a href="/demo">{tr("Simulation")}</a>
           )}
         </div>
         {demo && (
@@ -664,14 +724,17 @@ function Dashboard({
                 : "/#wallet"
             }
           >
-            Connect wallet <ArrowRight />
+            {tr("Connect wallet")} <ArrowRight />
           </a>
         )}
-        {!demo && (
-          <span>
-            {account ? "Wallet connected" : "Simulation requires no wallet"}
-          </span>
-        )}
+        <Markets
+          connecting={!!modal}
+          account={account}
+          blocked={blocked || busy}
+          stop={() => blockWallet(true)}
+          refresh={() => refresh((x) => x + 1)}
+          connect={() => show("Connect wallet")}
+        />
       </div>
       <header>
         <button
@@ -689,15 +752,17 @@ function Dashboard({
                 key={n}
                 onClick={() => go(n)}
               >
-                {n}
+                {tr(n)}
               </button>
             ))}
           </nav>
         )}
         <div className="flex">
-          <span className="network Confirmed">
-            {demo ? "Simulation" : "QMS Testnet"}
+          <span className="network">
+            {!demo && <QmsMark />}
+            {demo ? tr("Simulation") : "QMS Testnet"}
           </span>
+          <Language />
           {theme}
           <button
             className="account"
@@ -711,37 +776,17 @@ function Dashboard({
                 <ChevronDown />
               </>
             ) : (
-              "Connect wallet"
+              tr("Connect wallet")
             )}
           </button>
         </div>
       </header>
       <main>
-        {demo && page === "Overview" && (
-          <div className="guide">
-            <div>
-              <strong>Try a payment</strong>
-              <p>
-                Use the sample details, review the total, then simulate the
-                transfer.
-              </p>
-            </div>
-            <button
-              className="outline"
-              onClick={() => {
-                tab(false);
-                setAmount("0.01");
-                setTo(address("0x" + "3".repeat(40)));
-              }}
-            >
-              Fill sample <ArrowRight />
-            </button>
-          </div>
-        )}
         {blocked && (
           <p role="alert">
-            Wallet access denied. Transfers paused. Disconnect and stop if you
-            see a security warning.
+            {tr(
+              "Wallet access denied. Transfers paused. Disconnect and stop if you see a security warning.",
+            )}
           </p>
         )}
         {page === "Overview" && (
@@ -761,9 +806,11 @@ function Dashboard({
                       />
                     ))}
                   </svg>
-                  <i />
+                  <b className="sig">
+                    <Wordmark symbol />
+                  </b>
                   <button onClick={() => hide(!hidden)}>
-                    Available balance {hidden ? <EyeOff /> : <Eye />}
+                    {tr("Available balance")} {hidden ? <EyeOff /> : <Eye />}
                   </button>
                   <div className="money">
                     {hidden
@@ -789,7 +836,7 @@ function Dashboard({
                     }}
                   >
                     <Grid2x2 />
-                    My QR code
+                    {tr("My QR code")}
                   </button>
                   <button
                     onClick={() => {
@@ -798,122 +845,173 @@ function Dashboard({
                     }}
                   >
                     <Link2 />
-                    Payment link
+                    {tr("Payment link")}
                   </button>
                   <button onClick={() => go("Contacts")}>
                     <Users />
-                    Contacts
+                    {tr("Contacts")}
                   </button>
                 </div>
               </section>
             ) : (
-              <section className="hero">
-                <small className="Confirmed">QMS Testnet</small>
-                <h1>
-                  Send freely.
-                  <br />
-                  Settle on-chain.
-                </h1>
-                <p>
-                  Send and receive QMS with a wallet address, payment link, or
-                  QR code.
-                </p>
-                <a className="demoCTA" href="/demo.html">
-                  Explore demo <ArrowRight />
-                </a>
-                <small className="demoNote">
-                  No wallet required · Sample data only
-                </small>
+              <section className="hero intro">
+                <div className="introCopy">
+                  <small className="chainBadge">
+                    <QmsMark /> QMS Testnet
+                  </small>
+                  <h1>
+                    {tr("Send freely.")}
+                    <br />
+                    {tr("Settle on-chain.")}
+                  </h1>
+                  <p>
+                    {tr(
+                      "Send and receive QMS with a wallet address, payment link, or QR code.",
+                    )}
+                  </p>
+                  <div className="startActions">
+                    <button className="primary" onClick={openVault}>
+                      Qsendra Wallet <ArrowRight />
+                    </button>
+                    <button className="demoCTA" onClick={() => run(send)}>
+                      {tr("Connect wallet")} <ArrowRight />
+                    </button>
+                    <a className="demoCTA" href="/demo">
+                      {tr("Explore demo")} <ArrowRight />
+                    </a>
+                  </div>
+                </div>
+                <div className="showcase" aria-hidden="true">
+                  <div className="card">
+                    <svg viewBox="0 0 400 400">
+                      {Array.from({ length: 72 }, (_, i) => (
+                        <ellipse
+                          key={i}
+                          cx={215}
+                          cy={200}
+                          rx={178}
+                          ry={48 + i * 1.35}
+                          transform={"rotate(" + i * 2.4 + " 216 200)"}
+                        />
+                      ))}
+                    </svg>
+                    <span className="foil" aria-hidden="true">
+                      <Wordmark symbol />
+                    </span>
+                    <div className="brandFace">
+                      <Wordmark />
+                    </div>
+                    <span className="chainBadge">
+                      <QmsMark /> QMS Testnet
+                    </span>
+                  </div>
+                </div>
               </section>
             )}
-            <section className="transfer">
-              <div className="tabs">
-                <button
-                  className={!receive ? "active" : ""}
-                  onClick={() => tab(false)}
-                >
-                  Send
-                </button>
-                <button
-                  className={receive ? "active" : ""}
-                  onClick={() => tab(true)}
-                >
-                  Receive
-                </button>
-              </div>
-              {receive ? (
-                requestPanel
-              ) : (
-                <>
-                  <label htmlFor="amount">Amount</label>
-                  <div className="field amount">
-                    <input
-                      autoComplete="off"
-                      autoCorrect="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      id="amount"
-                      inputMode="decimal"
-                      placeholder="0.00"
-                      maxLength={60}
-                      value={amount}
-                      onChange={(e) => {
-                        setAmount(e.target.value.replace(",", "."));
-                        setFee("");
-                      }}
-                    />
-                    QMS
-                  </div>
-                  <label htmlFor="recipient">Recipient</label>
-                  <div className="field">
-                    <input
-                      autoComplete="off"
-                      autoCorrect="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      id="recipient"
-                      placeholder="Wallet address"
-                      value={to}
-                      onChange={(e) => {
-                        const s = e.target.value.trim();
-                        if (/^https?:/.test(s)) decode(s);
-                        else setTo(s);
-                        setFee("");
-                      }}
-                    />
-                    <button
-                      onClick={() =>
-                        run(async () =>
-                          decode(await navigator.clipboard.readText()),
-                        )
-                      }
-                    >
-                      Paste
-                    </button>
-                    <button
-                      hidden={demo}
-                      style={demo ? { display: "none" } : undefined}
-                      title="Scan QR"
-                      onClick={() => show("Scan QR code")}
-                    >
-                      <ScanLine />
-                    </button>
-                  </div>
-                  <div className="line">
-                    <span>Network fee</span>
-                    {fee || "—"} QMS
-                  </div>
+            {account && (
+              <section className="transfer">
+                <div className="tabs">
                   <button
-                    className="primary"
-                    disabled={busy}
-                    onClick={() => run(send)}
+                    className={!receive ? "active" : ""}
+                    onClick={() => tab(false)}
                   >
-                    {busy ? "Please wait…" : primary}
-                    <ArrowRight />
+                    {tr("Send")}
                   </button>
-                </>
-              )}
-            </section>
+                  <button
+                    className={receive ? "active" : ""}
+                    onClick={() => tab(true)}
+                  >
+                    {tr("Receive")}
+                  </button>
+                </div>
+                {receive ? (
+                  requestPanel
+                ) : (
+                  <>
+                    <div className="amountLabel">
+                      <label htmlFor="amount">{tr("Amount")}</label>
+                      {demo && (
+                        <button
+                          className="sample"
+                          onClick={() => {
+                            tab(false);
+                            setAmount("0.01");
+                            setTo(address("0x" + "3".repeat(40)));
+                          }}
+                        >
+                          {tr("Fill sample")}
+                        </button>
+                      )}
+                    </div>
+                    <div className="field amount">
+                      <input
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        id="amount"
+                        inputMode="decimal"
+                        placeholder="0.00"
+                        maxLength={60}
+                        value={amount}
+                        onChange={(e) => {
+                          setAmount(e.target.value.replace(",", "."));
+                          setFee("");
+                        }}
+                      />
+                      QMS
+                    </div>
+                    <label htmlFor="recipient">{tr("Recipient")}</label>
+                    <div className="field">
+                      <input
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        id="recipient"
+                        placeholder={tr("Wallet address")}
+                        value={to}
+                        onChange={(e) => {
+                          const s = e.target.value.trim();
+                          if (/^https?:/.test(s)) decode(s);
+                          else setTo(s);
+                          setFee("");
+                        }}
+                      />
+                      <button
+                        onClick={() =>
+                          run(async () =>
+                            decode(await navigator.clipboard.readText()),
+                          )
+                        }
+                      >
+                        {tr("Paste")}
+                      </button>
+                      <button
+                        hidden={demo}
+                        style={demo ? { display: "none" } : undefined}
+                        title={tr("Scan QR")}
+                        onClick={() => show("Scan QR code")}
+                      >
+                        <ScanLine />
+                      </button>
+                    </div>
+                    <div className="line">
+                      <span>{tr("Network fee")}</span>
+                      {fee || "—"} QMS
+                    </div>
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => run(send)}
+                    >
+                      {busy ? tr("Please wait…") : tr(primary)}
+                      <ArrowRight />
+                    </button>
+                  </>
+                )}
+              </section>
+            )}
           </div>
         )}
         {account && page !== "Contacts" && (
@@ -924,7 +1022,7 @@ function Dashboard({
             items={items}
             open={open}
             all={() => go("Activity")}
-            notice={demo ? "Saved until reload" : notice}
+            notice={demo ? tr("Saved until reload") : notice}
             more={
               !cursor || busy
                 ? undefined
@@ -945,14 +1043,16 @@ function Dashboard({
         {page === "Contacts" && (
           <section>
             <div className="line">
-              <h1>Contacts</h1>
+              <h1>{tr("Contacts")}</h1>
               <button className="outline" onClick={() => contact()}>
                 <Plus />
-                Add contact
+                {tr("Add contact")}
               </button>
             </div>
             <p>
-              {demo ? "In this session for" : "Saved on this device for"}{" "}
+              {demo
+                ? tr("In this session for")
+                : tr("Saved on this device for")}{" "}
               {short(account)}.
             </p>
             {contacts.map((c) => (
@@ -962,7 +1062,7 @@ function Dashboard({
                   {short(c.addr)}
                   <Copy />
                 </button>
-                <button title="Edit contact" onClick={() => contact(c)}>
+                <button title={tr("Edit contact")} onClick={() => contact(c)}>
                   <Pencil />
                 </button>
                 <button
@@ -972,7 +1072,7 @@ function Dashboard({
                     setTo(c.addr);
                   }}
                 >
-                  Send <ArrowUpRight />
+                  {tr("Send")} <ArrowUpRight />
                 </button>
               </div>
             ))}
@@ -980,38 +1080,42 @@ function Dashboard({
         )}
       </main>
       <footer>
-        <span>Qsendra · {demo ? "Simulation" : "Testnet only"}</span>
+        <span>Qsendra · {demo ? tr("Simulation") : tr("Testnet only")}</span>
         {!demo && (
           <>
-            <a href="/about">About</a>
-            <a href="/security">Security</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/docs">Docs</a>
-            <a href="/roadmap">Roadmap</a>
+            <a href="/about">{tr("About")}</a>
+            <a href="/security">{tr("Security")}</a>
+            <a href="/privacy">{tr("Privacy")}</a>
+            <a href="/docs">{tr("Docs")}</a>
+            <a href="/roadmap">{tr("Roadmap")}</a>
+
             <a href="https://github.com/fuatacarfa/qsendra">GitHub</a>
           </>
         )}
         {demo && (
-          <button onClick={() => location.reload()}>Restart demo</button>
+          <button onClick={() => location.reload()}>
+            {tr("Restart demo")}
+          </button>
         )}
         {account && (
-          <button onClick={() => refresh((x) => x + 1)}>Refresh</button>
+          <button onClick={() => refresh((x) => x + 1)}>{tr("Refresh")}</button>
         )}
         {!demo && (
           <>
             <a href="https://faucet.testnet.qms.finance" target="_blank">
-              Faucet ↗
+              {tr("Faucet ↗")}
             </a>
             <a href={explorer} target="_blank">
-              Explorer ↗
+              {tr("Explorer ↗")}
             </a>
           </>
         )}
       </footer>
+      {!demo && <VaultPanel login={login} account={account} />}
       {!modal && message}
       <dialog
         ref={dialog}
-        aria-label={modal}
+        aria-label={tr(modal)}
         className={leaving ? "leaving" : ""}
         onPointerDown={(e) => {
           backdrop.current =
@@ -1033,10 +1137,10 @@ function Dashboard({
         }}
       >
         <div className="line">
-          <h2>{modal}</h2>
+          <h2>{tr(modal)}</h2>
           <button
-            aria-label="Close"
-            title="Close"
+            aria-label={tr("Close")}
+            title={tr("Close")}
             disabled={busy}
             onClick={dismiss}
           >
@@ -1047,25 +1151,31 @@ function Dashboard({
           <section className="stop">
             <CircleAlert />
             <h3>
-              {blocked ? "Wallet permission denied" : "Transfer status unknown"}
+              {blocked
+                ? tr("Wallet permission denied")
+                : tr("Transfer status unknown")}
             </h3>
             <p>
               {blocked
-                ? "Your wallet did not authorize this request. Qsendra has paused wallet actions. If a phishing warning appeared, stop and contact MetaMask Support."
-                : "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment."}
+                ? tr(
+                    "Wallet access denied. Transfers paused. Disconnect and stop if you see a security warning.",
+                  )
+                : tr(
+                    "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.",
+                  )}
             </p>
             <a
               href={explorer + "/address/" + account}
               target="_blank"
               rel="noreferrer"
             >
-              {account ? "View on explorer ↗" : ""}
+              {account ? tr("View on explorer ↗") : ""}
             </a>
             <button
               className="outline"
               onClick={() => (demo ? location.reload() : login(""))}
             >
-              {demo ? "Reset demo" : "Disconnect"}
+              {demo ? tr("Reset demo") : tr("Disconnect")}
             </button>
           </section>
         ) : modal === "Wallet" ? (
@@ -1083,11 +1193,19 @@ function Dashboard({
                   />
                 ))}
               </svg>
-              <i />
+              <b className="sig">
+                <Wordmark symbol />
+              </b>
               <button onClick={() => hide(!hidden)}>
-                Available balance {hidden ? <EyeOff /> : <Eye />}
+                {tr("Available balance")} {hidden ? <EyeOff /> : <Eye />}
               </button>
-              <div className="money">
+              <div
+                className={
+                  balance && !hidden && display(balance).length > 13
+                    ? "money longBalance"
+                    : "money"
+                }
+              >
                 {hidden ? "••••" : balance ? display(balance) : "—"}{" "}
                 <em>QMS</em>
               </div>
@@ -1106,13 +1224,48 @@ function Dashboard({
                 }
               >
                 <RefreshCw />
-                Refresh balance
+                {tr("Refresh balance")}
               </button>
             </div>
             <div className="line walletStatus">
-              <span className="Confirmed">QMS Testnet</span>
-              <small>Chain ID 19480</small>
+              <span className="network">
+                <QmsMark /> QMS Testnet
+              </span>
+              <small>{tr("Chain ID 19480")}</small>
             </div>
+            {!demo && (
+              <div className="fundWallet">
+                <div>
+                  <strong>tQMS Faucet</strong>
+                  <small>
+                    {tr("Copy your address and paste it into the QMS faucet.")}
+                  </small>
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    className="blue"
+                    onClick={() => copy(account)}
+                  >
+                    <Copy />
+                    {tr("Copy address")}
+                  </button>
+                  <a
+                    className="primary"
+                    href="https://faucet.testnet.qms.finance/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Faucet <ExternalLink />
+                  </a>
+                </div>
+              </div>
+            )}
+            {internal && (
+              <small className="lockHint">
+                {tr("Locks after 5 minutes of inactivity.")}
+              </small>
+            )}
             <div className="walletShortcuts">
               <button
                 onClick={() => {
@@ -1121,7 +1274,7 @@ function Dashboard({
                 }}
               >
                 <Outbound />
-                Send
+                {tr("Send")}
               </button>
               <button
                 onClick={() => {
@@ -1130,7 +1283,7 @@ function Dashboard({
                 }}
               >
                 <ArrowDown />
-                Receive
+                {tr("Receive")}
               </button>
               <button
                 onClick={() => {
@@ -1139,7 +1292,7 @@ function Dashboard({
                 }}
               >
                 <Link2 />
-                Link
+                {tr("Link")}
               </button>
             </div>
             <div className="walletAddress">
@@ -1150,14 +1303,14 @@ function Dashboard({
                 marginSize={4}
                 size={128}
                 className="identityQR"
-                title="Wallet address"
+                title={tr("Wallet address")}
               />
               <div>
-                <small>Wallet address</small>
+                <small>{tr("Wallet address")}</small>
                 <code>{account}</code>
                 <button className="blue" onClick={() => copy(account)}>
                   <Copy />
-                  Copy address
+                  {tr("Copy address")}
                 </button>
               </div>
             </div>
@@ -1168,45 +1321,57 @@ function Dashboard({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                View on explorer <ExternalLink />
+                {tr("View on explorer")} <ExternalLink />
               </a>
+            )}
+            {internal && (
+              <button className="outline" onClick={openVault}>
+                Qsendra Wallet <ArrowRight />
+              </button>
             )}
             <p>
               <ShieldCheck />
-              {demo
-                ? "Sample address only. Never send assets to it."
-                : "Test tokens only. Disconnect ends this session. Manage site permissions in your wallet."}
+              {internal
+                ? tr(
+                    "Test tokens only. Keep your password and backup separately. Neither can be recovered for you.",
+                  )
+                : demo
+                  ? tr("Sample address only. Never send assets to it.")
+                  : tr(
+                      "Test tokens only. Disconnect ends this session. Manage site permissions in your wallet.",
+                    )}
             </p>
             <button
               className="endSession"
               onClick={() => (demo ? location.reload() : login(""))}
             >
               <LogOut />
-              {demo ? "Reset demo" : "Disconnect"}
+              {demo ? tr("Reset demo") : tr("Disconnect")}
             </button>
           </div>
         ) : modal === "Connect wallet" ? (
           <div className="permissions">
-            <aside className="walletNotice">
-              <strong>Wallet Security Notice</strong>
-              <p>
-                For your safety, please avoid connecting your wallet while the
-                MetaMask security warning remains active.
-              </p>
-              <a className="blue" href="/demo.html">
-                Use Simulation
-              </a>
-            </aside>
-            <strong>QMS Testnet only</strong>
-            <h3>What you share</h3>
+            <button
+              className="outline"
+              onClick={() => {
+                show("");
+                openVault();
+              }}
+            >
+              Qsendra Wallet <ArrowRight />
+            </button>
+            <p>{tr("Cancel if your wallet displays a security warning.")}</p>
+            <strong>{tr("QMS Testnet only")}</strong>
+            <h3>{tr("What you share")}</h3>
             <p>
-              Qsendra requests your selected public address and reads your
-              network and balance. QMS Explorer receives the address to show
-              activity.
+              {tr(
+                "Qsendra requests your selected public address and reads your network and balance. QMS Explorer receives the address to show activity.",
+              )}
             </p>
             <p>
-              Contacts and sent transfers stay in this browser. Connecting
-              requires no signature or spending approval.
+              {tr(
+                "Contacts and sent transfers stay in this browser. Connecting requires no signature or spending approval.",
+              )}
             </p>
             {typeof window !== "undefined" && (window as any).ethereum ? (
               <button
@@ -1214,7 +1379,7 @@ function Dashboard({
                 disabled={busy}
                 onClick={() => run(authorize)}
               >
-                Request account access <ArrowRight />
+                {tr("Request account access")} <ArrowRight />
               </button>
             ) : (
               <a
@@ -1223,7 +1388,7 @@ function Dashboard({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Get MetaMask ↗
+                {tr("Get MetaMask ↗")}
               </a>
             )}
           </div>
@@ -1231,17 +1396,18 @@ function Dashboard({
           <div className="permissions">
             <strong>{short(candidate)}</strong>
             <p>
-              Continue only with QMS Testnet. Check the network details in your
-              wallet.
+              {tr(
+                "Continue only with QMS Testnet. Check the network details in your wallet.",
+              )}
             </p>
             <dl>
-              <dt>Chain ID</dt>
+              <dt>{tr("Chain ID")}</dt>
               <dd>19480</dd>
-              <dt>Currency</dt>
+              <dt>{tr("Currency")}</dt>
               <dd>QMS</dd>
               <dt>RPC</dt>
               <dd>{rpc}</dd>
-              <dt>Explorer</dt>
+              <dt>{tr("Explorer")}</dt>
               <dd>{explorer}</dd>
             </dl>
             <button
@@ -1250,8 +1416,8 @@ function Dashboard({
               onClick={() => run(authorize)}
             >
               {modal === "Add network"
-                ? "Add QMS Testnet"
-                : "Switch to QMS Testnet"}
+                ? tr("Add QMS Testnet")
+                : tr("Switch to QMS Testnet")}
             </button>
           </div>
         ) : modal === "Scan QR code" ? (
@@ -1264,7 +1430,7 @@ function Dashboard({
         ) : modal.includes("contact") ? (
           <>
             <label>
-              Name
+              {tr("Name")}
               <input
                 autoComplete="off"
                 autoCorrect="off"
@@ -1276,7 +1442,7 @@ function Dashboard({
               />
             </label>
             <label>
-              Wallet address
+              {tr("Wallet address")}
               <input
                 autoComplete="off"
                 autoCorrect="off"
@@ -1303,19 +1469,19 @@ function Dashboard({
                 })
               }
             >
-              Save contact
+              {tr("Save contact")}
             </button>
             {editing && (
               <button
                 onClick={() => {
-                  if (confirm("Remove this contact?"))
+                  if (confirm(tr("Remove this contact?")))
                     run(async () =>
                       storeContacts(contacts.filter((c) => c.addr !== editing)),
                     );
                 }}
               >
                 <Trash2 />
-                Remove
+                {tr("Remove")}
               </button>
             )}
           </>
@@ -1324,8 +1490,27 @@ function Dashboard({
         ) : modal === "Review transfer" ? (
           <div className="review">
             <div className="reviewHero">
-              <span className="Confirmed">QMS Testnet</span>
-              <small>You're sending</small>
+              <svg viewBox="0 0 400 400" aria-hidden>
+                {Array.from({ length: 86 }, (_, i) => (
+                  <ellipse
+                    key={i}
+                    cx={268 - i * 0.62}
+                    cy={200}
+                    rx={177 - i * 0.6}
+                    ry={55 + i * 1.1}
+                    transform={"rotate(" + i * 2.1 + " 235 200)"}
+                  />
+                ))}
+              </svg>
+              <div className="reviewBrand">
+                <span className="chainBadge">
+                  <QmsMark />
+                  QMS Testnet
+                </span>
+                {demo && <span className="sampleTag">{tr("Simulation")}</span>}
+                <Wordmark symbol />
+              </div>
+              <small>{tr("You're sending")}</small>
               <strong>
                 {amount} <em>QMS</em>
               </strong>
@@ -1337,11 +1522,13 @@ function Dashboard({
                     {a.slice(2, 4)}
                   </span>
                   <div>
-                    <small>{i ? "To · Recipient" : "From · Your wallet"}</small>
+                    <small>
+                      {i ? tr("To · Recipient") : tr("From · Your wallet")}
+                    </small>
                     <code>{a}</code>
                   </div>
                   <button
-                    aria-label={i ? "Copy recipient" : "Copy sender"}
+                    aria-label={i ? tr("Copy recipient") : tr("Copy sender")}
                     onClick={() => copy(a)}
                   >
                     <Copy />
@@ -1351,11 +1538,11 @@ function Dashboard({
             </div>
             <div className="summary">
               <div className="line">
-                <small>Estimated fee</small>
+                <small>{tr("Estimated fee")}</small>
                 <span>{fee} QMS</span>
               </div>
               <div className="line">
-                <strong>Estimated total</strong>
+                <strong>{tr("Estimated total")}</strong>
                 <strong>
                   {formatEther(units(amount) + parseEther(fee))} QMS
                 </strong>
@@ -1365,23 +1552,34 @@ function Dashboard({
               <p>
                 <ShieldCheck />
                 {demo
-                  ? "Simulation only. No transaction will be broadcast."
-                  : "Verify the full address and amount in your wallet. Cancel if a security warning appears."}
+                  ? tr("Simulation only. No transaction will be broadcast.")
+                  : tr(
+                      "Verify the full address and amount in your wallet. Cancel if a security warning appears.",
+                    )}
               </p>
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  checked={approved}
+                  disabled={busy}
+                  onChange={(e) => approve(e.target.checked)}
+                />
+                {tr("I verified the recipient and amount.")}
+              </label>
               <button
                 className="primary"
-                disabled={busy || leaving}
+                disabled={!approved || busy || leaving}
                 onClick={() => run(send)}
               >
                 {busy
-                  ? "Waiting for wallet…"
+                  ? tr("Waiting for wallet…")
                   : demo
-                    ? "Simulate transfer"
-                    : "Confirm in wallet"}
+                    ? tr("Simulate transfer")
+                    : tr("Confirm in wallet")}
                 <ArrowRight />
               </button>
               <button className="edit" disabled={busy} onClick={dismiss}>
-                Edit transfer
+                {tr("Edit transfer")}
               </button>
             </div>
           </div>
@@ -1398,22 +1596,24 @@ function Dashboard({
               </h1>
               <span className={detail.status}>
                 {detail.status === "Confirmed" && <CheckCircle2 />}
-                {detail.status}
+                {tr(detail.status)}
               </span>
               <dl>
                 {[
                   ["Network", "QMS Testnet"],
                   [
                     "Date",
-                    detail.time ? date(detail.time) + " UTC" : "Unknown",
+                    detail.time
+                      ? date(detail.time, lang) + " UTC"
+                      : tr("Unknown"),
                   ],
                   ["From", detail.from],
                   ["To", detail.to],
                   ["Network fee", (detail.fee || "—") + " QMS"],
-                  ["Transaction hash", detail.hash],
+                  [demo ? "Simulation ID" : "Transaction hash", detail.hash],
                 ].map(([k, v]) => (
                   <div className="line" key={k}>
-                    <dt>{k}</dt>
+                    <dt>{tr(k)}</dt>
                     <dd>
                       {v.startsWith("0x") ? (
                         <button title={v} onClick={() => copy(v)}>
@@ -1429,12 +1629,12 @@ function Dashboard({
               </dl>
               {detail.status === "Confirmed" && (
                 <>
-                  <Receipt key={detail.hash} t={detail} />
+                  <Receipt key={detail.hash + lang} t={detail} />
                   <details className="receiptText" key={detail.hash}>
-                    <summary>View or copy receipt</summary>
-                    <pre>{receipt(detail)}</pre>
-                    <button onClick={() => copy(receipt(detail))}>
-                      <Copy /> Copy receipt
+                    <summary>{tr("View or copy receipt")}</summary>
+                    <pre>{receipt(detail, tr)}</pre>
+                    <button onClick={() => copy(receipt(detail, tr))}>
+                      <Copy /> {tr("Copy receipt")}
                     </button>
                   </details>
                 </>
@@ -1445,7 +1645,7 @@ function Dashboard({
                   href={explorer + "/tx/" + detail.hash}
                   target="_blank"
                 >
-                  View on explorer ↗
+                  {tr("View on explorer ↗")}
                 </a>
               )}
             </>

@@ -5,6 +5,7 @@ body {
   margin: 0;
   font:
     500 16px "Manrope Variable",
+    "Noto Sans SC",
     Arial,
     sans-serif;
 }
@@ -231,7 +232,8 @@ section {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.22' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
   z-index: -1;
 }
-.card > svg {
+.card > svg,
+.reviewHero > svg {
   position: absolute;
   width: 84%;
   height: auto;
@@ -564,7 +566,8 @@ video {
     gap: 4px;
   }
   .account .qmsMark {
-    width: 16px; height: 16px;
+    width: 16px;
+    height: 16px;
   }
   main {
     padding: 24px 0;
@@ -681,6 +684,7 @@ video {
 .walletCard button:last-child {
   font:
     600 13px "Manrope Variable",
+    "Noto Sans SC",
     sans-serif;
 }
 .walletCard button:last-child svg {
@@ -840,24 +844,6 @@ dialog button[title="Close"] {
   padding: 24px;
   display: grid;
   gap: 9px;
-}
-.reviewHero:before {
-  content: "";
-  position: absolute;
-  inset: -40% -25% -60% 55%;
-  z-index: -1;
-  transform: rotate(-32deg);
-  background: repeating-radial-gradient(
-    ellipse at 85% 50%,
-    transparent 0 5px,
-    #ffffff42 5.4px 5.8px,
-    transparent 6px
-  );
-  mask-image: linear-gradient(90deg, transparent, #000);
-}
-.reviewHero .Confirmed {
-  font-size: 13px;
-  margin-bottom: 17px;
 }
 .reviewHero small {
   color: #cacfd9;
@@ -1148,7 +1134,7 @@ footer {
 }
 .manual [aria-current="page"] {
   color: var(--blue);
-  background: color-mix(in srgb,var(--blue) 8%,var(--bg));
+  background: color-mix(in srgb, var(--blue) 8%, var(--bg));
 }
 .manual section {
   max-width: 730px;
@@ -1289,7 +1275,7 @@ html {
   .modeTabs > * {
     padding: 8px;
   }
-  .modeBar span,
+  .modeBar > span,
   .walletEntry svg {
     display: none;
   }
@@ -1367,14 +1353,1266 @@ html {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
-.logo .wordmark {width:4.65em;height:auto;flex:none} .switchNotice {text-wrap:balance}
-.permissions .walletNotice {font-size:15px;line-height:1.55;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px;color:var(--ink)}
-.permissions .walletNotice p {margin:6px 0 10px;color:inherit}
-.permissions .walletNotice a {display:inline-flex}
-.app .field input:focus-visible {outline:none}
-.app input {caret-color:var(--blue)}
-.app .field:focus-within {border-color:var(--blue);box-shadow:0 1px 0 var(--blue)}
-.app dialog input:focus, .app .request input:focus {outline:none;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 12%,transparent)}
-@media(forced-colors: active){.app .field:focus-within {outline:2px solid Highlight}}
+.logo .wordmark {
+  width: 4.65em;
+  height: auto;
+  flex: none;
+}
+.switchNotice {
+  text-wrap: balance;
+}
+.permissions .walletNotice {
+  font-size: 15px;
+  line-height: 1.55;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+  margin-bottom: 16px;
+  color: var(--ink);
+}
+.permissions .walletNotice p {
+  margin: 6px 0 10px;
+  color: inherit;
+}
+.permissions .walletNotice a {
+  display: inline-flex;
+}
+.app .field input:focus-visible {
+  outline: none;
+}
+.app input {
+  caret-color: var(--blue);
+}
+.app .field:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 1px 0 var(--blue);
+}
+.app dialog input:focus,
+.app .request input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 12%, transparent);
+}
+@media (forced-colors: active) {
+  .app .field:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
 
-html[data-theme="dark"] {background:#131519;color-scheme:dark}
+html[data-theme="dark"] {
+  background: #131519;
+  color-scheme: dark;
+}
+.language {
+  position: relative;
+  z-index: 20;
+  font-size: 14px;
+  flex: none;
+}
+.language summary {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 750;
+  min-height: 36px;
+}
+.language summary::-webkit-details-marker {
+  display: none;
+}
+.language svg {
+  width: 15px;
+  height: 15px;
+}
+.language[open] summary svg {
+  transform: rotate(180deg);
+}
+.language > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 212px;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 14px 40px #0002;
+  max-height: 65svh;
+  overflow: auto;
+}
+.language button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.language button:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.language button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 9%, var(--bg));
+  color: var(--blue);
+}
+.amountLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  min-height: 24px;
+}
+.amountLabel label {
+  margin: 0;
+}
+.sample {
+  font-size: 14px;
+  color: var(--blue);
+}
+.grid {
+  align-items: start;
+}
+.modeTabs > * {
+  white-space: nowrap;
+}
+.hero h1 {
+  font-size: clamp(30px, 3vw, 52px);
+  overflow-wrap: anywhere;
+}
+.hero {
+  height: auto;
+}
+.manual header .language {
+  margin-left: auto;
+}
+.manual header {
+  gap: 20px;
+}
+@media (max-width: 1150px) {
+  header .network {
+    display: none;
+  }
+  header .flex {
+    gap: 12px;
+  }
+}
+@media (max-width: 930px) {
+  header {
+    flex-wrap: wrap;
+    min-height: 106px;
+  }
+  header nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    font-size: 14px;
+  }
+  header .flex {
+    gap: 8px;
+  }
+  .manual header {
+    min-height: 70px;
+    gap: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .wrap {
+    width: 92%;
+  }
+  header .account {
+    font-size: 12px;
+    max-width: 110px;
+    line-height: 1.2;
+  }
+  header .logo {
+    font-size: 20px;
+  }
+  .language {
+    font-size: 12px;
+  }
+  header .language > div {
+    right: -70px;
+    width: 188px;
+  }
+  .modeBar {
+    min-height: 69px;
+    flex-wrap: nowrap;
+  }
+  .walletEntry {
+    max-width: 38%;
+    text-align: right;
+  }
+  .hero {
+    min-height: 0;
+  }
+  .hero p {
+    margin: 10px 0;
+  }
+  .transfer .tabs {
+    font-size: 19px;
+  }
+  .row span {
+    overflow-wrap: anywhere;
+  }
+  .filters .tabs {
+    width: 100%;
+    font-size: 15px;
+    gap: 12px;
+  }
+  .actions button {
+    font-size: 12px;
+  }
+  .manual header .blue {
+    font-size: 12px;
+    max-width: 114px;
+  }
+}
+@media (max-width: 380px) {
+  header .account svg:last-child,
+  .manual header .blue svg {
+    display: none;
+  }
+  header .logo {
+    font-size: 18px;
+  }
+  header .flex {
+    gap: 5px;
+  }
+  header nav {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .modeBar {
+    font-size: 11px;
+  }
+  .modeTabs > * {
+    padding: 7px 5px;
+  }
+}
+/* Keep both mode headers and the form on the same baseline. */
+.wrap:not(.manual) > header .account:has(.qmsMark) {
+  max-width: none;
+  white-space: nowrap;
+}
+@media (max-width: 930px) {
+  .wrap:not(.manual) > header {
+    height: 116px;
+    min-height: 116px;
+    align-content: flex-start;
+    padding-top: 12px;
+    row-gap: 6px;
+  }
+  .wrap:not(.manual) > header > .flex {
+    height: 42px;
+  }
+  .wrap:not(.manual) > header > nav {
+    height: 55px;
+  }
+  .wrap:not(.manual) > header:not(:has(nav)) {
+    align-content: center;
+  }
+  .modeBar {
+    min-height: 72px;
+  }
+}
+@media (max-width: 780px) {
+  .grid {
+    container-type: inline-size;
+  }
+  .grid .hero {
+    height: max(310px, calc(59.172cqw + 84px));
+    min-height: min-content;
+    aspect-ratio: auto;
+    padding: 16px 6%;
+  }
+  .grid .hero h1 {
+    font-size: clamp(23px, 7.4cqw, 34px);
+    margin-top: 10px;
+  }
+  .grid .hero p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 10px 0;
+  }
+  .grid .demoCTA {
+    margin: 6px 0 10px;
+    padding: 11px 18px;
+  }
+  .grid > section:first-child:not(.hero) {
+    min-height: max(310px, calc(59.172cqw + 84px));
+  }
+  .grid .card {
+    min-height: 226px;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: auto;
+    height: max(226px, 59.17cqw);
+  }
+  .grid .actions {
+    height: 66px;
+    margin-top: 16px;
+  }
+  .grid .actions button {
+    line-height: 1.3;
+    gap: 6px;
+  }
+  .wrap:not(.manual) > header:not(:has(nav)) {
+    align-content: flex-start;
+  }
+  .wrap:not(.manual) > header:not(:has(nav)) .logo {
+    height: 42px;
+  }
+}
+@media (max-width: 400px) {
+  .wrap:not(.manual) header .account svg:last-child {
+    display: none;
+  }
+  .wrap:not(.manual) header .flex {
+    gap: 6px;
+  }
+  .wrap:not(.manual) header .account {
+    padding-left: 6px;
+  }
+  .wrap:not(.manual) header .account:not(:has(.qmsMark)) {
+    max-width: 90px;
+  }
+}
+@media (max-width: 345px) {
+  .wrap:not(.manual) header .logo {
+    font-size: 16px;
+  }
+  .wrap:not(.manual) header .account {
+    font-size: 11px;
+  }
+  .wrap:not(.manual) header .flex {
+    gap: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .language button[aria-pressed="true"] {
+    outline: 1px solid Highlight;
+  }
+}
+.modeBar .modeTabs {
+  background: none;
+  padding: 0;
+  gap: 13px;
+}
+.modeTabs > :first-child,
+.chainBadge,
+.network {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.modeTabs > :first-child {
+  background: none;
+  color: var(--ink);
+  padding: 0;
+}
+.modeTabs > :last-child {
+  border: 1px solid var(--line);
+  padding: 6px 11px;
+  font-size: 12px;
+}
+.modeTabs .qmsMark,
+.chainBadge .qmsMark,
+.network .qmsMark {
+  width: 16px;
+  height: 16px;
+}
+.card,
+.reviewHero,
+.grid .hero.intro {
+  background:
+    radial-gradient(
+      ellipse at 105% 103%,
+      #385bde 0%,
+      #172e71 24%,
+      transparent 57%
+    ),
+    linear-gradient(120deg, #080e20 15%, #151f40 75%, #3956a6);
+  box-shadow:
+    inset 0 0 0 1px #ffffff24,
+    0 14px 30px -18px #0b1f5755;
+}
+.card:before,
+.intro:before {
+  opacity: 0.46;
+}
+.card > svg,
+.reviewHero > svg {
+  stroke: #b7d7ff;
+  opacity: 0.88;
+  right: -26%;
+}
+.sig,
+.brandFace {
+  --bg: #101932;
+  --blue: #658dff;
+  position: absolute;
+  top: 10%;
+  left: 6%;
+}
+.sig {
+  overflow: hidden;
+  width: 36px;
+  height: 36px;
+}
+.sig .wordmark {
+  width: 34px;
+  height: 34px;
+  max-width: none;
+}
+.grid .hero.intro {
+  grid-column: 1/-1;
+  width: 100%;
+  height: auto;
+  min-height: 470px;
+  display: grid;
+  grid-template-columns: 1.17fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding: 6%;
+}
+.introCopy {
+  min-width: 0;
+}
+.grid .intro h1 {
+  font-size: clamp(34px, 4.25vw, 68px);
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+  margin-top: 26px;
+}
+.grid .intro p {
+  font-size: 17px;
+  color: #c4cee6;
+  margin: 22px 0;
+  max-width: 380px;
+}
+.chainBadge {
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+}
+.chainBadge .qmsMark {
+  filter: brightness(1.4);
+}
+.startActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.startActions .primary,
+.grid .startActions .demoCTA {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  padding: 14px 18px;
+  font-size: 15px;
+  gap: 10px;
+  background: white;
+  color: #101833;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.grid .startActions .demoCTA {
+  background: #ffffff0e;
+  color: white;
+  border: 1px solid #ffffff40;
+}
+.startActions > *:hover {
+  transform: translateY(-2px);
+}
+.showcase {
+  transform: perspective(1050px) rotateY(-14deg) rotateZ(8deg);
+  position: relative;
+}
+.showcase:before {
+  content: "";
+  position: absolute;
+  inset: -6% 8% 12% -1%;
+  transform: rotate(-18deg);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #7698ff, #263c96 55%, #132d7b);
+  box-shadow: inset 1px 1px #ffffff5c;
+}
+.showcase .card {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1.65;
+  box-shadow:
+    inset 0 0 0 1px #cadfff80,
+    0 26px 45px #0007;
+}
+.brandFace .wordmark {
+  width: 130px;
+  height: auto;
+}
+.showcase .chainBadge {
+  position: absolute;
+  bottom: 12%;
+}
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.consent input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #1047ec;
+  margin: 0;
+  padding: 0;
+}
+.reviewBottom button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+@media (max-width: 1150px) {
+  header .network {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .grid .hero.intro {
+    display: flex;
+    align-items: stretch;
+    padding: 28px 7%;
+    gap: 32px;
+  }
+  .grid .intro h1 {
+    font-size: clamp(29px, 8.3vw, 46px);
+    margin-top: 18px;
+  }
+  .grid .intro p {
+    font-size: 15px;
+    margin: 16px 0;
+  }
+  .grid .showcase .card {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.65;
+    border-radius: 18px;
+  }
+  .showcase {
+    width: 83%;
+    max-width: 350px;
+    margin: 6px auto 15px;
+  }
+  .brandFace .wordmark {
+    width: 96px;
+  }
+  .showcase .chainBadge {
+    font-size: 11px;
+  }
+  .startActions .primary,
+  .grid .startActions .demoCTA {
+    padding: 12px 10px;
+    font-size: 13px;
+    flex: auto;
+  }
+  .startActions svg {
+    display: none;
+  }
+  .modeBar .modeTabs {
+    gap: 6px;
+  }
+  .modeTabs > :last-child {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .modeTabs > :first-child {
+    gap: 4px;
+  }
+  .sig {
+    transform: scale(0.8);
+    transform-origin: top left;
+  }
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("./zh.woff") format("woff");
+  font-display: swap;
+  unicode-range: U+3000-FFFF;
+}
+.reviewHero > svg {
+  width: 67%;
+  right: -20%;
+  top: -28%;
+  opacity: 0.69;
+}
+.reviewHero {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reviewBrand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.reviewBrand .wordmark {
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  --blue: #82aaff;
+  --bg: #142347;
+}
+.reviewBrand .chainBadge {
+  font-size: 13px;
+}
+.sampleTag {
+  font-size: 12px;
+  border: 1px solid #ffffff45;
+  border-radius: 7px;
+  background: #263967;
+  color: white;
+  padding: 4px 8px;
+}
+.reviewHero strong {
+  font-variant-numeric: tabular-nums;
+}
+.markets {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 700;
+}
+.markets > button:hover {
+  color: var(--blue);
+}
+dialog.desk[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(460px, 96vw);
+  height: fit-content;
+  max-height: 94dvh;
+  border-radius: 25px;
+  animation: none;
+  transform: none;
+  padding: 0;
+  display: block;
+}
+.desk section {
+  padding: clamp(16px, 5vw, 28px);
+}
+.desk .chainBadge {
+  color: var(--ink);
+}
+.desk .tabs {
+  margin: 20px 0;
+  font-size: 20px;
+}
+.desk .asset {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 4%, var(--bg));
+}
+.desk .asset small {
+  color: var(--soft);
+}
+.desk .asset input {
+  font-size: 28px;
+  width: 55%;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+.desk select {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 10px;
+  font-weight: 700;
+}
+.desk .reverse {
+  margin: -7px auto;
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 14px;
+}
+.desk .primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.intro .showcase {
+  transform: perspective(1200px) rotateY(-11deg) rotateZ(5deg);
+}
+.intro .showcase:before {
+  inset: -5% 4% 8% 1%;
+  transform: rotate(-12deg);
+  background: linear-gradient(110deg, #203575, #798dda 47%, #233d93 77%);
+  border: 1px solid #a2c8ff7a;
+}
+.intro .showcase .card {
+  background:
+    radial-gradient(ellipse at 102% 108%, #4774ef, transparent 56%),
+    linear-gradient(125deg, #313e60, #090f23 50%, #13265d);
+  box-shadow:
+    inset 0 0 0 1px #d9e7ffa3,
+    0 18px 38px #02092499;
+}
+.showcase .foil {
+  position: absolute;
+  right: 6%;
+  top: 10%;
+  color: #e6efff;
+  --blue: #99bcff;
+  --bg: #152341;
+}
+.foil svg {
+  width: clamp(24px, 3vw, 42px);
+  height: auto;
+}
+.showcase .card > svg {
+  top: 4%;
+  right: -18%;
+  opacity: 0.76;
+  transform: rotate(17deg);
+}
+@media (max-width: 470px) {
+  .markets {
+    gap: 8px;
+    font-size: 11px;
+  }
+  .modeBar:has(.markets) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+.markets {
+  gap: 8px;
+}
+.markets > button {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 11px 20px;
+  font-size: 16px;
+  gap: 9px;
+  justify-content: center;
+  font-weight: 750;
+}
+.markets > button:first-child {
+  color: #fff;
+  background: #134ce3;
+  border-color: #134ce3;
+}
+.markets > button:hover {
+  box-shadow: 0 3px 12px #194cdd35;
+  transform: translateY(-1px);
+}
+.markets fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.marketInfo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.marketInfo a {
+  color: var(--blue);
+}
+.desk .asset .qmsMark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.desk .asset .line {
+  gap: 5px;
+}
+.desk .asset input {
+  min-width: 0;
+  flex: 1;
+}
+@media (max-width: 650px) {
+  .modeBar:has(.markets) {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .markets {
+    width: 100%;
+  }
+  .markets > button {
+    flex: 1;
+    font-size: 14px;
+    padding: 10px 4px;
+  }
+}
+.desk .coinChoice,
+.desk .coinList button {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 750;
+  padding: 9px 12px;
+  gap: 8px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.desk .coinList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 12px 0 8px;
+}
+.desk .coinList button {
+  border-radius: 12px;
+}
+.desk .coinChoice img,
+.desk .coinList img {
+  border-radius: 50%;
+  display: block;
+}
+.desk .coinChoice .qmsMark,
+.desk .coinList .qmsMark {
+  width: 20px;
+  height: 20px;
+  margin: 1px;
+}
+.desk .coinChoice:hover,
+.desk .coinList button:hover,
+.desk .coinList button[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+@media (max-width: 360px) {
+  .desk .coinChoice,
+  .desk .coinList button {
+    padding: 8px;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+.desk .assetFunds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.assetFunds b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.desk .assetFunds button {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+}
+.assetFunds button:disabled {
+  opacity: 0.45;
+}
+dialog.vault {
+  width: min(466px, 100%);
+  padding: clamp(20px, 4vw, 34px);
+  gap: 19px;
+}
+.vault > .line {
+  font-size: 20px;
+  letter-spacing: -0.05em;
+}
+.vaultFace {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  background:
+    radial-gradient(
+      ellipse at 105% 120%,
+      #588bff,
+      #163374 38%,
+      transparent 72%
+    ),
+    linear-gradient(130deg, #172446, #080f25);
+  color: white;
+  padding: 24px;
+  box-shadow: inset 0 0 0 1px #ffffff25;
+}
+.vaultFace:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -70% -28% -10% 25%;
+  transform: rotate(25deg);
+  background: repeating-radial-gradient(
+    ellipse at 60% 20%,
+    transparent 0 6px,
+    #bcd6ff55 6.4px 6.9px,
+    transparent 7.2px
+  );
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.vaultFace .wordmark {
+  width: 124px;
+  height: auto;
+  --bg: #141e3d;
+  --blue: #719fff;
+}
+.vaultFace small,
+.vaultFace code {
+  grid-column: 1/-1;
+  color: #fff;
+}
+.vaultFace small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  margin-top: 32px;
+}
+.vault code {
+  font: 13px/1.55 monospace;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.vault h2,
+.vault p {
+  margin: 0;
+}
+.vault h2 {
+  letter-spacing: -0.05em;
+}
+.vault p {
+  font-size: 14px;
+}
+.vault fieldset,
+.vaultSummary {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.vault fieldset label {
+  margin: 0;
+  font-size: 14px;
+  display: grid;
+  gap: 7px;
+}
+.vault fieldset input {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 13px;
+  font-size: 18px;
+}
+.vault fieldset input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.vault fieldset .restoreLink {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue);
+  padding: 9px;
+  cursor: pointer;
+}
+.vault .restoreLink input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.restoreLink:focus-within {
+  outline: 2px solid var(--blue);
+}
+.vault .primary,
+.vault .outline {
+  margin: 0;
+  justify-content: center;
+  gap: 9px;
+}
+.vault button:disabled {
+  opacity: 0.52;
+  cursor: wait;
+}
+.vaultSummary {
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.vaultSummary small {
+  color: var(--soft);
+}
+.vault p[role="alert"] {
+  color: var(--ink);
+  border-left: 3px solid #e48732;
+  padding-left: 12px;
+}
+.grid .startActions a.demoCTA {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: #d7e4ff;
+  flex-basis: 100%;
+  justify-content: flex-start;
+  font-size: 14px;
+}
+.fundWallet {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    118deg,
+    color-mix(in srgb, var(--blue) 7%, var(--bg)),
+    var(--bg)
+  );
+  display: grid;
+  gap: 14px;
+}
+.fundWallet small,
+.lockHint {
+  display: block;
+  color: var(--soft);
+  line-height: 1.5;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.fundWallet > div:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.walletPanel .fundWallet .primary {
+  width: auto;
+  min-height: 40px;
+  padding: 10px 16px;
+  margin: 0;
+  font-size: 14px;
+  gap: 8px;
+}
+.fundWallet .blue {
+  font-size: 14px;
+  gap: 7px;
+}
+.fundWallet svg {
+  width: 16px;
+  height: 16px;
+}
+.walletOptions {
+  display: grid;
+  gap: 12px;
+}
+.walletOptions button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  padding: 17px 15px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.walletOptions button:not(:disabled):hover,
+.walletOptions .unlockChoice:not(:disabled),
+.walletOptions .createChoice:not(:disabled) {
+  background: color-mix(in srgb, var(--blue) 5%, var(--bg));
+  border-color: color-mix(in srgb, var(--blue) 40%, var(--line));
+}
+.walletOptions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.walletOptions button > svg:first-child,
+.phase {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  background: color-mix(in srgb, var(--blue) 9%, var(--bg));
+  color: var(--blue);
+  border-radius: 14px;
+}
+.walletOptions button:not(:disabled):not(.restoreChoice) > svg:first-child {
+  background: #164dee;
+  color: white;
+}
+.walletOptions small {
+  display: block;
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--soft);
+  font-weight: 500;
+}
+.walletOptions strong {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.walletOptions p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.manual section.roadmap > div {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  column-gap: 20px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 28px);
+  margin-top: 14px;
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--blue) 4%, var(--bg)),
+    var(--bg)
+  );
+}
+.roadmap h2 {
+  margin: 0;
+}
+.roadmap div p {
+  grid-column: 2;
+  margin: 8px 0 0;
+}
+@media (max-width: 580px) {
+  .roadmap div p {
+    grid-column: 1/-1;
+    margin-top: 14px;
+  }
+  .manual .roadmap h2 {
+    font-size: 18px;
+  }
+}
+.vault input[type="file"][hidden] {
+  display: none !important;
+}
+
+/* Keep the mark in its own row at all text sizes. */
+.card:has(> .sig) {
+  container-type: inline-size;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 215px;
+}
+.card > .sig {
+  position: static;
+  flex: none;
+  transform: none;
+}
+.card:has(.sig) > button {
+  white-space: normal;
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.card:has(.sig) > button svg {
+  flex: none;
+}
+.card.walletCard {
+  padding: 20px 6%;
+  aspect-ratio: auto;
+  min-height: 220px;
+}
+.card:has(.sig) .money {
+  margin: 0;
+  font-size: clamp(20px, 10cqi, 58px);
+  line-height: 1.2;
+}
+.walletCard.card .money {
+  font-size: clamp(20px, 9cqi, 35px);
+}
+.walletCard.card .money.longBalance {
+  font-size: clamp(15px, 6.6cqi, 30px);
+}
+.walletCard .money em {
+  font-size: max(13px, 0.5em);
+}
+.walletStatus {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.modeBar:has(.walletEntry) {
+  flex-wrap: wrap;
+  height: auto;
+  gap: 10px;
+}
+.modeBar .walletEntry {
+  order: 3;
+}
+@media (max-width: 780px) {
+  .modeBar:has(.walletEntry) .markets {
+    order: 4;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .modeBar .walletEntry {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+.desk .marketInfo,
+.desk .line {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.desk p,
+.desk label {
+  overflow-wrap: anywhere;
+}
+.card:has(> .sig) > button:last-child {
+  position: static;
+}
+.manual section,
+.manual aside,
+.manual aside a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manual h1 {
+  font-size: clamp(24px, 7.4vw, 32px);
+  hyphens: auto;
+}
+@media (min-width: 781px) {
+  .manual h1 {
+    font-size: clamp(32px, 4vw, 55px);
+  }
+}

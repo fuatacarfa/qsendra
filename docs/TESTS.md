@@ -1,14 +1,30 @@
-# Release 1.4.4 verification
+# Qsendra 1.5.0 verification
 
-The production build and 13 validation checks passed. Browser checks covered six information pages, simulated sending, receipt, updated balance, receiving and mobile layout. The demo test observed zero wallet reads and zero external requests. The production UI test also passed with mocked services.
-
-An isolated Anvil EVM confirmed a 0.01 QMS transfer and receipt using a simulated wallet. Error 4100 stopped a second transfer. No public QMS transaction was verified. The MetaMask warning remains unresolved. Stop if any warning appears.
-
-With the README server running and Chromium installed, run the following from the project root. The last check requires Foundry Anvil.
+Build and start the app as described in the [README](../README.md). Browser tests use Chromium at /usr/bin/chromium. PDF text checks need Poppler. Run from the repository root in a second terminal.
 
 ```sh
-APP_URL=http://127.0.0.1:3120 npm test
-APP_URL=http://127.0.0.1:3120 node demo-test.cjs
-APP_URL=http://127.0.0.1:3120 node theme-test.cjs
-LOCAL_PORT=3120 ANVIL="$(command -v anvil)" node local-transfer.cjs
+export APP_URL=http://127.0.0.1:3120
+npm test
+node demo-test.cjs
+node modes-test.cjs
+node theme-test.cjs
+node languages-test.cjs
+node receipt-test.cjs
+node guide-test.cjs
+node layout-test.cjs
+node wallet-test.cjs
+node market-demo-test.cjs
+node approval-test.cjs
+node qwap-test.cjs
+TEST_PASSKEY=1 ANVIL="$(command -v anvil)" node vault-test.cjs
 ```
+
+| Area | Coverage |
+| --- | --- |
+| Payments | Input validation, review, cancellation, simulated payment, PDF, QR, filters and contacts |
+| Layout | Seven languages, guide pages, wallet with long fractional balance, market dialogs and navigation at phone and desktop widths |
+| Demo markets | Sample tQMS swap, token permission and pool deposit with balance changes. An external wallet getter throws if accessed. |
+| Testnet interface | Mocked provider and contract responses for account permissions, network switching, quotes, approval and liquidity |
+| Qsendra Wallet | Local Anvil, temporary accounts, encrypted backup, restore, idle lock and browser-emulated passkey |
+
+Some checks regenerate screenshots. Use a disposable local workspace. The tests do not establish public testnet settlement, contract safety or wallet provider clearance. See [security notes](../SECURITY.md).

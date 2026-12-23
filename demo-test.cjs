@@ -8,7 +8,7 @@ const base=process.env.APP_URL||'http://127.0.0.1:3120'
  p.setDefaultTimeout(13000)
  const errors=[]
  p.on('pageerror',e=>errors.push(String(e)))
- for(const section of ['about','privacy','security','roadmap','github','docs']){
+ for(const section of ['about','privacy','security','github','docs']){
  const response=await p.goto(base+'/'+section)
  assert.equal(response.status(),200)
  assert(await p.locator('main h1').count())
@@ -26,6 +26,7 @@ const base=process.env.APP_URL||'http://127.0.0.1:3120'
  await p.getByText('Fill sample',{exact:true}).click()
  assert.equal(await p.inputValue('#amount'),'0.01')
  await p.locator('.transfer .primary').click()
+ await p.locator('.consent input').check()
  await p.getByText('Simulate transfer',{exact:true}).click()
  await p.getByText('Simulation complete').first().waitFor()
  await p.waitForTimeout(500)
@@ -43,6 +44,6 @@ const base=process.env.APP_URL||'http://127.0.0.1:3120'
  assert.equal(await p.evaluate(()=>window.walletReads),0)
  assert.deepEqual(requests,[])
  assert.deepEqual(errors,[])
- console.log('Six pages, send, receipt, balance change, receive and mobile passed. No wallet reads or external requests.')
+ console.log('Five pages, send, receipt, balance change, receive and mobile passed. No wallet reads or external requests.')
  }finally{await b.close()}
 })()

@@ -1,10 +1,14 @@
-# Qsendra · 1.4.4
+# Qsendra · 1.5.0
 
-[Try the wallet-free simulation](https://qsendra.vercel.app/demo.html) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md)
+[Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
-**A wallet-free payment demo and an independent QMS Testnet prototype.** Create a native QMS payment request, review the full recipient and fee, and follow a transfer from the wallet to a receipt.
+Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQMS by link or QR code, check the recipient and network fee, and download a PDF receipt. Use Qsendra Wallet or an external EVM wallet. Swap tokens or add liquidity through Qwap.
 
-> **Safety notice** · MetaMask displayed a phishing warning during connection on the public site. A transfer request also returned an authorization error. Their relationship is unknown. Do not proceed past a warning. Evaluate this release using the standalone simulation. No independent audit or live QMS transfer confirmation is claimed.
+[About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
+
+> Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+![Qsendra home](docs/home.png)
 
 ![Simulated payment dashboard](docs/demo.png)
 
@@ -14,9 +18,16 @@
 2. Choose **Fill sample**. Review 0.01 QMS, the full destination and the estimated fee. Select **Simulate transfer**.
 3. Download the PDF receipt. Check the simulation label, then open Activity and filter by Sent.
 4. Select Receive, enter an amount and save the QR. Demo requests use the reserved qsendra.invalid domain. Never send assets to example addresses.
-5. Reload to discard the simulation. A downloaded file or copied link stays on your device.
+5. Try Swap or Liquidity. Simulated pools use sample reserves, a constant-product formula and an illustrative 0.3% swap fee. Approval and deposit are separate steps. No real tokens or LP shares are issued.
+6. Reload to discard the simulation. A downloaded file or copied link stays on your device.
 
 [Testnet home](docs/home.png) · [Mobile payment request](docs/receive.png)
+
+## Languages
+
+English, Turkish, Spanish, Portuguese, Simplified Chinese, Indonesian and Russian are included locally. The interface, guides and PDF receipts use the selected language. The two modes share preferences only. Browser-generated files and blockchain records are independent of those preferences.
+
+The hosted simulation lives at `/demo`. Legacy links redirect there. For offline use, open `public/demo.html` after building. The hosted demo loads optional PDF and QR modules on demand. PDF font subsets are distributed under the [SIL Open Font License](docs/FONTS.txt).
 
 ## Why QMS
 
@@ -46,19 +57,34 @@ npm run build
 npm start -- -H 127.0.0.1 -p 3120
 ```
 
-Open http://127.0.0.1:3120/demo.html. For development run npm run dev. To rebuild just the offline file run npm run demo. The generated public/demo.html is intentionally excluded from version control. Keep prebuild and middleware enabled. Use Next.js hosting for the full app. The theme preference is shared between modes on the same origin. Payment details in the simulation stay in memory.
+Open http://127.0.0.1:3120/demo. For development run npm run dev. To rebuild just the offline file run npm run demo. The generated public/demo.html is intentionally excluded from version control. Keep prebuild and middleware enabled. Use Next.js hosting for the full app. The theme and language preferences are shared between modes on the same origin. Payment details in the simulation stay in memory.
 
 ## Verification
 
 In a second terminal with Chromium installed, set CHROMIUM if the executable is outside /usr/bin/chromium.
 
 ```sh
+export APP_URL=http://127.0.0.1:3120
 node validation.cjs
+node qwap-test.cjs
+node market-demo-test.cjs
+node layout-test.cjs
 node demo-test.cjs
 node theme-test.cjs
+node languages-test.cjs
 node preview.cjs
 ```
 
 The demo test captures screenshots in docs. The preview suite writes screenshots one directory above the project and exercises the wallet flow using a simulated provider. For the optional two-account local chain check install Foundry Anvil, set ANVIL if needed, and run node local-transfer.cjs. It uses localhost port 18954, mocked wallet authorization and a locally constructed explorer response. Never use live keys.
 
 See [test evidence](docs/TESTS.md), [security](SECURITY.md), [privacy](docs/PRIVACY.md), [90-day plan](docs/ROADMAP.md) and the [builder brief](docs/BUILDER.md).
+
+## Qsendra Wallet (19480 only)
+
+Use a trusted HTTPS origin or localhost. Choose Qsendra Wallet to create an independent testnet account. Connect wallet continues to use the browser wallet. Neither mode needs a hosted key service. The public QMS RPC and explorer can see queries and may enforce limits. Transactions spend test gas.
+
+Choose a unique long password. Download the encrypted JSON backup and store the password separately. Never fund this wallet with real assets, reuse it on another network, or import an existing seed. To recover, use Restore backup in a clean browser profile with that file and password. Verify the address before clearing any original data. The app keeps one encrypted wallet per browser profile and origin. The wallet view survives a reload in the same tab until five minutes of inactivity. Signing still requires fresh authentication. A separate encrypted device copy can be enabled in the wallet panel via Qsendra Wallet → Enable passkey on WebAuthn PRF devices. A passkey alone cannot restore a deleted local copy.
+
+The password and decrypted key are used locally. Signing requires fresh approval, including for token allowances. A compromised browser, extension, origin or deployment could still compromise a web wallet. No independent audit has been performed.
+
+Run TEST_PASSKEY=1 ANVIL=/path/to/anvil APP_URL=http://localhost:3381 node vault-test.cjs against a local production build to exercise backup, restore, simulated WebAuthn PRF and a signed local transfer. The test redirects all wallet RPC calls to a disposable local chain.

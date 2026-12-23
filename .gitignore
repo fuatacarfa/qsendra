@@ -4,3 +4,5 @@ node_modules/
 *.tsbuildinfo
 /public/demo.html
 .vercel
+/public/simulation.html
+/public/qs-assets/

@@ -1,3 +1,4 @@
+import { useLanguage } from "./Language";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -11,8 +12,8 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Tx, short, download, demo } from "./payments";
-export const date = (ms: number) =>
-  new Date(ms).toLocaleString("en-GB", {
+export const date = (ms: number, lang = "en") =>
+  new Date(ms).toLocaleString(lang === "en" ? "en-GB" : lang, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -43,6 +44,7 @@ export default function Activity({
   notice: string;
   compact: boolean;
 }) {
+  const { tr, lang } = useLanguage();
   const [filter, setFilter] = useState("All"),
     [search, setSearch] = useState(""),
     [days, setDays] = useState(0),
@@ -64,8 +66,16 @@ export default function Activity({
     download(
       demo ? "Qsendra-simulation.csv" : "Qsendra.csv",
       [
-        (demo ? "DEMO ONLY · " : "") +
-          "Time UTC,From,To,Amount QMS,Fee QMS,Status,Hash",
+        (demo ? tr("Simulation") + " · " : "") +
+          [
+            tr("Date") + " UTC",
+            tr("From"),
+            tr("To"),
+            tr("Amount") + " QMS",
+            tr("Network fee") + " QMS",
+            tr("Status"),
+            tr(demo ? "Simulation ID" : "Transaction hash"),
+          ].join(","),
         ...list.map((t) =>
           [
             new Date(t.time).toISOString(),
@@ -73,12 +83,12 @@ export default function Activity({
             t.to,
             t.amount,
             t.fee,
-            t.status,
+            tr(t.status),
             t.hash,
           ].join(","),
         ),
       ].join("\r\n"),
-      "text/csv",
+      "text/csv;charset=utf-8",
     );
   }
   return (
@@ -86,17 +96,17 @@ export default function Activity({
       <div className="line">
         {compact ? (
           <>
-            <h2>Recent activity</h2>
+            <h2>{tr("Recent activity")}</h2>
             <button className="blue" onClick={all}>
-              View all <ArrowRight />
+              {tr("View all")} <ArrowRight />
             </button>
           </>
         ) : (
           <>
-            <h1>Activity</h1>
+            <h1>{tr("Activity")}</h1>
             <button disabled={!list.length} className="outline" onClick={csv}>
               <Download />
-              Export CSV
+              {tr("Export CSV")}
             </button>
           </>
         )}
@@ -114,15 +124,15 @@ export default function Activity({
                     setFilter(x);
                   }}
                 >
-                  {x}
+                  {tr(x)}
                 </button>
               ))}
             </div>
             <label className="outline">
               <Search />
               <input
-                aria-label="Search activity"
-                placeholder="Search address or hash"
+                aria-label={tr("Search activity")}
+                placeholder={tr("Search address or hash")}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -139,11 +149,11 @@ export default function Activity({
             />
           </div>
           <div className="row labels">
-            <span>Type</span>
-            <span>Address</span>
-            <span>Date and time · UTC</span>
-            <span>Status</span>
-            <span>Amount</span>
+            <span>{tr("Type")}</span>
+            <span>{tr("Address")}</span>
+            <span>{tr("Date and time · UTC")}</span>
+            <span>{tr("Status")}</span>
+            <span>{tr("Amount")}</span>
           </div>
         </>
       )}
@@ -153,18 +163,18 @@ export default function Activity({
             {sent(t) ? (
               <>
                 <ArrowUpRight />
-                Sent
+                {tr("Sent")}
               </>
             ) : (
               <>
                 <ArrowDownLeft />
-                Received
+                {tr("Received")}
               </>
             )}
           </span>
           <span>{short(sent(t) ? t.to : t.from)}</span>
-          <span>{date(t.time)}</span>
-          <span className={t.status}>{t.status}</span>
+          <span>{date(t.time, lang)}</span>
+          <span className={t.status}>{tr(t.status)}</span>
           <span>
             {t.status === "Failed" ? "" : sent(t) ? "−" : "+"}
             {display(t.amount)} QMS
@@ -173,22 +183,27 @@ export default function Activity({
         </button>
       ))}
       {!list.length && (
-        <p>{notice === "Syncing…" ? notice : "No matching QMS transfers."}</p>
+        <p>
+          {notice === "Syncing…"
+            ? tr(notice)
+            : tr("No matching QMS transfers.")}
+        </p>
       )}
       <div className="line meta">
         <small>
-          {notice}
-          {!compact && " · Filters and export apply to loaded transfers."}
+          {tr(notice)}
+          {!compact &&
+            " " + tr("· Filters and export apply to loaded transfers.")}
         </small>
         {!compact && (
           <div className="flex">
             {more && (
               <button className="blue" onClick={more}>
-                Load older
+                {tr("Load older")}
               </button>
             )}
             <button
-              aria-label="Previous page"
+              aria-label={tr("Previous page")}
               disabled={!start}
               onClick={() => setPage(start / 8 - 1)}
             >
@@ -196,7 +211,7 @@ export default function Activity({
             </button>
             {start / 8 + 1}
             <button
-              aria-label="Next page"
+              aria-label={tr("Next page")}
               disabled={start + 8 >= list.length}
               onClick={() => setPage(start / 8 + 1)}
             >
@@ -217,7 +232,9 @@ function Period({
   choose: (d: number) => void;
 }) {
   const box = useRef<HTMLDetailsElement>(null);
-  const label = (n: number) => (n ? "Last " + n + " days" : "All dates");
+  const { tr } = useLanguage();
+  const label = (n: number) =>
+    n ? tr("Last {n} days").replace("{n}", String(n)) : tr("All dates");
   function close() {
     const el = box.current;
     if (el) {
@@ -267,11 +284,14 @@ function Period({
         }
       }}
     >
-      <summary className="outline" aria-label={"Period, " + label(days)}>
+      <summary
+        className="outline"
+        aria-label={tr("Period") + ", " + label(days)}
+      >
         {label(days)}
         <ChevronDown aria-hidden />
       </summary>
-      <div role="group" aria-label="Period">
+      <div role="group" aria-label={tr("Period")}>
         {[0, 7, 30, 90].map((n) => (
           <button
             key={n}

@@ -1,0 +1,1794 @@
+{
+  "Camera unavailable. Allow camera access or paste the address.": [
+    "Kamera açılamadı. İzin ver veya adresi yapıştır.",
+    "Permite el uso de la cámara o pega la dirección.",
+    "Permita a câmera ou cole o endereço.",
+    "摄像头不可用，请授权或粘贴地址。",
+    "Izinkan kamera atau tempel alamat.",
+    "Разрешите доступ к камере или вставьте адрес."
+  ],
+  "Switch theme": [
+    "Temayı değiştir",
+    "Cambiar tema",
+    "Mudar tema",
+    "切换主题",
+    "Ganti tema",
+    "Сменить тему"
+  ],
+  "Overview": [
+    "Genel bakış",
+    "Resumen",
+    "Visão geral",
+    "概览",
+    "Ringkasan",
+    "Обзор"
+  ],
+  "Syncing…": [
+    "Eşitleniyor…",
+    "Sincronizando…",
+    "Sincronizando…",
+    "同步中…",
+    "Menyinkronkan…",
+    "Синхронизация…"
+  ],
+  "A wallet request is open. Finish or cancel it in your wallet.": [
+    "Cüzdandaki açık isteği tamamla veya iptal et.",
+    "Completa o cancela la solicitud en tu cartera.",
+    "Conclua ou cancele a solicitação na carteira.",
+    "请在钱包中完成或取消请求。",
+    "Selesaikan atau batalkan permintaan di dompet.",
+    "Завершите или отмените запрос в кошельке."
+  ],
+  "Pending": [
+    "Bekliyor",
+    "Pendiente",
+    "Pendente",
+    "待处理",
+    "Menunggu",
+    "Ожидает"
+  ],
+  "Check the recipient and amount before sending.": [
+    "Göndermeden önce alıcıyı ve tutarı kontrol et.",
+    "Verifica el destinatario y el importe.",
+    "Confira o destinatário e o valor.",
+    "请核对收款人和金额。",
+    "Periksa penerima dan jumlah.",
+    "Проверьте получателя и сумму."
+  ],
+  "Invalid QMS address or payment request.": [
+    "QMS adresi veya ödeme isteği geçersiz.",
+    "Dirección o solicitud de pago no válida.",
+    "Endereço ou pedido de pagamento inválido.",
+    "地址或付款请求无效。",
+    "Alamat atau permintaan tidak valid.",
+    "Неверный адрес или запрос оплаты."
+  ],
+  "Connect wallet": [
+    "Cüzdan bağla",
+    "Conectar cartera",
+    "Conectar carteira",
+    "连接钱包",
+    "Hubungkan dompet",
+    "Подключить кошелёк"
+  ],
+  "Recent QMS transfers · More available": [
+    "Son QMS işlemleri · Daha fazlası var",
+    "Últimos pagos QMS · Hay más",
+    "Pagamentos recentes · Há mais",
+    "近期转账 · 还有更多",
+    "Transfer terbaru · Ada lagi",
+    "Недавние переводы · Есть ещё"
+  ],
+  "QMS transfers · Explorer": [
+    "QMS işlemleri · Ağ gezgini",
+    "Pagos QMS · Explorador",
+    "Pagamentos QMS · Explorador",
+    "QMS 转账 · 浏览器",
+    "Transfer QMS · Penjelajah",
+    "Переводы QMS · Обозреватель"
+  ],
+  "Explorer unavailable · Showing saved results": [
+    "Gezgin çevrimdışı · Kayıtlı işlemler",
+    "Explorador no disponible · Datos guardados",
+    "Explorador indisponível · Dados salvos",
+    "浏览器不可用 · 已保存的数据",
+    "Penjelajah tidak tersedia · Data tersimpan",
+    "Обозреватель недоступен · Сохранённые данные"
+  ],
+  "Transaction details": [
+    "İşlem ayrıntıları",
+    "Detalles de la operación",
+    "Detalhes da transação",
+    "交易详情",
+    "Detail transaksi",
+    "Детали операции"
+  ],
+  "Confirmed": [
+    "Onaylandı",
+    "Confirmada",
+    "Confirmada",
+    "已确认",
+    "Terkonfirmasi",
+    "Подтверждено"
+  ],
+  "Simulation complete": [
+    "Simülasyon tamamlandı",
+    "Simulación completada",
+    "Simulação concluída",
+    "模拟完成",
+    "Simulasi selesai",
+    "Симуляция завершена"
+  ],
+  "Transfer successful": [
+    "Transfer başarılı",
+    "Transferencia realizada",
+    "Transferência concluída",
+    "转账成功",
+    "Transfer berhasil",
+    "Перевод выполнен"
+  ],
+  "Transfer failed": [
+    "Transfer başarısız",
+    "Error de transferencia",
+    "Falha na transferência",
+    "转账失败",
+    "Transfer gagal",
+    "Перевод не выполнен"
+  ],
+  "Transfer": [
+    "Transfer",
+    "Transferencia",
+    "Transferência",
+    "转账",
+    "Transfer",
+    "Перевод"
+  ],
+  "Access denied": [
+    "Erişim reddedildi",
+    "Acceso denegado",
+    "Acesso negado",
+    "访问被拒绝",
+    "Akses ditolak",
+    "Доступ запрещён"
+  ],
+  "A request is already open in your wallet.": [
+    "Cüzdanda bekleyen bir istek var.",
+    "Hay una solicitud abierta.",
+    "Há uma solicitação aberta.",
+    "钱包中已有请求。",
+    "Ada permintaan di dompet.",
+    "В кошельке уже есть запрос."
+  ],
+  "Request cancelled.": [
+    "İstek iptal edildi.",
+    "Solicitud cancelada.",
+    "Solicitação cancelada.",
+    "请求已取消。",
+    "Permintaan dibatalkan.",
+    "Запрос отменён."
+  ],
+  "Please try again.": [
+    "Lütfen tekrar dene.",
+    "Vuelve a intentarlo.",
+    "Tente novamente.",
+    "请重试。",
+    "Coba lagi.",
+    "Повторите попытку."
+  ],
+  "Copied to clipboard": [
+    "Panoya kopyalandı",
+    "Copiado",
+    "Copiado",
+    "已复制",
+    "Disalin",
+    "Скопировано"
+  ],
+  "Switch network": [
+    "Ağı değiştir",
+    "Cambiar red",
+    "Trocar rede",
+    "切换网络",
+    "Ganti jaringan",
+    "Сменить сеть"
+  ],
+  "Add network": [
+    "Ağ ekle",
+    "Añadir red",
+    "Adicionar rede",
+    "添加网络",
+    "Tambah jaringan",
+    "Добавить сеть"
+  ],
+  "Check wallet activity": [
+    "Cüzdan geçmişini kontrol et",
+    "Consulta tu historial",
+    "Confira o histórico",
+    "查看钱包记录",
+    "Periksa riwayat dompet",
+    "Проверьте историю кошелька"
+  ],
+  "Choose a different recipient.": [
+    "Farklı bir alıcı seç.",
+    "Elige otro destinatario.",
+    "Escolha outro destinatário.",
+    "请选择其他收款人。",
+    "Pilih penerima lain.",
+    "Выберите другого получателя."
+  ],
+  "An identical transfer is pending. Check Activity before sending again.": [
+    "Aynı işlem bekliyor. Geçmişi kontrol et.",
+    "Hay un pago idéntico pendiente. Revisa el historial.",
+    "Pagamento idêntico pendente. Confira o histórico.",
+    "相同转账待处理，请查看记录。",
+    "Transfer serupa tertunda. Cek riwayat.",
+    "Такой перевод уже ожидает. Проверьте историю."
+  ],
+  "Insufficient balance for amount and network fee.": [
+    "Bakiye tutar ve ağ ücreti için yetersiz.",
+    "Saldo insuficiente para el pago y la comisión.",
+    "Saldo insuficiente para o valor e a taxa.",
+    "余额不足以支付金额和手续费。",
+    "Saldo tidak cukup untuk jumlah dan biaya.",
+    "Недостаточно средств с учётом комиссии."
+  ],
+  "Details changed. Review again.": [
+    "Bilgiler değişti. Tekrar kontrol et.",
+    "Los datos cambiaron. Revísalos.",
+    "Os dados mudaram. Confira de novo.",
+    "信息已更改，请重新核对。",
+    "Data berubah. Periksa lagi.",
+    "Данные изменились. Проверьте ещё раз."
+  ],
+  "Review transfer": [
+    "Transferi incele",
+    "Revisar transferencia",
+    "Revisar transferência",
+    "核对转账",
+    "Tinjau transfer",
+    "Проверить перевод"
+  ],
+  "Review your transfer again.": [
+    "Transferi tekrar incele.",
+    "Revisa la transferencia de nuevo.",
+    "Confira novamente a transferência.",
+    "请再次核对转账。",
+    "Tinjau ulang transfer.",
+    "Проверьте перевод ещё раз."
+  ],
+  "Review again.": [
+    "Tekrar incele.",
+    "Revisar de nuevo.",
+    "Revisar novamente.",
+    "重新核对。",
+    "Tinjau ulang.",
+    "Проверьте ещё раз."
+  ],
+  "Missing transaction hash": [
+    "İşlem kimliği eksik",
+    "Falta el hash",
+    "Hash ausente",
+    "缺少交易哈希",
+    "Hash tidak ada",
+    "Нет хеша операции"
+  ],
+  "Local storage unavailable. Save the transaction hash.": [
+    "Depolama kullanılamıyor. İşlem kimliğini kaydet.",
+    "Almacenamiento no disponible. Guarda el hash.",
+    "Sem armazenamento. Salve o hash.",
+    "无法存储，请保存交易哈希。",
+    "Penyimpanan gagal. Simpan hash.",
+    "Хранилище недоступно. Сохраните хеш."
+  ],
+  "Edit contact": [
+    "Kişiyi düzenle",
+    "Editar contacto",
+    "Editar contato",
+    "编辑联系人",
+    "Edit kontak",
+    "Изменить контакт"
+  ],
+  "Add contact": [
+    "Kişi ekle",
+    "Añadir contacto",
+    "Adicionar contato",
+    "添加联系人",
+    "Tambah kontak",
+    "Добавить контакт"
+  ],
+  "Browser storage unavailable.": [
+    "Tarayıcı depolaması kullanılamıyor.",
+    "Almacenamiento no disponible.",
+    "Armazenamento indisponível.",
+    "浏览器存储不可用。",
+    "Penyimpanan tidak tersedia.",
+    "Хранилище недоступно."
+  ],
+  "Amount (optional)": [
+    "Tutar (isteğe bağlı)",
+    "Importe (opcional)",
+    "Valor (opcional)",
+    "金额（可选）",
+    "Jumlah (opsional)",
+    "Сумма (необязательно)"
+  ],
+  "Preview only · No payment possible": [
+    "Önizleme · Ödeme yapılamaz",
+    "Vista previa · Sin pagos",
+    "Prévia · Sem pagamentos",
+    "仅供预览 · 无法付款",
+    "Pratinjau · Tanpa pembayaran",
+    "Просмотр · Оплата невозможна"
+  ],
+  "My QR code": [
+    "QR kodum",
+    "Mi código QR",
+    "Meu QR code",
+    "我的二维码",
+    "Kode QR saya",
+    "Мой QR-код"
+  ],
+  "Copy payment link": [
+    "Ödeme bağlantısını kopyala",
+    "Copiar enlace de pago",
+    "Copiar link de pagamento",
+    "复制付款链接",
+    "Salin tautan pembayaran",
+    "Копировать ссылку"
+  ],
+  "Save QR": [
+    "QR kodu kaydet",
+    "Guardar QR",
+    "Salvar QR",
+    "保存二维码",
+    "Simpan QR",
+    "Сохранить QR"
+  ],
+  "Enter a positive QMS amount.": [
+    "Sıfırdan büyük bir QMS tutarı gir.",
+    "Indica un importe positivo en QMS.",
+    "Insira um valor positivo em QMS.",
+    "请输入正数金额。",
+    "Masukkan jumlah QMS positif.",
+    "Введите сумму QMS больше нуля."
+  ],
+  "Payment mode": [
+    "Ödeme modu",
+    "Modo de pago",
+    "Modo de pagamento",
+    "付款模式",
+    "Mode pembayaran",
+    "Режим оплаты"
+  ],
+  "Simulation": [
+    "Simülasyon",
+    "Simulación",
+    "Simulação",
+    "模拟",
+    "Simulasi",
+    "Симуляция"
+  ],
+  "Wallet connected": [
+    "Cüzdan bağlı",
+    "Cartera conectada",
+    "Carteira conectada",
+    "钱包已连接",
+    "Dompet terhubung",
+    "Кошелёк подключён"
+  ],
+  "Simulation requires no wallet": [
+    "Simülasyon için cüzdan gerekmez",
+    "Simulación sin cartera",
+    "Simulação sem carteira",
+    "模拟无需钱包",
+    "Simulasi tanpa dompet",
+    "Симуляция без кошелька"
+  ],
+  "Activity": [
+    "İşlemler",
+    "Actividad",
+    "Atividade",
+    "交易记录",
+    "Aktivitas",
+    "История"
+  ],
+  "Contacts": [
+    "Kişiler",
+    "Contactos",
+    "Contatos",
+    "联系人",
+    "Kontak",
+    "Контакты"
+  ],
+  "Wallet": [
+    "Cüzdan",
+    "Cartera",
+    "Carteira",
+    "钱包",
+    "Dompet",
+    "Кошелёк"
+  ],
+  "Fill sample": [
+    "Örnek doldur",
+    "Usar ejemplo",
+    "Usar exemplo",
+    "填入示例",
+    "Isi contoh",
+    "Пример"
+  ],
+  "Wallet access denied. Transfers paused. Disconnect and stop if you see a security warning.": [
+    "Cüzdan izni reddedildi. İşlemler durdu. Uyarı görürsen bağlantıyı kes.",
+    "Acceso denegado. Pagos en pausa. Desconecta si hay alertas.",
+    "Acesso negado. Pagamentos pausados. Desconecte se houver alerta.",
+    "授权被拒，转账已暂停。遇到警告请断开连接。",
+    "Akses ditolak. Transfer dijeda. Putuskan koneksi jika ada peringatan.",
+    "Доступ запрещён. Переводы остановлены. При предупреждении отключитесь."
+  ],
+  "Available balance": [
+    "Kullanılabilir bakiye",
+    "Saldo disponible",
+    "Saldo disponível",
+    "可用余额",
+    "Saldo tersedia",
+    "Доступно"
+  ],
+  "Payment link": [
+    "Ödeme bağlantısı",
+    "Enlace de pago",
+    "Link de pagamento",
+    "付款链接",
+    "Tautan bayar",
+    "Ссылка на оплату"
+  ],
+  "Send freely.": [
+    "Kolayca gönder.",
+    "Envía con libertad.",
+    "Envie livremente.",
+    "轻松转账",
+    "Kirim bebas.",
+    "Отправляйте легко."
+  ],
+  "Settle on-chain.": [
+    "Zincirde doğrula.",
+    "Confirma en la red.",
+    "Confirme na rede.",
+    "链上确认",
+    "Cek di jaringan.",
+    "Проверяйте в сети."
+  ],
+  "Send and receive QMS with a wallet address, payment link, or QR code.": [
+    "Adres, ödeme bağlantısı veya QR kodla QMS gönder ve al.",
+    "Envía y recibe QMS con una dirección, enlace o código QR.",
+    "Envie e receba QMS por endereço, link ou QR code.",
+    "使用钱包地址、付款链接或二维码收发 QMS。",
+    "Kirim dan terima QMS lewat alamat, tautan, atau kode QR.",
+    "Отправляйте и получайте QMS по адресу, ссылке или QR-коду."
+  ],
+  "Explore demo": [
+    "Demoyu keşfet",
+    "Ver demo",
+    "Ver demonstração",
+    "体验演示",
+    "Coba demo",
+    "Открыть демо"
+  ],
+  "No wallet required · Sample data only": [
+    "Cüzdan gerekmez · Örnek veriler",
+    "Sin cartera · Datos de ejemplo",
+    "Sem carteira · Dados de exemplo",
+    "无需钱包 · 示例数据",
+    "Tanpa dompet · Data contoh",
+    "Без кошелька · Пример данных"
+  ],
+  "Send": [
+    "Gönder",
+    "Enviar",
+    "Enviar",
+    "发送",
+    "Kirim",
+    "Отправить"
+  ],
+  "Receive": [
+    "Al",
+    "Recibir",
+    "Receber",
+    "接收",
+    "Terima",
+    "Получить"
+  ],
+  "Amount": [
+    "Tutar",
+    "Importe",
+    "Valor",
+    "金额",
+    "Jumlah",
+    "Сумма"
+  ],
+  "Recipient": [
+    "Alıcı",
+    "Destinatario",
+    "Destinatário",
+    "收款人",
+    "Penerima",
+    "Получатель"
+  ],
+  "Wallet address": [
+    "Cüzdan adresi",
+    "Dirección de cartera",
+    "Endereço da carteira",
+    "钱包地址",
+    "Alamat dompet",
+    "Адрес кошелька"
+  ],
+  "Paste": [
+    "Yapıştır",
+    "Pegar",
+    "Colar",
+    "粘贴",
+    "Tempel",
+    "Вставить"
+  ],
+  "Scan QR": [
+    "QR tara",
+    "Escanear QR",
+    "Ler QR",
+    "扫码",
+    "Pindai QR",
+    "Сканировать QR"
+  ],
+  "Network fee": [
+    "Ağ ücreti",
+    "Comisión de red",
+    "Taxa de rede",
+    "网络费",
+    "Biaya jaringan",
+    "Комиссия сети"
+  ],
+  "Please wait…": [
+    "Lütfen bekle…",
+    "Espera…",
+    "Aguarde…",
+    "请稍候…",
+    "Tunggu…",
+    "Подождите…"
+  ],
+  "Saved until reload": [
+    "Yenilenene kadar kayıtlı",
+    "Guardado hasta recargar",
+    "Salvo até recarregar",
+    "刷新后清除",
+    "Tersimpan hingga dimuat ulang",
+    "До обновления страницы"
+  ],
+  "More available": [
+    "Daha fazlası var",
+    "Hay más",
+    "Há mais",
+    "还有更多",
+    "Ada lagi",
+    "Есть ещё"
+  ],
+  "In this session for": [
+    "Bu oturumda",
+    "En esta sesión",
+    "Nesta sessão",
+    "本次会话",
+    "Pada sesi ini",
+    "В этом сеансе"
+  ],
+  "Saved on this device for": [
+    "Bu cihazda kayıtlı",
+    "En este dispositivo",
+    "Neste dispositivo",
+    "本机已保存",
+    "Di perangkat ini",
+    "На устройстве"
+  ],
+  "Testnet only": [
+    "Yalnızca test ağı",
+    "Solo red de prueba",
+    "Apenas rede de teste",
+    "仅限测试网",
+    "Hanya testnet",
+    "Только тестовая сеть"
+  ],
+  "About": [
+    "Hakkında",
+    "Acerca de",
+    "Sobre",
+    "关于",
+    "Tentang",
+    "О проекте"
+  ],
+  "Security": [
+    "Güvenlik",
+    "Seguridad",
+    "Segurança",
+    "安全",
+    "Keamanan",
+    "Безопасность"
+  ],
+  "Privacy": [
+    "Gizlilik",
+    "Privacidad",
+    "Privacidade",
+    "隐私",
+    "Privasi",
+    "Конфиденциальность"
+  ],
+  "Docs": [
+    "Belgeler",
+    "Guía",
+    "Guia",
+    "文档",
+    "Panduan",
+    "Документы"
+  ],
+  "Restart demo": [
+    "Demoyu sıfırla",
+    "Reiniciar demo",
+    "Reiniciar demo",
+    "重置演示",
+    "Ulangi demo",
+    "Сбросить демо"
+  ],
+  "Refresh": [
+    "Yenile",
+    "Actualizar",
+    "Atualizar",
+    "刷新",
+    "Muat ulang",
+    "Обновить"
+  ],
+  "Faucet ↗": [
+    "Test tokenı ↗",
+    "Grifo ↗",
+    "Faucet ↗",
+    "水龙头 ↗",
+    "Faucet ↗",
+    "Тестовые токены ↗"
+  ],
+  "Explorer ↗": [
+    "Gezgin ↗",
+    "Explorador ↗",
+    "Explorador ↗",
+    "浏览器 ↗",
+    "Penjelajah ↗",
+    "Обозреватель ↗"
+  ],
+  "Close": [
+    "Kapat",
+    "Cerrar",
+    "Fechar",
+    "关闭",
+    "Tutup",
+    "Закрыть"
+  ],
+  "Wallet permission denied": [
+    "Cüzdan izni reddedildi",
+    "Permiso denegado",
+    "Permissão negada",
+    "钱包拒绝授权",
+    "Izin ditolak",
+    "Нет разрешения"
+  ],
+  "Transfer status unknown": [
+    "İşlem durumu bilinmiyor",
+    "Estado desconocido",
+    "Estado desconhecido",
+    "交易状态未知",
+    "Status belum diketahui",
+    "Статус неизвестен"
+  ],
+  "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.": [
+    "Onay alınamadı. Cüzdanı ve gezgini kontrol et. Tekrar gönderme.",
+    "Sin confirmación. Revisa tu cartera y el explorador. No reenvíes.",
+    "Sem confirmação. Verifique a carteira e o explorador. Não reenvie.",
+    "未收到确认。请检查钱包和浏览器，切勿重复发送。",
+    "Tanpa konfirmasi. Cek dompet dan penjelajah. Jangan kirim ulang.",
+    "Нет подтверждения. Проверьте кошелёк и обозреватель. Не отправляйте повторно."
+  ],
+  "View on explorer ↗": [
+    "Gezginde görüntüle ↗",
+    "Ver en explorador ↗",
+    "Ver no explorador ↗",
+    "在浏览器中查看 ↗",
+    "Buka penjelajah ↗",
+    "В обозревателе ↗"
+  ],
+  "Disconnect": [
+    "Bağlantıyı kes",
+    "Desconectar",
+    "Desconectar",
+    "断开连接",
+    "Putuskan",
+    "Отключиться"
+  ],
+  "Balance refreshed": [
+    "Bakiye güncellendi",
+    "Saldo actualizado",
+    "Saldo atualizado",
+    "余额已更新",
+    "Saldo diperbarui",
+    "Баланс обновлён"
+  ],
+  "Refresh balance": [
+    "Bakiyeyi yenile",
+    "Actualizar saldo",
+    "Atualizar saldo",
+    "更新余额",
+    "Perbarui saldo",
+    "Обновить баланс"
+  ],
+  "Link": [
+    "Bağlantı",
+    "Enlace",
+    "Link",
+    "链接",
+    "Tautan",
+    "Ссылка"
+  ],
+  "Copy address": [
+    "Adresi kopyala",
+    "Copiar dirección",
+    "Copiar endereço",
+    "复制地址",
+    "Salin alamat",
+    "Копировать адрес"
+  ],
+  "Sample address only. Never send assets to it.": [
+    "Örnek adres. Varlık gönderme.",
+    "Dirección de ejemplo. No envíes fondos.",
+    "Endereço de exemplo. Não envie fundos.",
+    "示例地址，请勿转账。",
+    "Alamat contoh. Jangan kirim aset.",
+    "Пример адреса. Не отправляйте средства."
+  ],
+  "Test tokens only. Disconnect ends this session. Manage site permissions in your wallet.": [
+    "Sadece test tokenları. Bağlantıyı kesmek oturumu kapatır. İzinleri cüzdanından yönet.",
+    "Solo tokens de prueba. Desconectar cierra la sesión. Gestiona los permisos en la cartera.",
+    "Apenas tokens de teste. Desconectar encerra a sessão. Gerencie permissões na carteira.",
+    "仅限测试代币。断开连接将结束会话。请在钱包管理权限。",
+    "Hanya token uji. Putuskan untuk mengakhiri sesi. Kelola izin di dompet.",
+    "Только тестовые токены. Отключение завершает сеанс. Управляйте правами в кошельке."
+  ],
+  "Wallet Security Notice": [
+    "Cüzdan güvenliği",
+    "Aviso de seguridad",
+    "Aviso de segurança",
+    "钱包安全提示",
+    "Keamanan dompet",
+    "Безопасность кошелька"
+  ],
+  "Use Simulation": [
+    "Simülasyonu kullan",
+    "Usar simulación",
+    "Usar simulação",
+    "使用模拟",
+    "Gunakan simulasi",
+    "Открыть симуляцию"
+  ],
+  "QMS Testnet only": [
+    "Yalnızca QMS Testnet",
+    "Solo QMS Testnet",
+    "Apenas QMS Testnet",
+    "仅限 QMS Testnet",
+    "Hanya QMS Testnet",
+    "Только QMS Testnet"
+  ],
+  "What you share": [
+    "Paylaşılan bilgiler",
+    "Datos compartidos",
+    "Dados compartilhados",
+    "共享信息",
+    "Data yang dibagikan",
+    "Какие данные передаются"
+  ],
+  "Qsendra requests your selected public address and reads your network and balance. QMS Explorer receives the address to show activity.": [
+    "Qsendra seçtiğin açık adresi ister, ağını ve bakiyeni okur. Geçmişi göstermek için adres QMS Explorer’a iletilir.",
+    "Qsendra solicita tu dirección pública y lee la red y el saldo. QMS Explorer recibe la dirección para mostrar el historial.",
+    "Qsendra solicita o endereço público e lê rede e saldo. O QMS Explorer recebe o endereço para exibir o histórico.",
+    "Qsendra 请求你的公开地址，读取网络和余额，并将地址发给 QMS Explorer 以显示记录。",
+    "Qsendra meminta alamat publik serta membaca jaringan dan saldo. Alamat dikirim ke QMS Explorer untuk riwayat.",
+    "Qsendra запрашивает публичный адрес, читает сеть и баланс. Адрес передаётся QMS Explorer для истории."
+  ],
+  "Contacts and sent transfers stay in this browser. Connecting requires no signature or spending approval.": [
+    "Kişiler ve gönderimler bu tarayıcıda saklanır. Bağlantı için imza veya harcama izni gerekmez.",
+    "Los contactos y pagos se guardan en el navegador. Conectar no requiere firma ni permiso de gasto.",
+    "Contatos e envios ficam no navegador. A conexão dispensa assinatura ou autorização de gastos.",
+    "联系人和转账保存在浏览器中。连接无需签名或支出授权。",
+    "Kontak dan transfer tersimpan di peramban. Koneksi tidak perlu tanda tangan atau izin belanja.",
+    "Контакты и переводы хранятся в браузере. Для подключения не нужна подпись или разрешение на списание."
+  ],
+  "Request account access": [
+    "Hesap erişimi iste",
+    "Solicitar acceso",
+    "Solicitar acesso",
+    "请求账户访问权限",
+    "Minta akses akun",
+    "Запросить доступ"
+  ],
+  "Get MetaMask ↗": [
+    "MetaMask indir ↗",
+    "Obtener MetaMask ↗",
+    "Obter MetaMask ↗",
+    "下载 MetaMask ↗",
+    "Unduh MetaMask ↗",
+    "Скачать MetaMask ↗"
+  ],
+  "Continue only with QMS Testnet. Check the network details in your wallet.": [
+    "Yalnızca QMS Testnet ile devam et. Ağ bilgilerini cüzdanda kontrol et.",
+    "Usa solo QMS Testnet. Verifica la red en tu cartera.",
+    "Use apenas QMS Testnet. Confira a rede na carteira.",
+    "仅使用 QMS Testnet。请在钱包中核对网络。",
+    "Gunakan hanya QMS Testnet. Cek jaringan di dompet.",
+    "Только QMS Testnet. Проверьте сеть в кошельке."
+  ],
+  "Chain ID": [
+    "Zincir kimliği",
+    "ID de cadena",
+    "ID da rede",
+    "链 ID",
+    "ID rantai",
+    "ID сети"
+  ],
+  "Currency": [
+    "Para birimi",
+    "Moneda",
+    "Moeda",
+    "币种",
+    "Mata uang",
+    "Валюта"
+  ],
+  "Explorer": [
+    "Gezgin",
+    "Explorador",
+    "Explorador",
+    "区块浏览器",
+    "Penjelajah",
+    "Обозреватель"
+  ],
+  "Add QMS Testnet": [
+    "QMS Testnet ekle",
+    "Añadir QMS Testnet",
+    "Adicionar QMS Testnet",
+    "添加 QMS Testnet",
+    "Tambah QMS Testnet",
+    "Добавить QMS Testnet"
+  ],
+  "Switch to QMS Testnet": [
+    "QMS Testnet’e geç",
+    "Cambiar a QMS Testnet",
+    "Mudar para QMS Testnet",
+    "切换至 QMS Testnet",
+    "Beralih ke QMS Testnet",
+    "Перейти в QMS Testnet"
+  ],
+  "Name": [
+    "Ad",
+    "Nombre",
+    "Nome",
+    "姓名",
+    "Nama",
+    "Имя"
+  ],
+  "Enter a name and a unique address.": [
+    "Bir ad ve benzersiz adres gir.",
+    "Escribe un nombre y una dirección única.",
+    "Digite o nome e um endereço único.",
+    "请输入名称和唯一地址。",
+    "Masukkan nama dan alamat unik.",
+    "Укажите имя и уникальный адрес."
+  ],
+  "Save contact": [
+    "Kişiyi kaydet",
+    "Guardar contacto",
+    "Salvar contato",
+    "保存联系人",
+    "Simpan kontak",
+    "Сохранить контакт"
+  ],
+  "Remove this contact?": [
+    "Kişi silinsin mi?",
+    "¿Eliminar contacto?",
+    "Remover contato?",
+    "删除联系人？",
+    "Hapus kontak?",
+    "Удалить контакт?"
+  ],
+  "Remove": [
+    "Sil",
+    "Eliminar",
+    "Remover",
+    "删除",
+    "Hapus",
+    "Удалить"
+  ],
+  "You're sending": [
+    "Gönderilen tutar",
+    "Vas a enviar",
+    "Você vai enviar",
+    "发送金额",
+    "Anda mengirim",
+    "Вы отправляете"
+  ],
+  "To · Recipient": [
+    "Alıcı adresi",
+    "Destino",
+    "Destino",
+    "收款地址",
+    "Alamat penerima",
+    "Адрес получателя"
+  ],
+  "From · Your wallet": [
+    "Gönderen · Cüzdanın",
+    "Origen · Tu cartera",
+    "Origem · Sua carteira",
+    "发送方 · 你的钱包",
+    "Dari · Dompet Anda",
+    "Откуда · Ваш кошелёк"
+  ],
+  "Copy recipient": [
+    "Alıcıyı kopyala",
+    "Copiar destino",
+    "Copiar destino",
+    "复制收款地址",
+    "Salin penerima",
+    "Копировать получателя"
+  ],
+  "Copy sender": [
+    "Göndereni kopyala",
+    "Copiar origen",
+    "Copiar origem",
+    "复制发送地址",
+    "Salin pengirim",
+    "Копировать отправителя"
+  ],
+  "Estimated fee": [
+    "Tahmini ücret",
+    "Comisión estimada",
+    "Taxa estimada",
+    "预计手续费",
+    "Perkiraan biaya",
+    "Ожидаемая комиссия"
+  ],
+  "Estimated total": [
+    "Tahmini toplam",
+    "Total estimado",
+    "Total estimado",
+    "预计总额",
+    "Perkiraan total",
+    "Итого с комиссией"
+  ],
+  "Simulation only. No transaction will be broadcast.": [
+    "Simülasyon. Ağa işlem gönderilmez.",
+    "Simulación. No se enviará nada a la red.",
+    "Simulação. Nada será enviado à rede.",
+    "仅模拟，不会向网络发送交易。",
+    "Simulasi. Tidak ada transaksi ke jaringan.",
+    "Симуляция. Транзакция не попадёт в сеть."
+  ],
+  "Verify the full address and amount in your wallet. Cancel if a security warning appears.": [
+    "Cüzdanda tam adresi ve tutarı doğrula. Uyarı çıkarsa iptal et.",
+    "Verifica la dirección completa y el importe. Cancela si hay alertas.",
+    "Confira o endereço completo e o valor. Cancele se houver alerta.",
+    "请在钱包核对完整地址和金额。出现警告请取消。",
+    "Cek alamat lengkap dan jumlah. Batalkan jika ada peringatan.",
+    "Проверьте полный адрес и сумму. При предупреждении отмените операцию."
+  ],
+  "Waiting for wallet…": [
+    "Cüzdan bekleniyor…",
+    "Esperando cartera…",
+    "Aguardando carteira…",
+    "等待钱包…",
+    "Menunggu dompet…",
+    "Ожидание кошелька…"
+  ],
+  "Simulate transfer": [
+    "Transferi simüle et",
+    "Simular transferencia",
+    "Simular transferência",
+    "模拟转账",
+    "Simulasikan transfer",
+    "Симулировать перевод"
+  ],
+  "Confirm in wallet": [
+    "Cüzdanda onayla",
+    "Confirmar en cartera",
+    "Confirmar na carteira",
+    "在钱包确认",
+    "Konfirmasi di dompet",
+    "Подтвердить в кошельке"
+  ],
+  "Edit transfer": [
+    "Transferi düzenle",
+    "Editar transferencia",
+    "Editar transferência",
+    "修改转账",
+    "Edit transfer",
+    "Изменить перевод"
+  ],
+  "Failed": [
+    "Başarısız",
+    "Fallida",
+    "Falhou",
+    "失败",
+    "Gagal",
+    "Ошибка"
+  ],
+  "Network": [
+    "Ağ",
+    "Red",
+    "Rede",
+    "网络",
+    "Jaringan",
+    "Сеть"
+  ],
+  "Date": [
+    "Tarih",
+    "Fecha",
+    "Data",
+    "日期",
+    "Tanggal",
+    "Дата"
+  ],
+  "Unknown": [
+    "Bilinmiyor",
+    "Desconocido",
+    "Desconhecido",
+    "未知",
+    "Tidak diketahui",
+    "Неизвестно"
+  ],
+  "From": [
+    "Gönderen",
+    "Origen",
+    "Origem",
+    "发送方",
+    "Pengirim",
+    "Отправитель"
+  ],
+  "To": [
+    "Alıcı",
+    "Destino",
+    "Destino",
+    "接收方",
+    "Penerima",
+    "Получатель"
+  ],
+  "Transaction hash": [
+    "İşlem kimliği",
+    "Hash de transacción",
+    "Hash da transação",
+    "交易哈希",
+    "Hash transaksi",
+    "Хеш операции"
+  ],
+  "View or copy receipt": [
+    "Makbuzu görüntüle veya kopyala",
+    "Ver o copiar recibo",
+    "Ver ou copiar recibo",
+    "查看或复制收据",
+    "Lihat atau salin bukti",
+    "Просмотреть или скопировать"
+  ],
+  "Copy receipt": [
+    "Makbuzu kopyala",
+    "Copiar recibo",
+    "Copiar recibo",
+    "复制收据",
+    "Salin bukti",
+    "Копировать квитанцию"
+  ],
+  "All": [
+    "Tümü",
+    "Todo",
+    "Tudo",
+    "全部",
+    "Semua",
+    "Все"
+  ],
+  "Sent": [
+    "Gönderilen",
+    "Enviado",
+    "Enviado",
+    "已发送",
+    "Terkirim",
+    "Отправлено"
+  ],
+  "Recent activity": [
+    "Son işlemler",
+    "Actividad reciente",
+    "Atividade recente",
+    "近期记录",
+    "Aktivitas terbaru",
+    "Последние операции"
+  ],
+  "View all": [
+    "Tümünü gör",
+    "Ver todo",
+    "Ver tudo",
+    "查看全部",
+    "Lihat semua",
+    "Показать все"
+  ],
+  "Export CSV": [
+    "CSV indir",
+    "Exportar CSV",
+    "Exportar CSV",
+    "导出 CSV",
+    "Ekspor CSV",
+    "Скачать CSV"
+  ],
+  "Received": [
+    "Alınan",
+    "Recibido",
+    "Recebido",
+    "已收到",
+    "Diterima",
+    "Получено"
+  ],
+  "Search activity": [
+    "İşlemlerde ara",
+    "Buscar actividad",
+    "Buscar atividade",
+    "搜索交易",
+    "Cari aktivitas",
+    "Поиск операций"
+  ],
+  "Search address or hash": [
+    "Adres veya işlem kimliği ara",
+    "Buscar dirección o hash",
+    "Buscar endereço ou hash",
+    "搜索地址或哈希",
+    "Cari alamat atau hash",
+    "Адрес или хеш"
+  ],
+  "Type": [
+    "Tür",
+    "Tipo",
+    "Tipo",
+    "类型",
+    "Jenis",
+    "Тип"
+  ],
+  "Address": [
+    "Adres",
+    "Dirección",
+    "Endereço",
+    "地址",
+    "Alamat",
+    "Адрес"
+  ],
+  "Date and time · UTC": [
+    "Tarih ve saat · UTC",
+    "Fecha y hora · UTC",
+    "Data e hora · UTC",
+    "日期和时间 · UTC",
+    "Tanggal dan waktu · UTC",
+    "Дата и время · UTC"
+  ],
+  "Status": [
+    "Durum",
+    "Estado",
+    "Estado",
+    "状态",
+    "Status",
+    "Статус"
+  ],
+  "No matching QMS transfers.": [
+    "Eşleşen QMS işlemi yok.",
+    "No hay transferencias coincidentes.",
+    "Nenhuma transferência correspondente.",
+    "无匹配转账。",
+    "Tidak ada transfer yang cocok.",
+    "Нет подходящих переводов."
+  ],
+  "· Filters and export apply to loaded transfers.": [
+    "· Filtreler ve dışa aktarım yüklenen işlemler için geçerli.",
+    "· Filtros y exportación solo para pagos cargados.",
+    "· Filtros e exportação apenas para registros carregados.",
+    "· 筛选和导出仅适用于已加载的转账。",
+    "· Filter dan ekspor hanya untuk data yang dimuat.",
+    "· Фильтры и экспорт для загруженных операций."
+  ],
+  "Load older": [
+    "Eskileri yükle",
+    "Cargar anteriores",
+    "Carregar anteriores",
+    "加载更早记录",
+    "Muat sebelumnya",
+    "Загрузить ещё"
+  ],
+  "Previous page": [
+    "Önceki sayfa",
+    "Página anterior",
+    "Página anterior",
+    "上一页",
+    "Halaman sebelumnya",
+    "Назад"
+  ],
+  "Next page": [
+    "Sonraki sayfa",
+    "Página siguiente",
+    "Próxima página",
+    "下一页",
+    "Halaman berikutnya",
+    "Далее"
+  ],
+  "All dates": [
+    "Tüm tarihler",
+    "Todas las fechas",
+    "Todas as datas",
+    "全部日期",
+    "Semua tanggal",
+    "Все даты"
+  ],
+  "Period": [
+    "Dönem",
+    "Periodo",
+    "Período",
+    "时间范围",
+    "Periode",
+    "Период"
+  ],
+  "Enter a valid, nonzero wallet address.": [
+    "Geçerli, sıfır olmayan bir adres gir.",
+    "Introduce una dirección válida distinta de cero.",
+    "Insira um endereço válido diferente de zero.",
+    "请输入有效的非零地址。",
+    "Masukkan alamat valid bukan nol.",
+    "Введите действительный ненулевой адрес."
+  ],
+  "Enter a positive amount with up to 18 decimal places.": [
+    "Sıfırdan büyük, en fazla 18 ondalıklı bir tutar gir.",
+    "Importe positivo con hasta 18 decimales.",
+    "Valor positivo com até 18 casas decimais.",
+    "请输入正数，最多 18 位小数。",
+    "Masukkan nilai positif hingga 18 desimal.",
+    "Положительная сумма до 18 знаков после запятой."
+  ],
+  "Invalid payment link.": [
+    "Ödeme bağlantısı geçersiz.",
+    "Enlace de pago no válido.",
+    "Link inválido.",
+    "付款链接无效。",
+    "Tautan tidak valid.",
+    "Неверная ссылка."
+  ],
+  "Use a Qsendra request or a wallet address.": [
+    "Qsendra isteği veya cüzdan adresi kullan.",
+    "Usa una solicitud de Qsendra o una dirección.",
+    "Use um pedido Qsendra ou endereço.",
+    "请使用 Qsendra 请求或钱包地址。",
+    "Gunakan permintaan Qsendra atau alamat dompet.",
+    "Используйте запрос Qsendra или адрес."
+  ],
+  "Wallet changed. Reconnect to QMS Testnet.": [
+    "Cüzdan değişti. QMS Testnet’e tekrar bağlan.",
+    "La cartera cambió. Reconecta a QMS Testnet.",
+    "A carteira mudou. Reconecte à QMS Testnet.",
+    "钱包已更改，请重新连接 QMS Testnet。",
+    "Dompet berubah. Sambungkan ulang ke QMS Testnet.",
+    "Кошелёк изменён. Подключитесь к QMS Testnet заново."
+  ],
+  "Explorer unavailable": [
+    "Gezgin kullanılamıyor",
+    "Explorador no disponible",
+    "Explorador indisponível",
+    "浏览器不可用",
+    "Penjelajah tidak tersedia",
+    "Обозреватель недоступен"
+  ],
+  "Transaction mismatch": [
+    "İşlem eşleşmiyor",
+    "La transacción no coincide",
+    "Transação divergente",
+    "交易不匹配",
+    "Transaksi tidak cocok",
+    "Транзакция не совпадает"
+  ],
+  "Simulated receipt": [
+    "Simülasyon makbuzu",
+    "Recibo simulado",
+    "Recibo simulado",
+    "模拟收据",
+    "Bukti simulasi",
+    "Квитанция симуляции"
+  ],
+  "Testnet transfer receipt": [
+    "Test ağı transfer makbuzu",
+    "Recibo de la red de prueba",
+    "Recibo da rede de teste",
+    "测试网转账收据",
+    "Bukti transfer testnet",
+    "Квитанция тестового перевода"
+  ],
+  "SIMULATION ONLY / No funds moved": [
+    "Yalnızca simülasyon / Para aktarılmadı",
+    "Solo simulación / Sin movimiento de fondos",
+    "Somente simulação / Sem envio de fundos",
+    "仅模拟 / 未转移资金",
+    "Hanya simulasi / Tidak ada dana berpindah",
+    "Только симуляция / Без движения средств"
+  ],
+  "Testnet only / No monetary value": [
+    "Yalnızca test ağı / Parasal değeri yok",
+    "Solo pruebas / Sin valor monetario",
+    "Apenas teste / Sem valor monetário",
+    "仅限测试网 / 无货币价值",
+    "Hanya testnet / Tanpa nilai uang",
+    "Только тестовая сеть / Без денежной стоимости"
+  ],
+  "Date and time (UTC)": [
+    "Tarih ve saat (UTC)",
+    "Fecha y hora (UTC)",
+    "Data e hora (UTC)",
+    "日期和时间 (UTC)",
+    "Tanggal dan waktu (UTC)",
+    "Дата и время (UTC)"
+  ],
+  "Unavailable": [
+    "Kullanılamıyor",
+    "No disponible",
+    "Indisponível",
+    "不可用",
+    "Tidak tersedia",
+    "Недоступно"
+  ],
+  "Simulation ID": [
+    "Simülasyon kimliği",
+    "ID de simulación",
+    "ID de simulação",
+    "模拟编号",
+    "ID simulasi",
+    "ID симуляции"
+  ],
+  "This record is not proof of payment.": [
+    "Bu belge ödeme kanıtı değildir.",
+    "Este recibo no acredita un pago.",
+    "Este recibo não comprova pagamento.",
+    "此记录不能作为付款凭证。",
+    "Catatan ini bukan bukti pembayaran.",
+    "Это не подтверждение оплаты."
+  ],
+  "Verify this transaction on QMS Explorer.": [
+    "İşlemi QMS Explorer’da doğrula.",
+    "Verifica el pago en QMS Explorer.",
+    "Confira no QMS Explorer.",
+    "请在 QMS Explorer 核实交易。",
+    "Periksa transaksi di QMS Explorer.",
+    "Проверьте операцию в QMS Explorer."
+  ],
+  "Created in Qsendra Simulation. No transaction was submitted to the network.": [
+    "Qsendra simülasyonunda oluşturuldu. Ağa işlem gönderilmedi.",
+    "Creado en Qsendra. No se envió ninguna transacción a la red.",
+    "Gerado no simulador Qsendra. Nenhuma transação foi enviada à rede.",
+    "由 Qsendra 模拟生成。未向网络提交交易。",
+    "Dibuat di simulasi Qsendra. Tidak ada transaksi ke jaringan.",
+    "Создано в симуляции Qsendra. В сеть ничего не отправлено."
+  ],
+  "PDF unavailable. Copy the receipt below.": [
+    "PDF oluşturulamadı. Aşağıdaki makbuzu kopyala.",
+    "PDF no disponible. Copia el recibo.",
+    "PDF indisponível. Copie o recibo.",
+    "无法生成 PDF，请复制下方收据。",
+    "PDF gagal dibuat. Salin bukti.",
+    "PDF недоступен. Скопируйте квитанцию."
+  ],
+  "Download receipt": [
+    "Makbuzu indir",
+    "Descargar recibo",
+    "Baixar recibo",
+    "下载收据",
+    "Unduh bukti",
+    "Скачать квитанцию"
+  ],
+  "Preparing PDF…": [
+    "PDF hazırlanıyor…",
+    "Preparando PDF…",
+    "Preparando PDF…",
+    "正在生成 PDF…",
+    "Menyiapkan PDF…",
+    "Создание PDF…"
+  ],
+  "Scan QR code": [
+    "QR tara",
+    "Escanear QR",
+    "Ler QR",
+    "扫码",
+    "Pindai QR",
+    "Сканировать QR"
+  ],
+  "Reset demo": [
+    "Demoyu sıfırla",
+    "Reiniciar demo",
+    "Reiniciar demo",
+    "重置演示",
+    "Ulangi demo",
+    "Сбросить демо"
+  ],
+  "View on explorer": [
+    "Gezginde görüntüle",
+    "Ver en explorador",
+    "Ver no explorador",
+    "在浏览器中查看",
+    "Buka penjelajah",
+    "В обозревателе"
+  ],
+  "Chain ID 19480": [
+    "Zincir kimliği 19480",
+    "ID de cadena 19480",
+    "ID da rede 19480",
+    "链 ID 19480",
+    "ID rantai 19480",
+    "ID сети 19480"
+  ],
+  "Last {n} days": [
+    "Son {n} gün",
+    "Últimos {n} días",
+    "Últimos {n} dias",
+    "近 {n} 天",
+    "{n} hari terakhir",
+    "За {n} дн."
+  ],
+  "Language": [
+    "Dil",
+    "Idioma",
+    "Idioma",
+    "语言",
+    "Bahasa",
+    "Язык"
+  ],
+  "Documentation": [
+    "Kullanım kılavuzu",
+    "Documentación",
+    "Documentação",
+    "使用文档",
+    "Dokumentasi",
+    "Документация"
+  ],
+  "Back to Qsendra": [
+    "Qsendra’ya dön",
+    "Volver a Qsendra",
+    "Voltar ao Qsendra",
+    "返回 Qsendra",
+    "Kembali ke Qsendra",
+    "Вернуться в Qsendra"
+  ],
+  "Official MetaMask support ↗": [
+    "Resmî MetaMask desteği ↗",
+    "Soporte oficial de MetaMask ↗",
+    "Suporte oficial da MetaMask ↗",
+    "MetaMask 官方支持 ↗",
+    "Dukungan resmi MetaMask ↗",
+    "Поддержка MetaMask ↗"
+  ],
+  "Open repository ↗": [
+    "Depoyu aç ↗",
+    "Abrir repositorio ↗",
+    "Abrir repositório ↗",
+    "查看仓库 ↗",
+    "Buka repositori ↗",
+    "Открыть репозиторий ↗"
+  ],
+  "Independent project · QMS Testnet": [
+    "Bağımsız proje · QMS Testnet",
+    "Proyecto independiente · QMS Testnet",
+    "Projeto independente · QMS Testnet",
+    "独立项目 · QMS Testnet",
+    "Proyek independen · QMS Testnet",
+    "Независимый проект · QMS Testnet"
+  ],
+  "Project pages": [
+    "Proje sayfaları",
+    "Páginas del proyecto",
+    "Páginas do projeto",
+    "项目页面",
+    "Halaman proyek",
+    "Разделы проекта"
+  ],
+  "I verified the recipient and amount.": [
+    "Alıcıyı ve tutarı kontrol ettim.",
+    "He verificado el destinatario y el importe.",
+    "Verifiquei o destinatário e o valor.",
+    "我已核对收款人和金额。",
+    "Saya telah memeriksa penerima dan jumlahnya.",
+    "Я проверил получателя и сумму."
+  ],
+  "Liquidity": [
+    "Likidite",
+    "Liquidez",
+    "Liquidez",
+    "流动性",
+    "Likuiditas",
+    "Ликвидность"
+  ],
+  "Reverse pair": [
+    "Pariteyi ters çevir",
+    "Invertir par",
+    "Inverter par",
+    "切换币对",
+    "Balik pasangan",
+    "Поменять местами"
+  ],
+  "No verified pool on this network.": [
+    "Bu ağda doğrulanmış havuz yok.",
+    "No hay un fondo verificado en esta red.",
+    "Sem pool verificado nesta rede.",
+    "此网络没有已验证的资金池。",
+    "Tidak ada pool terverifikasi di jaringan ini.",
+    "В этой сети нет проверенного пула."
+  ],
+  "No verified route on this network.": [
+    "Bu ağda doğrulanmış takas rotası yok.",
+    "No hay ruta verificada en esta red.",
+    "Sem rota verificada nesta rede.",
+    "此网络没有已验证的兑换路径。",
+    "Tidak ada rute terverifikasi di jaringan ini.",
+    "В этой сети нет проверенного маршрута."
+  ],
+  "Cancel if your wallet displays a security warning.": [
+    "Cüzdanın güvenlik uyarısı gösterirse işlemi iptal et.",
+    "Cancela si tu cartera muestra una alerta de seguridad.",
+    "Cancele se a carteira exibir um alerta de segurança.",
+    "若钱包显示安全警告，请取消。",
+    "Batalkan jika dompet menampilkan peringatan keamanan.",
+    "Отмените действие при предупреждении кошелька."
+  ],
+  "Token approval": [
+    "Token izni",
+    "Aprobación",
+    "Aprovação",
+    "代币授权",
+    "Persetujuan token",
+    "Разрешение"
+  ],
+  "Review details": [
+    "Detayları incele",
+    "Revisar detalles",
+    "Rever detalhes",
+    "查看详情",
+    "Periksa detail",
+    "Проверить детали"
+  ],
+  "I checked the amounts and contract.": [
+    "Tutarları ve sözleşmeyi kontrol ettim.",
+    "Verifiqué los importes y el contrato.",
+    "Verifiquei os valores e o contrato.",
+    "我已核对金额和合约。",
+    "Saya memeriksa jumlah dan kontrak.",
+    "Я проверил суммы и контракт."
+  ],
+  "Please check the balance, network and amount.": [
+    "Bakiyeyi, ağı ve tutarı kontrol et.",
+    "Comprueba saldo, red e importe.",
+    "Confira saldo, rede e valor.",
+    "请检查余额、网络和金额。",
+    "Periksa saldo, jaringan dan jumlah.",
+    "Проверьте баланс, сеть и сумму."
+  ],
+  "Slippage": [
+    "Kayma",
+    "Deslizamiento",
+    "Deslizamento",
+    "滑点",
+    "Slippage",
+    "Проскальзывание"
+  ],
+  "Approval confirmed. Review the transaction again.": [
+    "Token izni onaylandı. İşlemi tamamlamak için detayları tekrar incele.",
+    "Permiso confirmado. Revisa la operación de nuevo.",
+    "Permissão confirmada. Revise a transação novamente.",
+    "授权已确认，请再次核对交易。",
+    "Izin disetujui. Tinjau kembali transaksi.",
+    "Разрешение подтверждено. Снова проверьте операцию."
+  ],
+  "New testnet address": [
+    "Yeni test ağı adresi",
+    "Nueva dirección de prueba",
+    "Novo endereço de teste",
+    "新测试网地址",
+    "Alamat testnet baru",
+    "Новый тестовый адрес"
+  ],
+  "Create wallet": [
+    "Cüzdan oluştur",
+    "Crear cartera",
+    "Criar carteira",
+    "创建钱包",
+    "Buat dompet",
+    "Создать кошелёк"
+  ],
+  "Unlock wallet": [
+    "Cüzdanı aç",
+    "Desbloquear cartera",
+    "Desbloquear carteira",
+    "解锁钱包",
+    "Buka dompet",
+    "Открыть кошелёк"
+  ],
+  "Restore backup": [
+    "Yedekten geri yükle",
+    "Restaurar copia",
+    "Restaurar backup",
+    "恢复备份",
+    "Pulihkan cadangan",
+    "Восстановить из копии"
+  ],
+  "Encrypted backup": [
+    "Şifreli yedeği indir",
+    "Descargar copia cifrada",
+    "Baixar backup criptografado",
+    "下载加密备份",
+    "Unduh cadangan terenkripsi",
+    "Скачать зашифрованную копию"
+  ],
+  "Wallet password": [
+    "Cüzdan parolası",
+    "Contraseña de la cartera",
+    "Senha da carteira",
+    "钱包密码",
+    "Kata sandi dompet",
+    "Пароль кошелька"
+  ],
+  "Repeat password": [
+    "Parolayı tekrarla",
+    "Repetir contraseña",
+    "Repetir senha",
+    "重复密码",
+    "Ulangi kata sandi",
+    "Повторите пароль"
+  ],
+  "Sign and send": [
+    "İmzala ve gönder",
+    "Firmar y enviar",
+    "Assinar e enviar",
+    "签名并发送",
+    "Tanda tangani dan kirim",
+    "Подписать и отправить"
+  ],
+  "Enable passkey": [
+    "Geçiş anahtarını etkinleştir",
+    "Activar clave de acceso",
+    "Ativar chave de acesso",
+    "启用通行密钥",
+    "Aktifkan kunci sandi",
+    "Включить ключ доступа"
+  ],
+  "Use passkey": [
+    "Geçiş anahtarını kullan",
+    "Usar clave de acceso",
+    "Usar chave de acesso",
+    "使用通行密钥",
+    "Gunakan kunci sandi",
+    "Использовать ключ доступа"
+  ],
+  "Test tokens only. Keep your password and backup separately. Neither can be recovered for you.": [
+    "Yalnızca test tokenları içindir. Parolanı ve yedeğini ayrı yerlerde sakla. Kaybedersen bunları geri getiremeyiz.",
+    "Solo tokens de prueba. Guarda la contraseña y la copia por separado. No podemos recuperarlas.",
+    "Só tokens de teste. Guarde senha e backup separados. Não podemos recuperá-los.",
+    "仅限测试代币。请将密码和备份分开保管。丢失后我们无法找回。",
+    "Hanya token uji. Simpan kata sandi dan cadangan terpisah. Kami tidak dapat memulihkannya.",
+    "Только тестовые токены. Храните пароль и копию отдельно. Мы не сможем их восстановить."
+  ],
+  "Save your encrypted backup, then unlock with your password.": [
+    "Şifreli yedeğini kaydet, ardından parolanla cüzdanı aç.",
+    "Guarda la copia cifrada y desbloquea con tu contraseña.",
+    "Salve o backup criptografado e desbloqueie com a senha.",
+    "保存加密备份，然后用密码解锁。",
+    "Simpan cadangan terenkripsi, lalu buka dengan kata sandi.",
+    "Сохраните зашифрованную копию и введите пароль."
+  ],
+  "Use matching passwords of at least 14 characters.": [
+    "Birbiriyle eşleşen en az 14 karakterlik bir parola gir.",
+    "Escribe la misma contraseña de al menos 14 caracteres.",
+    "Repita a senha com pelo menos 14 caracteres.",
+    "请两次输入相同的密码，至少14个字符。",
+    "Masukkan kata sandi yang sama minimal 14 karakter.",
+    "Пароли должны совпадать и содержать не менее 14 символов."
+  ],
+  "Check the password, backup and browser storage.": [
+    "Parolayı, yedek dosyasını ve tarayıcı depolama alanını kontrol et.",
+    "Revisa la contraseña, la copia y el almacenamiento del navegador.",
+    "Confira senha, backup e armazenamento do navegador.",
+    "请检查密码、备份和浏览器存储。",
+    "Periksa kata sandi, cadangan dan penyimpanan peramban.",
+    "Проверьте пароль, копию и хранилище браузера."
+  ],
+  "Use a device passkey for future approvals. Keep your password and backup.": [
+    "Sonraki onaylarda cihazının geçiş anahtarını kullan. Parolanı ve yedeğini saklamaya devam et.",
+    "Usa una clave de acceso para confirmar. Conserva la contraseña y la copia.",
+    "Confirme com uma chave de acesso. Guarde senha e backup.",
+    "后续可用设备通行密钥确认。请保留密码和备份。",
+    "Gunakan kunci sandi perangkat untuk persetujuan. Simpan kata sandi dan cadangan.",
+    "Подтверждайте операции ключом доступа. Сохраните пароль и копию."
+  ],
+  "Passkey unavailable. Use your password.": [
+    "Geçiş anahtarı kullanılamıyor. Parolanı kullan.",
+    "Clave de acceso no disponible. Usa tu contraseña.",
+    "Chave indisponível. Use a senha.",
+    "通行密钥不可用。请使用密码。",
+    "Kunci sandi tidak tersedia. Gunakan kata sandi.",
+    "Ключ доступа недоступен. Введите пароль."
+  ],
+  "Your encrypted wallet stays in this browser. Back it up before clearing site data. A passkey alone cannot restore it. The public QMS RPC receives addresses and signed transactions.": [
+    "Şifreli cüzdanın bu tarayıcıda tutulur. Site verilerini temizlemeden önce yedek al. Geçiş anahtarı tek başına geri yükleme için yeterli değildir. Açık adresler ve imzalanmış işlemler QMS RPC hizmetine gönderilir.",
+    "La cartera cifrada se guarda en este navegador. Haz una copia antes de borrar los datos. La clave de acceso no basta para recuperarla. El RPC público recibe direcciones y transacciones firmadas.",
+    "A carteira criptografada fica neste navegador. Faça backup antes de limpar os dados. A chave de acesso sozinha não restaura a carteira. O RPC público recebe endereços e transações assinadas.",
+    "加密钱包保存在此浏览器中。清除网站数据前请备份。仅靠通行密钥无法恢复。公共 RPC 会接收地址和已签名的交易。",
+    "Dompet terenkripsi ada di peramban ini. Buat cadangan sebelum menghapus data. Kunci sandi saja tidak dapat memulihkan dompet. RPC publik menerima alamat dan transaksi bertanda tangan.",
+    "Кошелёк хранится в браузере в зашифрованном виде. Перед очисткой данных сделайте копию. Одного ключа доступа для восстановления недостаточно. Публичный RPC получает адреса и подписанные транзакции."
+  ],
+  "Copy your address and paste it into the QMS faucet.": [
+    "Adresini kopyalayıp QMS faucet sayfasına yapıştır.",
+    "Copia tu dirección y pégala en el grifo QMS.",
+    "Copie seu endereço e cole no faucet QMS.",
+    "复制地址并粘贴到 QMS 水龙头。",
+    "Salin alamat dan tempel di faucet QMS.",
+    "Скопируйте адрес и вставьте в кран QMS."
+  ],
+  "Locks after 5 minutes of inactivity.": [
+    "5 dakika işlem yapılmazsa cüzdan kilitlenir.",
+    "Se bloquea tras 5 minutos de inactividad.",
+    "Bloqueia após 5 minutos de inatividade.",
+    "闲置 5 分钟后锁定。",
+    "Terkunci setelah 5 menit tidak aktif.",
+    "Блокировка через 5 минут бездействия."
+  ],
+  "Roadmap": [
+    "Yol haritası",
+    "Hoja de ruta",
+    "Roteiro",
+    "路线图",
+    "Peta jalan",
+    "Планы"
+  ],
+  "Back": [
+    "Geri",
+    "Atrás",
+    "Voltar",
+    "返回",
+    "Kembali",
+    "Назад"
+  ],
+  "Your wallet on this device": [
+    "Bu cihazdaki cüzdanın",
+    "Tu cartera en este dispositivo",
+    "Carteira neste dispositivo",
+    "本机钱包",
+    "Dompet di perangkat ini",
+    "Кошелёк на этом устройстве"
+  ],
+  "No wallet saved here": [
+    "Bu tarayıcıda kayıtlı cüzdan yok",
+    "No hay cartera guardada",
+    "Nenhuma carteira salva",
+    "本地没有钱包",
+    "Belum ada dompet tersimpan",
+    "Здесь нет кошелька"
+  ],
+  "Encrypted JSON and password": [
+    "Şifreli JSON dosyası ve parola",
+    "Archivo JSON cifrado y contraseña",
+    "JSON criptografado e senha",
+    "加密 JSON 文件和密码",
+    "JSON terenkripsi dan kata sandi",
+    "Зашифрованный JSON и пароль"
+  ],
+  "Use a new browser profile for a different wallet.": [
+    "Farklı bir cüzdan için yeni bir tarayıcı profili kullan.",
+    "Para otra cartera, usa otro perfil del navegador.",
+    "Para outra carteira, use outro perfil do navegador.",
+    "其他钱包请使用新的浏览器配置文件。",
+    "Gunakan profil peramban baru untuk dompet lain.",
+    "Для другого кошелька используйте новый профиль браузера."
+  ],
+  "Simulate": [
+    "Simüle et",
+    "Simular",
+    "Simular",
+    "模拟",
+    "Simulasikan",
+    "Смоделировать"
+  ]
+}

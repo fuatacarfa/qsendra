@@ -1,0 +1,524 @@
+import { useState, useRef, useEffect } from "react";
+import { ArrowDownUp, ChevronDown, X } from "lucide-react";
+import { useLanguage } from "./Language";
+import QmsMark from "./QmsMark";
+import { formatUnits } from "ethers";
+import {
+  walletFunds,
+  maximum,
+  preview,
+  reserves,
+  assets,
+  plan,
+  router,
+  poolFor,
+  decimals,
+} from "./qwap";
+import { demo, request, check, explorer, short } from "./payments";
+import { Layers } from "lucide-react";
+function TokenIcon({ symbol }: { symbol: string }) {
+  return symbol === "tQMS" ? (
+    <QmsMark />
+  ) : (
+    <img
+      src={
+        demo
+          ? (globalThis as any).simIcons[symbol]
+          : "/tokens/" + symbol + ".png"
+      }
+      alt=""
+      width="22"
+      height="22"
+    />
+  );
+}
+export default function Markets({
+  account,
+  connect,
+  connecting,
+  blocked,
+  stop,
+  refresh,
+}: {
+  account: string;
+  connect: () => void;
+  connecting: boolean;
+  blocked: boolean;
+  stop: () => void;
+  refresh: () => void;
+}) {
+  const { tr } = useLanguage(),
+    ref = useRef<HTMLDialogElement>(null);
+  const [picker, pick] = useState(-1);
+  const [pool, setPool] = useState(false),
+    [pair, setPair] = useState(["tQMS", "USDT"]),
+    [values, setValues] = useState(["", ""]);
+
+  const [quote, setQuote] = useState<Awaited<ReturnType<typeof plan>>>(),
+    [busy, wait] = useState(false),
+    [msg, say] = useState(""),
+    [pending, track] = useState(""),
+    [accept, agree] = useState(false);
+  const lock = useRef(false);
+  const [signing, sign] = useState(false);
+  const [approvalStep, setApprovalStep] = useState(false);
+  const [denied, deny] = useState(false);
+  const receiptKey = "qs-market-pending-" + account;
+  useEffect(() => {
+    if (demo || !account) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(receiptKey) || "null");
+      if (saved && /^0x[0-9a-f]{64}$/i.test(saved.hash)) {
+        track(saved.hash);
+        setApprovalStep(!!saved.approval);
+        say("Pending");
+      }
+    } catch {}
+  }, [account, receiptKey]);
+  useEffect(() => {
+    if (!pending || blocked || !account) return;
+    let live = true,
+      timer: number | undefined;
+    async function poll() {
+      try {
+        await check(account);
+        const result = await request("eth_getTransactionReceipt", [pending]);
+        if (!live) return;
+        if (
+          result?.transactionHash?.toLowerCase() === pending.toLowerCase() &&
+          ["0x1", "0x0"].includes(result.status)
+        ) {
+          try {
+            if (!demo) sessionStorage.removeItem(receiptKey);
+          } catch {}
+          track("");
+          refresh();
+          say(
+            result.status === "0x0"
+              ? "Failed"
+              : approvalStep
+                ? "Approval confirmed. Review the transaction again."
+                : demo
+                  ? "Simulation complete"
+                  : "Confirmed",
+          );
+          return;
+        }
+      } catch (e: any) {
+        if (live && Number(e.code) === 4100) {
+          deny(true);
+          stop();
+          return;
+        }
+      }
+      if (live) timer = window.setTimeout(poll, 3500);
+    }
+    poll();
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [pending, blocked, account, approvalStep, receiptKey]);
+  const missing = pool && !poolFor(pair[0], pair[1]);
+
+  const [visible, display] = useState(false),
+    [funds, update] = useState<Awaited<ReturnType<typeof walletFunds>>>(),
+    [ratio, setRatio] = useState<bigint[]>(),
+    [estimate, setEstimate] = useState(""),
+    [error, failed] = useState(false);
+  const resume = useRef(false);
+  useEffect(() => {
+    if (connecting || !resume.current) return;
+    resume.current = false;
+    if (account) {
+      display(true);
+      ref.current?.showModal();
+    }
+  }, [account, connecting]);
+  useEffect(() => {
+    if (visible && (quote || pending || msg || denied || signing))
+      ref.current?.scrollTo(0, ref.current.scrollHeight);
+  }, [quote, pending, msg, denied, visible, signing]);
+
+  const active = visible && !!account && !blocked;
+  useEffect(() => {
+    let live = true;
+    update(undefined);
+    setRatio(undefined);
+    if (!active) return;
+    async function load() {
+      try {
+        const data = await walletFunds(account, pair);
+        if (live) update(data);
+        if (pool && !missing) {
+          const r = await reserves(pair);
+          if (live) setRatio(r);
+        }
+      } catch {
+        if (live) {
+          update(undefined);
+          setRatio(undefined);
+        }
+      }
+    }
+    load();
+    const timer = setInterval(load, 20000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [active, account, pair, pool, missing, pending]);
+  const amount = values[0];
+  useEffect(() => {
+    let live = true;
+    setEstimate("");
+    failed(false);
+    if (!active || missing || busy || quote || pending || !/[1-9]/.test(amount))
+      return;
+    const timer = setTimeout(async () => {
+      try {
+        const result = await preview(account, pair, amount, pool);
+        if (live) setEstimate(result.formatted);
+      } catch {
+        if (live) failed(true);
+      }
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [amount, pair, pool, account, active, missing, busy, quote, pending]);
+  const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
+  function clear() {
+    setEstimate("");
+    failed(false);
+
+    setQuote(undefined);
+    agree(false);
+    say("");
+  }
+  async function action() {
+    if (blocked || lock.current) return;
+    if (!account) {
+      ref.current?.close();
+      resume.current = true;
+      connect();
+      return;
+    }
+    lock.current = true;
+    wait(true);
+    say("");
+    try {
+      if (pending) return;
+      if (!quote) {
+        const result = await plan(account, pair, values[0], pool);
+        setQuote(result);
+        setValues([values[0], result.output]);
+        return;
+      }
+      if (!accept) return;
+      await check(account);
+      if (quote.end <= Date.now() / 1000 + 15) throw Error();
+      await request("eth_estimateGas", [quote.tx]);
+      await check(account);
+      sign(!demo);
+      const hash = await request("eth_sendTransaction", [quote.tx]);
+      if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
+      setApprovalStep(!!quote.approval);
+      try {
+        if (!demo)
+          sessionStorage.setItem(
+            receiptKey,
+            JSON.stringify({ hash, approval: !!quote.approval }),
+          );
+      } catch {}
+      track(hash);
+      say("Pending");
+      if (!quote.approval) setValues(["", ""]);
+      setQuote(undefined);
+      agree(false);
+    } catch (e: any) {
+      if (+e.code === 4100) {
+        deny(true);
+        stop();
+      }
+      setQuote(undefined);
+      agree(false);
+      setValues([values[0], ""]);
+      say(
+        +e.code === 4001
+          ? "Request cancelled."
+          : "Please check the balance, network and amount.",
+      );
+    } finally {
+      sign(false);
+      wait(false);
+      lock.current = false;
+    }
+  }
+  function reset(p: string[]) {
+    update(undefined);
+    setRatio(undefined);
+    clear();
+    pick(-1);
+    setPair([...p]);
+    setValues(["", ""]);
+  }
+  function tab(v: boolean) {
+    setPool(v);
+    reset(pair);
+  }
+  function open(v: boolean) {
+    if (!busy && !pending) tab(v);
+    display(true);
+    ref.current?.showModal();
+  }
+  return (
+    <div className="markets">
+      <button onClick={() => open(false)}>
+        <ArrowDownUp /> Swap
+      </button>
+      <button onClick={() => open(true)}>
+        <Layers /> {tr("Liquidity")}
+      </button>
+      <dialog
+        className="desk"
+        onClose={() => {
+          pick(-1);
+          display(false);
+        }}
+        onPointerDown={(e) => {
+          if (!(e.target as Element).closest(".coinChoice,.coinList")) pick(-1);
+        }}
+        onCancel={(e) => {
+          if (busy) {
+            e.preventDefault();
+            return;
+          }
+          if (picker >= 0) {
+            e.preventDefault();
+            pick(-1);
+          }
+        }}
+        ref={ref}
+        aria-label={pool ? tr("Liquidity") : "Swap"}
+        onClick={(e) => {
+          if (!busy && !quote && !pending && e.target === ref.current)
+            ref.current.close();
+        }}
+      >
+        <section>
+          <div className="line">
+            <div className="chainBadge">
+              <QmsMark /> {demo ? tr("Simulation") : "QMS Testnet"}
+            </div>
+            <button
+              disabled={busy}
+              aria-label={tr("Close")}
+              onClick={() => ref.current?.close()}
+            >
+              <X />
+            </button>
+          </div>
+          <fieldset disabled={busy || !!pending}>
+            <div className="tabs">
+              <button
+                className={!pool ? "active" : ""}
+                onClick={() => tab(false)}
+              >
+                Swap
+              </button>
+              <button
+                className={pool ? "active" : ""}
+                onClick={() => tab(true)}
+              >
+                {tr("Liquidity")}
+              </button>
+            </div>
+            {pair.map((a, i) => (
+              <div key={i}>
+                {i === 1 && (
+                  <button
+                    className="reverse"
+                    aria-label={tr("Reverse pair")}
+                    onClick={() => reset([...pair].reverse())}
+                  >
+                    <ArrowDownUp />
+                  </button>
+                )}
+                <div className="asset">
+                  <small>
+                    {pool
+                      ? tr("Amount") + " " + (i + 1)
+                      : tr(i ? "Receive" : "Send")}
+                  </small>
+                  <div className="line">
+                    <input
+                      aria-label={a + " " + tr("Amount")}
+                      inputMode="decimal"
+                      placeholder={i ? "—" : "0.00"}
+                      readOnly={i === 1}
+                      value={i === 0 ? amount : (quote?.output ?? estimate)}
+                      onChange={(e) => {
+                        const v = e.target.value.replace(",", ".");
+                        if (
+                          /^\d{0,18}(\.\d*)?$/.test(v) &&
+                          (v.split(".")[1]?.length || 0) <= decimals(a)
+                        ) {
+                          clear();
+                          setValues([v, ""]);
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="coinChoice"
+                      aria-label={tr(i ? "To" : "From") + " " + a}
+                      aria-expanded={picker === i}
+                      onClick={() => pick(picker === i ? -1 : i)}
+                    >
+                      <TokenIcon symbol={a} />
+                      {a}
+                      <ChevronDown size={15} />
+                    </button>
+                  </div>
+                  {account && (
+                    <div className="assetFunds">
+                      <span>
+                        {tr("Available balance")} ·{" "}
+                        <b>
+                          {funds ? formatUnits(funds.raw[i], decimals(a)) : "—"}{" "}
+                          {a}
+                        </b>
+                      </span>
+                      {i === 0 && (
+                        <button
+                          type="button"
+                          disabled={!max}
+                          onClick={() => {
+                            clear();
+                            setValues([max, ""]);
+                          }}
+                        >
+                          MAX
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {picker === i && (
+                    <div className="coinList">
+                      {assets.map((t) => (
+                        <button
+                          type="button"
+                          key={t}
+                          aria-pressed={a === t}
+                          onClick={() => {
+                            if (t === a) pick(-1);
+                            else
+                              reset(
+                                pair.map((x, j) =>
+                                  j === i ? t : x === t ? a : x,
+                                ),
+                              );
+                          }}
+                        >
+                          <TokenIcon symbol={t} />
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+          <div className="marketInfo">
+            {demo ? (
+              <span>{tr("Simulation")}</span>
+            ) : (
+              <a
+                href={explorer + "/address/" + router}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Qwap ↗ {short(router)}
+              </a>
+            )}
+            <span>{tr("Slippage")} 0.5%</span>
+          </div>
+          {quote && (
+            <>
+              <p>
+                {quote.route} ·{" "}
+                {quote.approval
+                  ? tr("Token approval") +
+                    " " +
+                    (quote.approval === pair[0] ? values[0] : quote.output) +
+                    " " +
+                    quote.approval
+                  : "Min. " + quote.minimum}
+              </p>
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={accept}
+                  onChange={(e) => agree(e.target.checked)}
+                />
+                {tr("I checked the amounts and contract.")}
+              </label>
+            </>
+          )}
+          {pending && !demo && (
+            <a
+              className="blue"
+              href={explorer + "/tx/" + pending}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {tr("View on explorer ↗")}
+            </a>
+          )}
+          <p role="status">
+            {denied
+              ? tr(
+                  "Wallet access denied. Transfers paused. Disconnect and stop if you see a security warning.",
+                )
+              : signing
+                ? tr("Waiting for wallet…")
+                : missing
+                  ? tr("No verified pool on this network.")
+                  : tr(msg || (error ? "Unavailable" : ""))}
+          </p>
+          <button
+            type="button"
+            className="primary"
+            onClick={action}
+            disabled={
+              !!pending ||
+              blocked ||
+              busy ||
+              !!missing ||
+              (!pending && !!account && !values[0]) ||
+              (!!quote && !accept)
+            }
+          >
+            {tr(
+              busy
+                ? "Please wait…"
+                : pending
+                  ? "Pending"
+                  : !account
+                    ? "Connect wallet"
+                    : quote
+                      ? demo
+                        ? "Simulate"
+                        : "Confirm in wallet"
+                      : "Review details",
+            )}
+          </button>
+        </section>
+      </dialog>
+    </div>
+  );
+}

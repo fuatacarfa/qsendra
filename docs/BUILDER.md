@@ -1,17 +1,24 @@
-# Qsendra · Builder Program brief
+# Qsendra · QMS Builder Program
 
-Qsendra helps QMS Testnet participants request a payment and check what happened afterwards. A recipient generates a link or QR code. The sender sees the complete destination, estimated network fee and total. Activity connects the payment to a downloadable record.
+[App](https://qsendra.vercel.app/) · [Simulation](https://qsendra.vercel.app/demo) · [Repository](https://github.com/fuatacarfa/qsendra) · [Plan](ROADMAP.md)
 
-## What reviewers can verify
+## What problem does it solve?
 
-Open the standalone simulation, select Fill sample, review 0.01 QMS and simulate the transfer. Download the labeled receipt, inspect Activity and create a request in Receive. No browser wallet is needed. These records are simulated.
+A sender wants to check the destination and total cost before paying. A recipient wants to verify the result without relying on a screenshot. Qsendra brings payment requests, transaction review, history and PDF receipts into one interface in seven languages.
 
-The project targets native QMS payments on chain 19480 and uses the QMS explorer API. The local integration harness checks a balance change and transaction receipt on an isolated EVM. A MetaMask warning and a wallet authorization failure remain open. A live QMS transfer has not been independently confirmed.
+## Why QMS?
 
-## What we need from the program
+QMS Testnet provides an EVM network for native transfers, a public explorer for independent checks and Qwap pools for experimenting with tokens on the same chain. Qsendra uses chain 19480. It does not deploy its own exchange contracts.
 
-Feedback on supported wallet configurations, testnet explorer coverage and introductions to developers willing to test the request flow.
+## Two-minute walkthrough
 
-## Before submission
+1. Open the simulation, choose Fill sample, review the address and simulate a payment. Open the PDF and compare the amount with Activity.
+2. Open Receive and create a QR request. Example requests cannot collect funds.
+3. Swap 1 tQMS for USDT. Check both sample balances. Select Liquidity, enter 2 tQMS and review the paired contribution. Simulate the token approval, then review and simulate the deposit.
+4. Reload to reset. The sample pools and confirmations provide no on-chain evidence.
 
-Add a verifiable maintainer profile and published repository URL. Attach the test report and 90-day plan. Report only observed user counts. No verified adoption figures are available in this package.
+## What we want to learn
+
+We would welcome feedback on supported wallet configurations, explorer coverage and payment requests. Introductions to testnet developers would help us check how recipients verify incoming payments.
+
+[Reproduce the checks](TESTS.md) · [Security considerations](../SECURITY.md)

@@ -1,0 +1,478 @@
+{
+ "docs": [
+  [
+   "Kullanım kılavuzu",
+   "Documentación",
+   "Documentação",
+   "使用文档",
+   "Dokumentasi",
+   "Документация"
+  ],
+  [
+   "Simülasyondan QMS Testnet’e",
+   "De la simulación a QMS Testnet",
+   "Da simulação à QMS Testnet",
+   "从模拟到 QMS 测试网",
+   "Dari simulasi ke QMS Testnet",
+   "От симуляции к QMS Testnet"
+  ],
+  [
+   "01 · Gönder",
+   "01 · Enviar",
+   "01 · Enviar",
+   "01 · 发送",
+   "01 · Kirim",
+   "01 · Отправка"
+  ],
+  [
+   "Demoyu aç ve “Örnek doldur”a bas. Transferi incele. 0,01 QMS tutarını, tam adresi ve ücreti kontrol et. “Transferi simüle et”e basıp PDF makbuzunu indir. Simülasyonda takas ve likidite işlemleri örnek havuzları kullanır. Sayfayı yenileyince bakiyeler sıfırlanır.",
+   "Abre la demo y elige «Usar ejemplo». Revisa los 0,01 QMS, la dirección completa y la comisión. Pulsa «Simular transferencia» y descarga el recibo PDF. La simulación usa fondos de ejemplo para intercambios y liquidez. Al recargar se restablecen los saldos.",
+   "Abra a demo e escolha «Usar exemplo». Confira 0,01 QMS, o endereço completo e a taxa. Selecione «Simular transferência» e baixe o recibo PDF. A simulação usa pools de exemplo para trocas e liquidez. Recarregue para restaurar os saldos.",
+   "打开演示，选择“填入示例”。核对 0.01 QMS、完整地址及手续费，选择“模拟转账”并下载 PDF 收据。 模拟兑换和添加流动性使用示例池，刷新后余额重置。",
+   "Buka demo dan pilih “Isi contoh”. Tinjau 0,01 QMS, alamat lengkap dan biaya. Pilih “Simulasikan transfer” lalu unduh PDF. Simulasi pertukaran dan likuiditas memakai pool contoh. Muat ulang untuk mengatur ulang saldo.",
+   "Откройте демо и выберите «Пример». Проверьте 0,01 QMS, полный адрес и комиссию. Нажмите «Симулировать перевод» и скачайте PDF. В симуляции обмен и добавление ликвидности используют учебные пулы. При обновлении балансы сбрасываются."
+  ],
+  [
+   "02 · Ödeme iste",
+   "02 · Solicitar",
+   "02 · Solicitar",
+   "02 · 请求付款",
+   "02 · Minta pembayaran",
+   "02 · Запрос оплаты"
+  ],
+  [
+   "Al sekmesine 0,01 yaz. Bağlantıyı kopyala veya QR kodunu kaydet. Demo .invalid adresi kullanır ve para alamaz.",
+   "En Recibir escribe 0,01. Copia el enlace o guarda el QR. La demo usa .invalid y no admite pagos.",
+   "Em Receber, digite 0,01. Copie o link ou salve o QR. O domínio .invalid da demo impede pagamentos.",
+   "在“接收”输入 0.01，复制链接或保存二维码。演示使用 .invalid 域名，无法收款。",
+   "Di Terima masukkan 0,01. Salin tautan atau simpan QR. Demo memakai .invalid dan tidak menerima dana.",
+   "Введите 0,01 на вкладке «Получить». Скопируйте ссылку или сохраните QR. Домен .invalid не принимает платежи."
+  ],
+  [
+   "03 · İşlemler",
+   "03 · Actividad",
+   "03 · Atividade",
+   "03 · 交易记录",
+   "03 · Aktivitas",
+   "03 · История"
+  ],
+  [
+   "Türe ve tarihe göre filtrele. Ayrıntılar için bir satıra dokun. CSV yalnızca yüklenen ve filtreye uyan işlemleri içerir. Yenileyince demo sıfırlanır.",
+   "Filtra por tipo y fecha. Abre una fila para ver detalles. El CSV incluye las operaciones cargadas y filtradas. Recarga para reiniciar.",
+   "Filtre por tipo e data. Abra uma linha para ver detalhes. O CSV inclui itens carregados e filtrados. Recarregue para reiniciar.",
+   "按类型和日期筛选，点击查看详情。CSV 仅包含已加载且符合筛选的记录。刷新可重置演示。",
+   "Filter jenis dan tanggal. Pilih baris untuk detail. CSV berisi hasil yang dimuat dan disaring. Muat ulang untuk mereset.",
+   "Фильтруйте по типу и дате. Откройте строку для деталей. CSV содержит загруженные записи с учётом фильтров. Обновление сбрасывает демо."
+  ],
+  [
+   "04  /  Test ağı ödemeleri",
+   "04  /  Pagos de prueba",
+   "04  /  Pagamentos de teste",
+   "04  /  测试网付款",
+   "04  /  Pembayaran uji",
+   "04  /  Тестовые платежи"
+  ],
+  [
+   "19480 numaralı ağda test cüzdanı oluştur veya bağla. Musluktan tQMS al. İmzalamadan önce adresi, tutarı ve ücreti incele. Yeniden denemeden önce işlem kimliğini QMS Explorer’da kontrol et.",
+   "Crea o conecta una cartera de prueba en la red 19480. Obtén tQMS del faucet. Revisa dirección, importe y comisión antes de firmar. Comprueba el hash en QMS Explorer antes de repetir.",
+   "Crie ou conecte uma carteira de teste na rede 19480. Obtenha tQMS no faucet. Confira endereço, valor e taxa antes de assinar. Verifique o hash no QMS Explorer antes de repetir.",
+   "在网络 19480 创建或连接测试钱包，从水龙头领取 tQMS。签名前核对地址、金额和手续费。重试前在 QMS Explorer 查询交易哈希。",
+   "Buat atau hubungkan dompet uji di jaringan 19480. Ambil tQMS dari faucet. Periksa alamat, jumlah dan biaya sebelum menandatangani. Cek hash di QMS Explorer sebelum mencoba lagi.",
+   "Создайте или подключите тестовый кошелёк в сети 19480. Получите tQMS из крана. Перед подписью проверьте адрес, сумму и комиссию. Перед повтором проверьте хеш в QMS Explorer."
+  ],
+  [
+   "05  /  Qwap",
+   "05  /  Qwap",
+   "05  /  Qwap",
+   "05  /  Qwap",
+   "05  /  Qwap",
+   "05  /  Qwap"
+  ],
+  [
+   "Takas veya Likidite’yi seç, pariteyi ve tutarı gir. Ağ ücreti için tQMS ayır. Teklifi kontrol et. Token izni istenirse onaylanmasını bekle, ardından takas veya likidite ekleme işlemini ayrıca incele.",
+   "Elige intercambio o liquidez, par e importe. Reserva tQMS para comisiones. Revisa la cotización. Si se requiere autorización, espera su confirmación y revisa el intercambio o depósito por separado.",
+   "Escolha troca ou liquidez, o par e o valor. Reserve tQMS para taxas. Confira a cotação. Se precisar de autorização, aguarde a confirmação e revise a troca ou depósito separadamente.",
+   "选择兑换或流动性、币对和金额。预留 tQMS 支付手续费，核对报价。如需代币授权，等待确认后再单独核对兑换或存入操作。",
+   "Pilih tukar atau likuiditas, pasangan dan jumlah. Sisakan tQMS untuk biaya. Periksa estimasi. Jika perlu izin token, tunggu konfirmasi lalu tinjau pertukaran atau setoran secara terpisah.",
+   "Выберите обмен или ликвидность, пару и сумму. Оставьте tQMS на комиссию. Проверьте курс. Если требуется разрешение, дождитесь подтверждения и отдельно проверьте обмен или внесение средств."
+  ],
+  [
+   "06 · Doğrulama",
+   "06 · Verificación",
+   "06 · Verificação",
+   "06 · 验证",
+   "06 · Verifikasi",
+   "06 · Проверка"
+  ],
+  [
+   "Demo onayları simüle edilir. Yerel EVM testi, QMS Testnet’te ödeme yapıldığını kanıtlamaz.",
+   "La demo simula confirmaciones. La prueba EVM local no demuestra un pago en QMS Testnet.",
+   "A demo simula confirmações. O teste EVM local não comprova pagamento na QMS Testnet.",
+   "演示确认 均为模拟。本地 EVM 测试不能证明 QMS Testnet 上发生了交易。",
+   "Konfirmasi demo disimulasikan. Uji EVM lokal bukan bukti pembayaran di QMS Testnet.",
+   "Подтверждения в демо условные. Локальная проверка EVM не подтверждает платёж в QMS Testnet."
+  ]
+ ],
+ "about": [
+  [
+   "Qsendra hakkında",
+   "Acerca de Qsendra",
+   "Sobre a Qsendra",
+   "关于 Qsendra",
+   "Tentang Qsendra",
+   "О Qsendra"
+  ],
+  [
+   "Qsendra, QMS Testnet üzerinde ödeme, takas ve likidite işlemleri için geliştirilmiş bağımsız bir uygulamadır. Test tokenlarının maddi değeri yoktur.",
+   "Qsendra es una aplicación independiente para pagos, intercambios y liquidez en QMS Testnet. Los tokens de prueba no tienen valor monetario.",
+   "Qsendra é um aplicativo independente para pagamentos, trocas e liquidez na QMS Testnet. Os tokens de teste não têm valor monetário.",
+   "Qsendra 是 QMS 测试网上独立的支付、兑换和流动性应用。测试代币没有货币价值。",
+   "Qsendra adalah aplikasi independen untuk pembayaran, pertukaran dan likuiditas di QMS Testnet. Token uji tidak bernilai uang.",
+   "Qsendra — независимое приложение для платежей, обмена и ликвидности в QMS Testnet. Тестовые токены не имеют денежной ценности."
+  ],
+  [
+   "Neden QMS?",
+   "¿Por qué QMS?",
+   "Por que QMS?",
+   "为什么选择 QMS？",
+   "Mengapa QMS?",
+   "Почему QMS?"
+  ],
+  [
+   "QMS Testnet’te ödemeyi iki taraftan da test edebiliyoruz. Gönderen EVM uyumlu cüzdanıyla tQMS ödüyor. Alıcı, tutarı ve işlem durumunu QMS Explorer üzerinden bağımsız olarak kontrol edebiliyor. Qwap ile aynı ağda takas da deneyebiliyoruz.",
+   "QMS Testnet permite probar ambos lados del pago. El emisor paga en tQMS con una cartera EVM. El destinatario comprueba el importe y el estado en QMS Explorer. Con Qwap probamos intercambios en la misma red.",
+   "Na QMS Testnet podemos testar os dois lados do pagamento. Quem envia paga em tQMS com uma carteira EVM. Quem recebe confere o valor e o estado no QMS Explorer. Com a Qwap testamos trocas na mesma rede.",
+   "QMS 测试网让我们能从双方的角度测试支付。付款人用 EVM 钱包支付 tQMS，收款人可以在 QMS Explorer 独立核对金额和状态。通过 Qwap 还可以在同一网络测试兑换。",
+   "QMS Testnet memungkinkan kami menguji kedua sisi pembayaran. Pengirim membayar tQMS lewat dompet EVM. Penerima memeriksa jumlah dan status di QMS Explorer. Kami juga dapat menguji pertukaran di jaringan yang sama melalui Qwap.",
+   "В QMS Testnet можно проверить обе стороны платежа. Отправитель платит в tQMS через EVM-кошелёк. Получатель самостоятельно проверяет сумму и статус в QMS Explorer. Через Qwap мы тестируем обмен в той же сети."
+  ],
+  [
+   "İki cüzdan seçeneği",
+   "Dos formas de empezar",
+   "Duas opções de carteira",
+   "两种钱包方式",
+   "Dua pilihan dompet",
+   "Два варианта кошелька"
+  ],
+  [
+   "Qsendra Wallet ile yeni bir adres oluştur veya mevcut cüzdanını bağla. Her adresin bakiyesi ayrıdır.",
+   "Crea una dirección en Qsendra Wallet o conecta tu cartera. Cada dirección tiene su propio saldo.",
+   "Crie um endereço na Qsendra Wallet ou conecte sua carteira. Cada endereço tem saldo próprio.",
+   "在 Qsendra Wallet 创建新地址或连接已有钱包。每个地址的余额独立。",
+   "Buat alamat di Qsendra Wallet atau hubungkan dompet yang ada. Saldo tiap alamat terpisah.",
+   "Создайте адрес в Qsendra Wallet или подключите свой кошелёк. У каждого адреса свой баланс."
+  ],
+  [
+   "Ödemeler ve makbuzlar",
+   "Pagos y recibos",
+   "Pagamentos e recibos",
+   "支付和收据",
+   "Pembayaran dan bukti",
+   "Платежи и квитанции"
+  ],
+  [
+   "QR kodu veya bağlantıyla ödeme iste. Transferi ağ gezgininde doğrula ve PDF makbuzunu indir.",
+   "Solicita un pago por QR o enlace. Comprueba la transferencia en el explorador y descarga el recibo en PDF.",
+   "Solicite um pagamento por QR ou link. Verifique no explorador e baixe o recibo em PDF.",
+   "通过二维码或链接收款。在区块浏览器中核实转账并下载 PDF 收据。",
+   "Minta pembayaran lewat QR atau tautan. Periksa transfer di penjelajah dan unduh bukti PDF.",
+   "Запросите платёж по QR-коду или ссылке. Проверьте перевод в обозревателе и скачайте PDF."
+  ],
+  [
+   "Qwap entegrasyonu",
+   "Integración con Qwap",
+   "Integração com Qwap",
+   "Qwap 集成",
+   "Integrasi Qwap",
+   "Интеграция с Qwap"
+  ],
+  [
+   "Qwap üzerinden tQMS, USDT, USDC ve WBTC takası yap. Desteklenen çiftlere likidite ekle. Simülasyon ayrı çalışır ve cüzdan gerektirmez.",
+   "Intercambia tQMS, USDT, USDC y WBTC en Qwap. Añade liquidez a pares compatibles. La simulación funciona sin cartera.",
+   "Troque tQMS, USDT, USDC e WBTC na Qwap e adicione liquidez aos pares disponíveis. A simulação funciona sem carteira.",
+   "通过 Qwap 兑换 tQMS、USDT、USDC 和 WBTC，为支持的交易对添加流动性。模拟模式无需钱包。",
+   "Tukar tQMS, USDT, USDC dan WBTC melalui Qwap. Tambah likuiditas pada pasangan yang tersedia. Simulasi tidak memerlukan dompet.",
+   "Обменивайте tQMS, USDT, USDC и WBTC через Qwap и добавляйте ликвидность в доступные пары. Симуляция работает без кошелька."
+  ]
+ ],
+ "security": [
+  [
+   "Güvenlik",
+   "Seguridad",
+   "Segurança",
+   "安全",
+   "Keamanan",
+   "Безопасность"
+  ],
+  [
+   "Yalnızca test tokenları kullan. Qsendra henüz bağımsız güvenlik denetiminden geçmedi.",
+   "Usa solo tokens de prueba. Qsendra aún no cuenta con una auditoría independiente.",
+   "Use apenas tokens de teste. A Qsendra ainda não passou por auditoria independente.",
+   "仅使用测试代币。Qsendra 尚未接受独立安全审计。",
+   "Gunakan hanya token uji. Qsendra belum diaudit secara independen.",
+   "Используйте только тестовые токены. Независимый аудит безопасности ещё не проводился."
+  ],
+  [
+   "Yedekleme ve kurtarma",
+   "Copia y recuperación",
+   "Backup e recuperação",
+   "备份与恢复",
+   "Cadangan dan pemulihan",
+   "Копия и восстановление"
+  ],
+  [
+   "Şifreli JSON dosyanı ve parolanı ayrı yerlerde tut. Yeni cihazda Yedekten geri yükle seçeneğini kullan. Dosyanı ve parolanı kimseyle paylaşma.",
+   "Guarda el JSON cifrado y la contraseña por separado. En otro dispositivo elige Restaurar copia. No los compartas.",
+   "Guarde o JSON e a senha separadamente. Em outro dispositivo use Restaurar backup. Não compartilhe nenhum dos dois.",
+   "加密 JSON 和密码请分开保存。在新设备上选择恢复备份。两者都不要分享。",
+   "Simpan JSON terenkripsi dan kata sandi secara terpisah. Pilih Pulihkan cadangan di perangkat baru. Jangan bagikan keduanya.",
+   "Храните зашифрованный JSON и пароль отдельно. На новом устройстве выберите восстановление из копии. Не передавайте их другим."
+  ],
+  [
+   "İmzalamadan önce",
+   "Antes de firmar",
+   "Antes de assinar",
+   "签名前",
+   "Sebelum menandatangani",
+   "Перед подписью"
+  ],
+  [
+   "Ağı, tam adresi, tutarı ve ücreti kontrol et. Token izni ve takas ayrı işlemlerdir. Beklemediğin istekleri iptal et.",
+   "Revisa red, dirección, importe y comisión. El permiso y el intercambio son operaciones separadas. Cancela solicitudes inesperadas.",
+   "Confira rede, endereço, valor e taxa. Aprovação e troca são ações distintas. Cancele solicitações inesperadas.",
+   "核对网络、完整地址、金额和费用。授权与兑换是两项操作。取消意外请求。",
+   "Periksa jaringan, alamat lengkap, jumlah dan biaya. Izin dan pertukaran terpisah. Batalkan permintaan tak terduga.",
+   "Проверьте сеть, адрес, сумму и комиссию. Разрешение и обмен — отдельные операции. Отменяйте неожиданные запросы."
+  ],
+  [
+   "Oturum ve izinler",
+   "Sesión y permisos",
+   "Sessão e permissões",
+   "会话与权限",
+   "Sesi dan izin",
+   "Сеанс и разрешения"
+  ],
+  [
+   "Qsendra Wallet, 5 dakika işlem yapılmadığında kilitlenir. Cüzdan bağlantısını kesmek token izinlerini iptal etmez.",
+   "Qsendra Wallet se bloquea tras cinco minutos de inactividad. Desconectar no revoca permisos.",
+   "A Qsendra Wallet bloqueia após cinco minutos de inatividade. Desconectar não revoga permissões.",
+   "Qsendra Wallet 闲置五分钟后锁定。断开钱包不会撤销代币授权。",
+   "Qsendra Wallet terkunci setelah lima menit tidak aktif. Memutus koneksi tidak mencabut izin token.",
+   "После пяти минут бездействия Qsendra Wallet блокируется. Отключение не отменяет разрешений токенов."
+  ]
+ ],
+ "privacy": [
+  [
+   "Gizlilik",
+   "Privacidad",
+   "Privacidade",
+   "隐私",
+   "Privasi",
+   "Конфиденциальность"
+  ],
+  [
+   "Dil ve tema tercihin iki modda da bu tarayıcıda saklanır.",
+   "El idioma y el tema se guardan en este navegador para ambos modos.",
+   "Idioma e tema ficam neste navegador para os dois modos.",
+   "两种模式在此浏览器共享语言和主题偏好。",
+   "Bahasa dan tema disimpan di peramban untuk kedua mode.",
+   "Язык и тема сохраняются в браузере для обоих режимов."
+  ],
+  [
+   "Simülasyon",
+   "Simulación",
+   "Simulação",
+   "模拟",
+   "Simulasi",
+   "Симуляция"
+  ],
+  [
+   "Örnek işlemler bellektedir. Yenilemek işlemleri siler. İndirilen dosyalar ve panoya kopyalananlar kalır.",
+   "Los pagos de ejemplo se borran al recargar. Descargas y portapapeles permanecen.",
+   "Recarregar apaga pagamentos simulados. Downloads e área de transferência permanecem.",
+   "刷新会清除模拟记录。下载的文件和剪贴板内容会保留。",
+   "Muat ulang menghapus transaksi contoh. Unduhan dan papan klip tetap ada.",
+   "Обновление очищает примеры операций. Загрузки и буфер обмена сохраняются."
+  ],
+  [
+   "QMS Testnet",
+   "QMS Testnet",
+   "QMS Testnet",
+   "QMS Testnet",
+   "QMS Testnet",
+   "QMS Testnet"
+  ],
+  [
+   "Cüzdan ve RPC sağlayıcısı ağ isteklerini işler. QMS Explorer açık adresi alır. Zincir kayıtları herkese açıktır.",
+   "La cartera y el proveedor RPC procesan solicitudes. QMS Explorer recibe la dirección pública. Las transacciones son públicas.",
+   "A carteira e o provedor RPC processam solicitações. QMS Explorer recebe o endereço público. Transações são públicas.",
+   "钱包和 RPC 提供商处理请求。QMS Explorer 接收公开地址。链上交易公开可见。",
+   "Dompet dan penyedia RPC memproses permintaan. QMS Explorer menerima alamat publik. Transaksi bersifat publik.",
+   "Кошелёк и RPC обрабатывают запросы. QMS Explorer получает открытый адрес. Транзакции публичны."
+  ],
+  [
+   "Cihazında",
+   "En tu dispositivo",
+   "No dispositivo",
+   "本机数据",
+   "Di perangkat",
+   "На устройстве"
+  ],
+  [
+   "Kişiler ve işlemler şifrelenmeden saklanabilir. Silmek için site verilerini temizle. Kamera görüntüleri cihazda işlenir.",
+   "Contactos y pagos pueden guardarse sin cifrar. Borra los datos del sitio para eliminarlos. La cámara se procesa localmente.",
+   "Contatos e pagamentos podem ficar sem criptografia. Limpe os dados do site para apagar. A câmera é processada localmente.",
+   "联系人和交易可能以未加密方式存储。清除网站数据即可删除。相机图像在本机处理。",
+   "Kontak dan transaksi bisa disimpan tanpa enkripsi. Hapus data situs untuk membersihkan. Kamera diproses lokal.",
+   "Контакты и операции могут храниться без шифрования. Очистите данные сайта для удаления. Камера обрабатывается локально."
+  ],
+  [
+   "Ödeme bağlantısı",
+   "Enlace de pago",
+   "Link de pagamento",
+   "付款链接",
+   "Tautan bayar",
+   "Ссылка на оплату"
+  ],
+  [
+   "Bağlantıdaki adres ve tutar tarayıcı geçmişinde ve sunucu kayıtlarında görünebilir.",
+   "La dirección y el importe pueden aparecer en el historial y los registros del servidor.",
+   "Endereço e valor podem aparecer no histórico e nos registros do servidor.",
+   "链接中的地址和金额可能显示在浏览历史和服务器日志中。",
+   "Alamat dan jumlah bisa muncul di riwayat dan log server.",
+   "Адрес и сумма могут попасть в историю и журналы сервера."
+  ]
+ ],
+ "github": [
+  [
+   "GitHub",
+   "GitHub",
+   "GitHub",
+   "GitHub",
+   "GitHub",
+   "GitHub"
+  ],
+  [
+   "Kaynak kodu incele ve testleri tekrarla.",
+   "Revisa el código y reproduce las pruebas.",
+   "Revise o código e reproduza os testes.",
+   "查看源码并复现测试。",
+   "Periksa kode dan ulangi pengujian.",
+   "Изучите код и повторите тесты."
+  ],
+  [
+   "Uygulama",
+   "Aplicación",
+   "Aplicação",
+   "应用",
+   "Aplikasi",
+   "Приложение"
+  ],
+  [
+   "app/page.tsx cüzdanı, payments.ts doğrulamayı, Activity.tsx geçmişi yönetir.",
+   "app/page.tsx gestiona la cartera, payments.ts valida y Activity.tsx muestra el historial.",
+   "app/page.tsx gerencia a carteira, payments.ts valida e Activity.tsx mostra o histórico.",
+   "app/page.tsx 管理钱包，payments.ts 验证，Activity.tsx 显示历史。",
+   "app/page.tsx mengelola dompet, payments.ts memvalidasi, Activity.tsx menampilkan riwayat.",
+   "app/page.tsx управляет кошельком, payments.ts проверяет данные, Activity.tsx показывает историю."
+  ],
+  [
+   "Simülasyon",
+   "Simulación",
+   "Simulação",
+   "模拟",
+   "Simulasi",
+   "Симуляция"
+  ],
+  [
+   "demo.cjs geçici bir cüzdan oluşturur. Gerçek cüzdan veya RPC kullanmaz.",
+   "demo.cjs usa una cartera simulada sin acceso a la cartera real ni al RPC.",
+   "demo.cjs simula a carteira sem acesso à carteira real ou RPC.",
+   "demo.cjs 模拟钱包，不访问真实钱包或 RPC。",
+   "demo.cjs menyimulasikan dompet tanpa dompet asli atau RPC.",
+   "demo.cjs имитирует кошелёк без обращения к реальному кошельку или RPC."
+  ],
+  [
+   "Yerel testler",
+   "Pruebas locales",
+   "Testes locais",
+   "本地测试",
+   "Uji lokal",
+   "Локальные тесты"
+  ],
+  [
+   "npm ci → npm run build → npm start -- -H 127.0.0.1 -p 3120. Testler için docs/TESTS.md dosyasına bak.",
+   "npm ci → npm run build → npm start -- -H 127.0.0.1 -p 3120. Consulta docs/TESTS.md.",
+   "npm ci → npm run build → npm start -- -H 127.0.0.1 -p 3120. Veja docs/TESTS.md.",
+   "npm ci → npm run build → npm start -- -H 127.0.0.1 -p 3120。参阅 docs/TESTS.md。",
+   "npm ci → npm run build → npm start -- -H 127.0.0.1 -p 3120. Lihat docs/TESTS.md.",
+   "npm ci → npm run build → npm start -- -H 127.0.0.1 -p 3120. См. docs/TESTS.md."
+  ]
+ ],
+ "roadmap": [
+  [
+   "90 günlük yol haritası",
+   "Hoja de ruta de 90 días",
+   "Roteiro de 90 dias",
+   "90 天路线图",
+   "Peta jalan 90 hari",
+   "План на 90 дней"
+  ],
+  [
+   "QMS Testnet için önümüzdeki üç önceliğimiz. Takvim, test sonuçlarına göre değişebilir.",
+   "Tres prioridades para QMS Testnet. Los plazos pueden cambiar según las pruebas.",
+   "Três prioridades para a QMS Testnet. Os prazos podem mudar conforme os testes.",
+   "QMS 测试网的三个优先目标。时间可能根据测试结果调整。",
+   "Tiga prioritas QMS Testnet. Jadwal dapat berubah sesuai hasil uji.",
+   "Три приоритета для QMS Testnet. Сроки зависят от результатов тестирования."
+  ],
+  [
+   "1–30. gün · Ödeme deneyimi",
+   "Días 1–30 · Pagos más claros",
+   "Dias 1–30 · Pagamentos mais claros",
+   "第 1–30 天 · 支付体验",
+   "Hari 1–30 · Pengalaman pembayaran",
+   "Дни 1–30 · Удобство платежей"
+  ],
+  [
+   "Transfer özetini sadeleştireceğiz. İşlemler ekranında bekleyen, tamamlanan ve başarısız ödemeleri ayırt etmeyi kolaylaştıracağız.",
+   "Simplificaremos el resumen de la transferencia y distinguiremos mejor los pagos pendientes, completados y fallidos en el historial.",
+   "Vamos simplificar o resumo da transferência e diferenciar melhor os pagamentos pendentes, concluídos e com falha no histórico.",
+   "简化转账摘要，让用户在交易记录中更容易区分待处理、已完成和失败的付款。",
+   "Kami akan menyederhanakan ringkasan transfer dan memperjelas perbedaan antara pembayaran tertunda, selesai, dan gagal di riwayat transaksi.",
+   "Упростим сводку перевода. В истории будет легче различать ожидающие, завершённые и неудачные платежи."
+  ],
+  [
+   "31–60. gün · Takas ve likidite",
+   "Días 31–60 · Intercambios y liquidez",
+   "Dias 31–60 · Trocas e liquidez",
+   "第 31–60 天 · 兑换与流动性",
+   "Hari 31–60 · Tukar dan likuiditas",
+   "Дни 31–60 · Обмен и ликвидность"
+  ],
+  [
+   "Takasın fiyata etkisini ve havuzdaki payını göstereceğiz. Likidite çekmeden önce tahmini token tutarlarını ve ücreti görebileceksin.",
+   "Mostrar impacto en el precio y participación en el fondo. Previsualizar importes y comisiones al retirar liquidez.",
+   "Mostrar impacto no preço e participação na pool. Exibir estimativas de tokens e taxas antes de retirar.",
+   "显示价格影响和池份额，预览撤出流动性时的代币数量和费用。",
+   "Tampilkan dampak harga dan porsi pool. Pratinjau jumlah token dan biaya penarikan.",
+   "Показать влияние на цену и долю в пуле. Добавить предварительный расчёт вывода и комиссии."
+  ],
+  [
+   "61–90. gün · Topluluk testleri",
+   "Días 61–90 · Pruebas comunitarias",
+   "Dias 61–90 · Testes da comunidade",
+   "第 61–90 天 · 社区测试",
+   "Hari 61–90 · Uji komunitas",
+   "Дни 61–90 · Тесты сообщества"
+  ],
+  [
+   "Toplulukla açık testler yapacağız. Cüzdan izinlerini gözden geçirip sonraki sürümden önce düzeltmeleri ve bilinen sınırlamaları yayımlayacağız.",
+   "Hacer pruebas públicas, revisar permisos y publicar correcciones y límites conocidos antes de la próxima versión.",
+   "Fazer testes públicos, revisar permissões e publicar correções e limites conhecidos antes da próxima versão.",
+   "开展公开测试，复核权限，在下一版发布前公布修复和已知限制。",
+   "Adakan uji publik, tinjau izin dan terbitkan perbaikan serta batasan sebelum rilis berikutnya.",
+   "Провести открытые тесты, проверить разрешения и опубликовать исправления и ограничения до следующего выпуска."
+  ]
+ ]
+}

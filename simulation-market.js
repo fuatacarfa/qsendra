@@ -1,0 +1,110 @@
+// Bundled only by demo.cjs. No RPC transport, signing or persistence.
+import { abi, tokens, poolFor, decimals, assets, factory } from "./app/qwap";
+import { parseUnits } from "ethers";
+const symbol = (address) => assets.find((a) => tokens[a] === address);
+const funds = {},
+  permissions = {},
+  pools = {};
+for (const a of assets) {
+  funds[a] = parseUnits(a === "WBTC" ? "0.15" : "2500", decimals(a));
+  for (const b of assets) {
+    const id = poolFor(a, b);
+    if (!id || pools[id]) continue;
+    pools[id] = {};
+    for (const t of [a, b])
+      pools[id][t] = parseUnits(t === "WBTC" ? "10" : "1000000", decimals(t));
+  }
+}
+function swap(amount, path, apply = false) {
+  const amounts = [amount];
+  for (let i = 1; i < path.length; i++) {
+    const a = symbol(path[i - 1]),
+      b = symbol(path[i]),
+      r = pools[poolFor(a, b)];
+    const out = (amount * 997n * r[b]) / (r[a] * 1000n + amount * 997n);
+    if (apply) {
+      r[a] += amount;
+      r[b] -= out;
+    }
+    amounts.push(out);
+    amount = out;
+  }
+  return amounts;
+}
+export function marketRead(tx) {
+  const { name, args } = abi.parseTransaction(tx);
+  const token = symbol(tx.to);
+  let result;
+  switch (name) {
+    case "WQMS":
+      result = [tokens.tQMS];
+      break;
+    case "factory":
+      result = [factory];
+      break;
+    case "balanceOf":
+      result = [funds[token]];
+      break;
+    case "allowance":
+      result = [permissions[token] || 0n];
+      break;
+    case "getPair":
+      result = [poolFor(symbol(args[0]), symbol(args[1]))];
+      break;
+    case "getAmountsOut":
+      result = [swap(args[0], args[1])];
+      break;
+    case "getReserves": {
+      const r = pools[tx.to];
+      result = [
+        ...Object.keys(r)
+          .sort((a, b) => (BigInt(tokens[a]) < BigInt(tokens[b]) ? -1 : 1))
+          .map((a) => r[a]),
+        0,
+      ];
+      break;
+    }
+    default:
+      throw Error(name);
+  }
+  return abi.encodeFunctionResult(name, result);
+}
+export function marketWrite(tx, native) {
+  const { name, args } = abi.parseTransaction(tx);
+  const fee = 21000000000000n;
+  if (native < fee + BigInt(tx.value)) throw Error("balance");
+  if (name === "approve") {
+    permissions[symbol(tx.to)] = args[1];
+    return native - fee;
+  }
+  const next = { ...funds, tQMS: native - fee };
+  function spend(a, v) {
+    if (next[a] < v || (a !== "tQMS" && (permissions[a] || 0n) < v))
+      throw Error("balance");
+    next[a] -= v;
+  }
+  if (name.startsWith("addLiquidity")) {
+    const eth = name === "addLiquidityETH";
+    const a = symbol(args[0]),
+      b = eth ? "tQMS" : symbol(args[1]);
+    const x = eth ? args[1] : args[2],
+      y = eth ? BigInt(tx.value) : args[3];
+    spend(a, x);
+    spend(b, y);
+    const r = pools[poolFor(a, b)];
+    r[a] += x;
+    r[b] += y;
+  } else {
+    const eth = name === "swapExactETHForTokens";
+    const path = args[eth ? 1 : 2],
+      x = eth ? BigInt(tx.value) : args[0];
+    spend(symbol(path[0]), x);
+    const out = swap(x, path).at(-1);
+    if (out < args[eth ? 0 : 1]) throw Error("quote");
+    next[symbol(path.at(-1))] += out;
+    swap(x, path, true);
+  }
+  for (const a of assets) if (next[a] < funds[a]) permissions[a] = 0n;
+  Object.assign(funds, next);
+  return next.tQMS;
+}

@@ -63,8 +63,15 @@ export function save(key: string, data: unknown) {
     return false;
   }
 }
+export let internal:
+  ((method: string, params: unknown[]) => Promise<any>) | null = null;
+export function setInternalProvider(p: typeof internal) {
+  internal = p;
+}
 export const request = (method: string, params: unknown[] = []) =>
-  (window as any).ethereum.request({ method, params });
+  internal
+    ? internal(method, params)
+    : (window as any).ethereum.request({ method, params });
 export async function connect() {
   const [selected] = await request("eth_requestAccounts");
   return address(selected);
@@ -107,6 +114,7 @@ export async function historyPage(account: string, cursor: string) {
       !t.to?.hash ||
       !/^0x[0-9a-f]{64}$/i.test(t.hash) ||
       !t.timestamp ||
+      !Number.isFinite(Date.parse(t.timestamp)) ||
       BigInt(t.value) <= BigInt(0)
     )
       continue;
@@ -165,7 +173,28 @@ export function download(file: string, text: string, type = "text/plain") {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
-export function receipt(t: Tx) {
+export function receipt(t: Tx, tr: (s: string) => string) {
+  if (tr("From") !== "From")
+    return [
+      tr(demo ? "Simulated receipt" : "Testnet transfer receipt"),
+      tr(
+        demo
+          ? "SIMULATION ONLY / No funds moved"
+          : "Testnet only / No monetary value",
+      ),
+      "QMS Testnet · 19480",
+      tr(t.status),
+      new Date(t.time).toISOString(),
+      tr("Amount") + ": " + t.amount + " QMS",
+      tr("From") + ": " + t.from,
+      tr("To") + ": " + t.to,
+      tr("Network fee") + ": " + (t.fee || tr("Unknown")) + " QMS",
+      tr(demo ? "Simulation ID" : "Transaction hash") + ": " + t.hash,
+      demo
+        ? tr("This record is not proof of payment.")
+        : explorer + "/tx/" + t.hash,
+    ].join("\n");
+
   return [
     demo
       ? "QSENDRA DEMO / SIMULATED RECEIPT / NO PAYMENT"
@@ -177,7 +206,7 @@ export function receipt(t: Tx) {
     "From: " + t.from,
     "To: " + t.to,
     "Network fee: " + (t.fee || "Unknown") + " QMS",
-    "Transaction: " + t.hash,
+    (demo ? "Simulation ID: " : "Transaction hash: ") + t.hash,
     demo
       ? "This record exists only in the simulation."
       : explorer + "/tx/" + t.hash,

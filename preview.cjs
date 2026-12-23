@@ -28,7 +28,7 @@ const { chromium } = require("playwright"),
     await check();
     await p.setViewportSize({ width: 1440, height: 940 });
     await p.mouse.click(180, 220);
-    await p.waitForSelector("dialog", { state: "hidden" });
+    await p.waitForSelector("dialog[open]", { state: "hidden" });
     await p.evaluate(() => document.fonts.ready);
     await shot("Overview");
     await click("nav button:nth-child(2)");
@@ -36,46 +36,50 @@ const { chromium } = require("playwright"),
     await click("button.row");
     await p.waitForTimeout(450);
     await shot("Details");
-    await Promise.all([p.waitForEvent("download"), click("dialog .primary")]);
+    await Promise.all([
+      p.waitForEvent("download"),
+      click("dialog[open] .primary"),
+    ]);
     await click("[title=Close]");
-    await p.waitForSelector("dialog", { state: "hidden" });
+    await p.waitForSelector("dialog[open]", { state: "hidden" });
     await p.fill(".filters input", "3a7e");
     assert.equal(await p.locator("button.row").count(), 1);
     await Promise.all([p.waitForEvent("download"), click("button.outline")]);
     await click("nav button:nth-child(3)");
     await click("button.outline");
-    await p.locator("dialog input").first().fill("Ada");
+    await p.locator("dialog[open] input").first().fill("Ada");
     await p
-      .locator("dialog input")
+      .locator("dialog[open] input")
       .last()
       .fill("0x" + "3".repeat(40));
-    await click("dialog .primary");
+    await click("dialog[open] .primary");
     await click(".person .blue");
     await p.fill("#amount", "1.2");
     await click(".transfer .primary");
     await p.waitForTimeout(450);
     await shot("Review");
     await p.keyboard.press("Escape");
-    await p.waitForSelector("dialog", { state: "hidden" });
+    await p.waitForSelector("dialog[open]", { state: "hidden" });
     await click('[title="Switch theme"]');
     await click(".transfer .primary");
     await p.waitForTimeout(450);
     await shot("ReviewDark");
     await p.mouse.click(70, 150);
-    await p.waitForSelector("dialog", { state: "hidden" });
+    await p.waitForSelector("dialog[open]", { state: "hidden" });
     await click('[title="Switch theme"]');
     await click(".transfer .primary");
-    await click("dialog .primary");
+    await click(".review .consent input");
+    await click("dialog[open] .primary");
     await p.getByText("Simulation complete").waitFor();
     await click("[title=Close]");
-    await p.waitForSelector("dialog", { state: "hidden" });
+    await p.waitForSelector("dialog[open]", { state: "hidden" });
     await click('[title="Switch theme"]');
     await shot("Dark");
     await click('[title="Switch theme"]');
     await p.setViewportSize({ width: 390, height: 844 });
     await check();
     await shot("Phone");
-    await click(".tabs button:nth-child(2)");
+    await click(".grid .tabs button:nth-child(2)");
     await check();
     await p.waitForSelector(".qr");
     await click("nav button:nth-child(2)");
@@ -86,9 +90,9 @@ const { chromium } = require("playwright"),
       waitUntil: "networkidle",
     });
     await click(".account");
-    await p.locator("dialog").waitFor();
+    await p.locator("dialog[open]").waitFor();
     await click("[title=Close]");
-    await p.waitForSelector("dialog", { state: "hidden" });
+    await p.waitForSelector("dialog[open]", { state: "hidden" });
     await p.addInitScript(() => {
       window.calls = [];
       let chain = "0x1";
@@ -129,14 +133,14 @@ const { chromium } = require("playwright"),
     await p.waitForTimeout(450);
     await shot("Permissions");
     assert.deepEqual(await calls(), []);
-    await click("dialog .primary");
+    await click("dialog[open] .primary");
     await p.getByText("Switch to QMS Testnet", { exact: true }).waitFor();
     assert.deepEqual(await calls(), ["eth_requestAccounts", "eth_chainId"]);
-    await click("dialog .primary");
+    await click("dialog[open] .primary");
     await p.getByText("Add QMS Testnet", { exact: true }).waitFor();
     assert(!(await calls()).includes("wallet_addEthereumChain"));
-    await click("dialog .primary");
-    await p.waitForSelector(".card");
+    await click("dialog[open] .primary");
+    await p.waitForSelector(".grid .card");
     await p.waitForTimeout(3500);
     console.log(await p.locator(".meta").innerText());
     if (process.env.QMS_FIXTURE) {
@@ -154,11 +158,11 @@ const { chromium } = require("playwright"),
     }
     await p.fill("#recipient", "0x" + "0".repeat(40));
     await p.fill("#amount", "0.1");
-    await click(".primary");
-    await p.locator("[role=status]").waitFor();
+    await click(".transfer .primary");
+    await p.locator("[role=status]:visible").first().waitFor();
     await p.fill("#recipient", "0x" + "2".repeat(40));
-    await click(".primary");
-    await p.getByText("Confirm in wallet").waitFor();
+    await click(".transfer .primary");
+    await p.getByText("Confirm in wallet", { exact: true }).last().waitFor();
     assert(!(await calls()).includes("eth_sendTransaction"));
     assert.equal(violations.length, 0);
     console.log("production checks passed");
