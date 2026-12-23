@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { ArrowDownUp, ChevronDown, X } from "lucide-react";
 import { useLanguage } from "./Language";
 import QmsMark from "./QmsMark";
-import { formatUnits } from "ethers";
+import { formatUnits, parseUnits } from "ethers";
 import {
   walletFunds,
   maximum,
@@ -49,7 +49,7 @@ export default function Markets({
   stop: () => void;
   refresh: (completed: boolean) => void;
 }) {
-  const { tr } = useLanguage(),
+  const { tr, lang } = useLanguage(),
     ref = useRef<HTMLDialogElement>(null);
   const [picker, pick] = useState(-1);
   const [pool, setPool] = useState(false),
@@ -412,16 +412,33 @@ export default function Markets({
                         </b>
                       </span>
                       {i === 0 && (
-                        <button
-                          type="button"
-                          disabled={!max}
-                          onClick={() => {
-                            clear();
-                            setValues([max, ""]);
-                          }}
-                        >
-                          MAX
-                        </button>
+                        <div className="portions">
+                          {[25, 50, 75, 100].map((percent) => {
+                            const precision = decimals(a);
+                            const raw = max
+                              ? (parseUnits(max, precision) * BigInt(percent)) /
+                                BigInt(100)
+                              : BigInt(0);
+                            return (
+                              <button
+                                key={percent}
+                                data-percent={percent}
+                                type="button"
+                                disabled={!raw}
+                                onClick={() => {
+                                  clear();
+                                  setValues([formatUnits(raw, precision), ""]);
+                                }}
+                              >
+                                {percent === 100
+                                  ? "MAX"
+                                  : lang === "tr"
+                                    ? "%" + percent
+                                    : percent + "%"}
+                              </button>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   )}

@@ -35,8 +35,9 @@ export default function GuideView({
             <Wordmark />
           </a>
           <Language />
-          <a className="blue" href="/demo">
-            {tr("Explore demo")} <ArrowRight />
+          <a className="blue" href={section === "docs" ? "/" : "/demo"}>
+            {section === "docs" ? "QMS Testnet" : tr("Explore demo")}{" "}
+            <ArrowRight />
           </a>
         </header>
         <main>
@@ -57,7 +58,13 @@ export default function GuideView({
               </a>
             ))}
           </aside>
-          <section className={section === "roadmap" ? "roadmap" : undefined}>
+          <section
+            className={
+              section === "roadmap" || section === "docs"
+                ? "roadmap"
+                : undefined
+            }
+          >
             <small>QSENDRA / 1.5.0</small>
             <h1>{guide.title}</h1>
             <p>{guide.lead}</p>
@@ -72,7 +79,7 @@ export default function GuideView({
                   available from the builder.
                 </strong>
               ))}
-            {["docs", "security", "privacy"].includes(section) && (
+            {["security", "privacy"].includes(section) && (
               <div>
                 <h2>Qsendra Wallet</h2>
                 <p>
@@ -84,7 +91,9 @@ export default function GuideView({
             )}
             {guide.sections.map(([title, body], i) => (
               <div key={title}>
-                {section === "roadmap" && <b className="phase">0{i + 1}</b>}
+                {(section === "roadmap" || section === "docs") && (
+                  <b className="phase">0{i + 1}</b>
+                )}
                 <h2>{title}</h2>
                 <p>{body}</p>
               </div>

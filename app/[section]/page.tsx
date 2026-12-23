@@ -87,32 +87,32 @@ const guides: Record<
     ],
   },
   docs: {
-    title: "Documentation",
-    lead: "From simulation to QMS Testnet",
+    title: "User guide",
+    lead: "Send, receive and track payments on QMS Testnet. Use test tokens only.",
     sections: [
       [
-        "01  /  Simulate a payment",
-        "Choose Explore demo and Fill sample. Review the amount, full destination and fee. Choose Simulate transfer to update the example balance and open the receipt. Swap and Liquidity use sample pools in simulation. Reload to reset the balances.",
+        "Set up your wallet",
+        "Create a Qsendra Wallet or connect an EVM wallet. Check chain ID 19480 and request tQMS from the faucet. Keep your encrypted backup and password separately.",
       ],
       [
-        "02  /  Create a request",
-        "Open Receive and enter 0.01. Copy the demo link or save the QR. It uses a reserved .invalid address and cannot collect funds.",
+        "Send a payment",
+        "Enter the amount and choose a recipient from Contacts or paste an address. Check the full address, fee and total before confirming in your wallet.",
       ],
       [
-        "03  /  Inspect activity",
-        "Open Activity, filter by direction and date, and select a row to inspect a sample record. CSV exports cover the loaded, filtered rows. Reload to start over.",
+        "Request a payment",
+        "Open Receive and optionally enter an amount. Share the QR code or payment link. Check incoming payments in QMS Explorer.",
       ],
       [
-        "04  /  Testnet payments",
-        "Create a test wallet or connect one on chain 19480. Get tQMS from the faucet. Review the address, amount and fee before signing. Check the hash in QMS Explorer before retrying.",
+        "Swap with Qwap",
+        "Select a pair and enter an amount or choose 25%, 50%, 75% or MAX. Review the estimated output. If a token approval is required, confirm the swap separately afterwards.",
       ],
       [
-        "05  /  Qwap",
-        "Choose Swap or Liquidity, select a pair and enter an amount. Keep tQMS for gas. Check the quote. If a token approval is required, wait for confirmation and review the swap or deposit separately.",
+        "Add liquidity",
+        "Choose a pool and enter the first token amount. Check both amounts and reserve tQMS for fees. Verify the deposit in Activity.",
       ],
       [
-        "06  /  Interpret the evidence",
-        "The demo simulates confirmations. The local integration test runs a separate EVM and checks balance changes. A real QMS Testnet transfer has not been verified.",
+        "Check activity",
+        "Times are in UTC. Filter by type or date and open a record to verify its hash in QMS Explorer. Download a PDF receipt for a confirmed payment.",
       ],
     ],
   },

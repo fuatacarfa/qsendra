@@ -2702,3 +2702,51 @@ header .account:focus-visible {
   color: var(--soft);
   font-size: 13px;
 }
+.desk .assetFunds {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.desk .portions {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  margin-top: 3px;
+}
+.desk .portions button {
+  flex: 1;
+  min-height: 34px;
+  justify-content: center;
+  padding: 6px 2px;
+}
+.desk .portions button:enabled:hover {
+  background: var(--blue);
+  color: var(--bg);
+}
+.transfer .tabs {
+  gap: clamp(10px, 2vw, 30px);
+  flex-wrap: wrap;
+}
+.contactPicker {
+  padding: 20px 0;
+  max-height: 370px;
+  overflow: auto;
+}
+.contactPicker .person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+}
+.contactPicker .person strong {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.contactPicker .outline {
+  margin-bottom: 16px;
+}
+@media (max-width: 500px) {
+  .grid .transfer .tabs {
+    font-size: clamp(14px, 4vw, 18px);
+    gap: 12px;
+  }
+}

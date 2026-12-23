@@ -76,10 +76,10 @@ const assert = require("node:assert/strict"),
     await input.fill("2,5");
     await p.waitForTimeout(1250);
     assert.equal(await out.inputValue(), "1.25");
-    await p.click(".assetFunds button");
+    await p.click('.assetFunds [data-percent="100"]');
     assert.equal(await input.inputValue(), "9.99965");
     await p.locator(".desk .tabs button").last().click();
-    await p.click(".assetFunds button");
+    await p.click('.assetFunds [data-percent="100"]');
     await p.waitForTimeout(600);
     assert.equal(await input.inputValue(), "4.0");
     assert.equal(await out.inputValue(), "2.0");

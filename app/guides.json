@@ -9,108 +9,108 @@
    "Документация"
   ],
   [
-   "Simülasyondan QMS Testnet’e",
-   "De la simulación a QMS Testnet",
-   "Da simulação à QMS Testnet",
-   "从模拟到 QMS 测试网",
-   "Dari simulasi ke QMS Testnet",
-   "От симуляции к QMS Testnet"
+   "QMS Testnet’te ödeme gönder, al ve işlemlerini takip et. Yalnızca test tokenları kullan.",
+   "Envía, recibe y consulta pagos en QMS Testnet. Usa solo tokens de prueba.",
+   "Envie, receba e acompanhe pagamentos na QMS Testnet. Use apenas tokens de teste.",
+   "在 QMS 测试网上收发和追踪付款。仅使用测试代币。",
+   "Kirim, terima, dan pantau pembayaran di QMS Testnet. Gunakan token uji saja.",
+   "Отправляйте, получайте и отслеживайте платежи в QMS Testnet. Используйте только тестовые токены."
   ],
   [
-   "01 · Gönder",
-   "01 · Enviar",
-   "01 · Enviar",
-   "01 · 发送",
-   "01 · Kirim",
-   "01 · Отправка"
+   "Cüzdanını hazırla",
+   "Configura tu cartera",
+   "Configure sua carteira",
+   "设置钱包",
+   "Siapkan dompet",
+   "Настройте кошелёк"
   ],
   [
-   "Demoyu aç ve “Örnek doldur”a bas. Transferi incele. 0,01 QMS tutarını, tam adresi ve ücreti kontrol et. “Transferi simüle et”e basıp PDF makbuzunu indir. Simülasyonda takas ve likidite işlemleri örnek havuzları kullanır. Sayfayı yenileyince bakiyeler sıfırlanır.",
-   "Abre la demo y elige «Usar ejemplo». Revisa los 0,01 QMS, la dirección completa y la comisión. Pulsa «Simular transferencia» y descarga el recibo PDF. La simulación usa fondos de ejemplo para intercambios y liquidez. Al recargar se restablecen los saldos.",
-   "Abra a demo e escolha «Usar exemplo». Confira 0,01 QMS, o endereço completo e a taxa. Selecione «Simular transferência» e baixe o recibo PDF. A simulação usa pools de exemplo para trocas e liquidez. Recarregue para restaurar os saldos.",
-   "打开演示，选择“填入示例”。核对 0.01 QMS、完整地址及手续费，选择“模拟转账”并下载 PDF 收据。 模拟兑换和添加流动性使用示例池，刷新后余额重置。",
-   "Buka demo dan pilih “Isi contoh”. Tinjau 0,01 QMS, alamat lengkap dan biaya. Pilih “Simulasikan transfer” lalu unduh PDF. Simulasi pertukaran dan likuiditas memakai pool contoh. Muat ulang untuk mengatur ulang saldo.",
-   "Откройте демо и выберите «Пример». Проверьте 0,01 QMS, полный адрес и комиссию. Нажмите «Симулировать перевод» и скачайте PDF. В симуляции обмен и добавление ликвидности используют учебные пулы. При обновлении балансы сбрасываются."
+   "Qsendra Wallet oluştur veya EVM uyumlu cüzdanını bağla. Ağ kimliğinin 19480 olduğunu kontrol et ve musluktan tQMS al. Şifreli yedeğini ve parolanı ayrı sakla.",
+   "Crea una Qsendra Wallet o conecta una cartera EVM. Verifica la red 19480 y pide tQMS al faucet. Guarda la copia cifrada y la contraseña por separado.",
+   "Crie uma Qsendra Wallet ou conecte uma carteira EVM. Verifique a rede 19480 e solicite tQMS no faucet. Guarde a cópia criptografada e a senha separadamente.",
+   "创建 Qsendra Wallet 或连接 EVM 钱包。确认链 ID 为 19480，从水龙头领取 tQMS。加密备份和密码应分开保存。",
+   "Buat Qsendra Wallet atau hubungkan dompet EVM. Pastikan ID jaringan 19480 lalu minta tQMS dari faucet. Simpan cadangan terenkripsi dan kata sandi secara terpisah.",
+   "Создайте Qsendra Wallet или подключите EVM-кошелёк. Проверьте сеть 19480 и получите tQMS из крана. Храните зашифрованную копию отдельно от пароля."
   ],
   [
-   "02 · Ödeme iste",
-   "02 · Solicitar",
-   "02 · Solicitar",
-   "02 · 请求付款",
-   "02 · Minta pembayaran",
-   "02 · Запрос оплаты"
+   "Ödeme gönder",
+   "Enviar un pago",
+   "Enviar pagamento",
+   "发送付款",
+   "Kirim pembayaran",
+   "Отправка платежа"
   ],
   [
-   "Al sekmesine 0,01 yaz. Bağlantıyı kopyala veya QR kodunu kaydet. Demo .invalid adresi kullanır ve para alamaz.",
-   "En Recibir escribe 0,01. Copia el enlace o guarda el QR. La demo usa .invalid y no admite pagos.",
-   "Em Receber, digite 0,01. Copie o link ou salve o QR. O domínio .invalid da demo impede pagamentos.",
-   "在“接收”输入 0.01，复制链接或保存二维码。演示使用 .invalid 域名，无法收款。",
-   "Di Terima masukkan 0,01. Salin tautan atau simpan QR. Demo memakai .invalid dan tidak menerima dana.",
-   "Введите 0,01 на вкладке «Получить». Скопируйте ссылку или сохраните QR. Домен .invalid не принимает платежи."
+   "Tutarı gir. Kişiler’den alıcı seç veya adresi yapıştır. Cüzdanda onaylamadan önce adresin tamamını, ağ ücretini ve toplamı kontrol et.",
+   "Introduce el importe y elige un contacto o pega una dirección. Revisa la dirección completa, la comisión y el total antes de confirmar.",
+   "Digite o valor e escolha um contato ou cole um endereço. Confira o endereço completo, a taxa e o total antes de confirmar.",
+   "输入金额，从联系人中选择收款人或粘贴地址。确认前核对完整地址、手续费和总额。",
+   "Masukkan jumlah dan pilih kontak atau tempel alamat. Periksa alamat lengkap, biaya, dan total sebelum konfirmasi.",
+   "Введите сумму, выберите получателя в контактах или вставьте адрес. До подтверждения проверьте полный адрес, комиссию и итог."
   ],
   [
-   "03 · İşlemler",
-   "03 · Actividad",
-   "03 · Atividade",
-   "03 · 交易记录",
-   "03 · Aktivitas",
-   "03 · История"
+   "Ödeme talep et",
+   "Solicitar un pago",
+   "Solicitar pagamento",
+   "请求付款",
+   "Minta pembayaran",
+   "Запрос платежа"
   ],
   [
-   "Türe ve tarihe göre filtrele. Ayrıntılar için bir satıra dokun. CSV yalnızca yüklenen ve filtreye uyan işlemleri içerir. Yenileyince demo sıfırlanır.",
-   "Filtra por tipo y fecha. Abre una fila para ver detalles. El CSV incluye las operaciones cargadas y filtradas. Recarga para reiniciar.",
-   "Filtre por tipo e data. Abra uma linha para ver detalhes. O CSV inclui itens carregados e filtrados. Recarregue para reiniciar.",
-   "按类型和日期筛选，点击查看详情。CSV 仅包含已加载且符合筛选的记录。刷新可重置演示。",
-   "Filter jenis dan tanggal. Pilih baris untuk detail. CSV berisi hasil yang dimuat dan disaring. Muat ulang untuk mereset.",
-   "Фильтруйте по типу и дате. Откройте строку для деталей. CSV содержит загруженные записи с учётом фильтров. Обновление сбрасывает демо."
+   "Al sekmesinde istersen tutar belirt. QR kodunu veya ödeme bağlantısını paylaş. Gelen ödemeyi QMS Explorer’da doğrula.",
+   "En Recibir, indica un importe opcional. Comparte el QR o enlace de pago y verifica el ingreso en QMS Explorer.",
+   "Em Receber, informe um valor opcional. Compartilhe o QR ou link de pagamento e confira o recebimento no QMS Explorer.",
+   "在收款页可填写金额。分享二维码或付款链接，然后在 QMS Explorer 确认到账。",
+   "Buka Terima dan isi jumlah jika perlu. Bagikan kode QR atau tautan pembayaran. Cek pembayaran di QMS Explorer.",
+   "В разделе получения укажите сумму по желанию. Отправьте QR-код или ссылку и проверьте поступление в QMS Explorer."
   ],
   [
-   "04  /  Test ağı ödemeleri",
-   "04  /  Pagos de prueba",
-   "04  /  Pagamentos de teste",
-   "04  /  测试网付款",
-   "04  /  Pembayaran uji",
-   "04  /  Тестовые платежи"
+   "Qwap ile takas yap",
+   "Intercambiar con Qwap",
+   "Trocar com Qwap",
+   "通过 Qwap 兑换",
+   "Tukar melalui Qwap",
+   "Обмен через Qwap"
   ],
   [
-   "19480 numaralı ağda test cüzdanı oluştur veya bağla. Musluktan tQMS al. İmzalamadan önce adresi, tutarı ve ücreti incele. Yeniden denemeden önce işlem kimliğini QMS Explorer’da kontrol et.",
-   "Crea o conecta una cartera de prueba en la red 19480. Obtén tQMS del faucet. Revisa dirección, importe y comisión antes de firmar. Comprueba el hash en QMS Explorer antes de repetir.",
-   "Crie ou conecte uma carteira de teste na rede 19480. Obtenha tQMS no faucet. Confira endereço, valor e taxa antes de assinar. Verifique o hash no QMS Explorer antes de repetir.",
-   "在网络 19480 创建或连接测试钱包，从水龙头领取 tQMS。签名前核对地址、金额和手续费。重试前在 QMS Explorer 查询交易哈希。",
-   "Buat atau hubungkan dompet uji di jaringan 19480. Ambil tQMS dari faucet. Periksa alamat, jumlah dan biaya sebelum menandatangani. Cek hash di QMS Explorer sebelum mencoba lagi.",
-   "Создайте или подключите тестовый кошелёк в сети 19480. Получите tQMS из крана. Перед подписью проверьте адрес, сумму и комиссию. Перед повтором проверьте хеш в QMS Explorer."
+   "Pariteyi seç. Tutar gir veya %25, %50, %75 ya da MAX düğmesini kullan. Tahmini karşılığı incele. Token izni istenirse izin işleminden sonra takası ayrıca onayla.",
+   "Elige el par y el importe o usa 25%, 50%, 75% o MAX. Revisa la estimación. Si se pide permiso, confirma el intercambio por separado después.",
+   "Escolha o par e o valor ou use 25%, 50%, 75% ou MAX. Confira a estimativa. Se houver autorização, confirme a troca separadamente depois.",
+   "选择交易对，输入金额或选择 25%、50%、75% 或 MAX。核对预计到账金额。如需授权，授权后再确认兑换。",
+   "Pilih pasangan dan jumlah atau gunakan 25%, 50%, 75% atau MAX. Periksa estimasi. Setelah izin token, konfirmasi pertukaran secara terpisah.",
+   "Выберите пару и сумму или нажмите 25%, 50%, 75% либо MAX. Проверьте расчёт. После разрешения токена отдельно подтвердите обмен."
   ],
   [
-   "05  /  Qwap",
-   "05  /  Qwap",
-   "05  /  Qwap",
-   "05  /  Qwap",
-   "05  /  Qwap",
-   "05  /  Qwap"
+   "Likidite ekle",
+   "Añadir liquidez",
+   "Adicionar liquidez",
+   "添加流动性",
+   "Tambah likuiditas",
+   "Добавление ликвидности"
   ],
   [
-   "Takas veya Likidite’yi seç, pariteyi ve tutarı gir. Ağ ücreti için tQMS ayır. Teklifi kontrol et. Token izni istenirse onaylanmasını bekle, ardından takas veya likidite ekleme işlemini ayrıca incele.",
-   "Elige intercambio o liquidez, par e importe. Reserva tQMS para comisiones. Revisa la cotización. Si se requiere autorización, espera su confirmación y revisa el intercambio o depósito por separado.",
-   "Escolha troca ou liquidez, o par e o valor. Reserve tQMS para taxas. Confira a cotação. Se precisar de autorização, aguarde a confirmação e revise a troca ou depósito separadamente.",
-   "选择兑换或流动性、币对和金额。预留 tQMS 支付手续费，核对报价。如需代币授权，等待确认后再单独核对兑换或存入操作。",
-   "Pilih tukar atau likuiditas, pasangan dan jumlah. Sisakan tQMS untuk biaya. Periksa estimasi. Jika perlu izin token, tunggu konfirmasi lalu tinjau pertukaran atau setoran secara terpisah.",
-   "Выберите обмен или ликвидность, пару и сумму. Оставьте tQMS на комиссию. Проверьте курс. Если требуется разрешение, дождитесь подтверждения и отдельно проверьте обмен или внесение средств."
+   "Havuzu seç ve ilk tokenın miktarını gir. Otomatik hesaplanan ikinci tutarı kontrol et. Ağ ücreti için tQMS ayır. İşlemler’de likidite kaydını kontrol et.",
+   "Elige el fondo e introduce el primer importe. Revisa ambos y reserva tQMS para comisiones. Verifica el depósito en Actividad.",
+   "Escolha o pool e informe o primeiro valor. Confira ambos e reserve tQMS para taxas. Verifique o depósito em Atividade.",
+   "选择池并输入第一种代币的数量。核对两项金额，预留 tQMS 支付手续费。在活动中查看记录。",
+   "Pilih pool dan masukkan jumlah pertama. Periksa kedua jumlah dan sisakan tQMS untuk biaya. Cek setoran di Aktivitas.",
+   "Выберите пул и введите первую сумму. Проверьте обе суммы и оставьте tQMS на комиссию. Найдите запись в истории."
   ],
   [
-   "06 · Doğrulama",
-   "06 · Verificación",
-   "06 · Verificação",
-   "06 · 验证",
-   "06 · Verifikasi",
-   "06 · Проверка"
+   "İşlemlerini kontrol et",
+   "Consultar actividad",
+   "Consultar atividade",
+   "查询活动",
+   "Periksa aktivitas",
+   "История операций"
   ],
   [
-   "Demo onayları simüle edilir. Yerel EVM testi, QMS Testnet’te ödeme yapıldığını kanıtlamaz.",
-   "La demo simula confirmaciones. La prueba EVM local no demuestra un pago en QMS Testnet.",
-   "A demo simula confirmações. O teste EVM local não comprova pagamento na QMS Testnet.",
-   "演示确认 均为模拟。本地 EVM 测试不能证明 QMS Testnet 上发生了交易。",
-   "Konfirmasi demo disimulasikan. Uji EVM lokal bukan bukti pembayaran di QMS Testnet.",
-   "Подтверждения в демо условные. Локальная проверка EVM не подтверждает платёж в QMS Testnet."
+   "Saatler UTC olarak gösterilir. Türe veya tarihe göre filtrele. Kaydı açıp işlem kimliğini QMS Explorer’da doğrula. Onaylanan ödemeler için PDF makbuz indirebilirsin.",
+   "Las horas están en UTC. Filtra por tipo o fecha y verifica el hash en QMS Explorer. Descarga el recibo PDF de un pago confirmado.",
+   "Horários em UTC. Filtre por tipo ou data e verifique o hash no QMS Explorer. Baixe o recibo PDF de um pagamento confirmado.",
+   "时间均为 UTC。按类型或日期筛选，在 QMS Explorer 核对哈希。已确认的付款可下载 PDF 收据。",
+   "Waktu ditampilkan dalam UTC. Filter berdasarkan jenis atau tanggal dan cek hash di QMS Explorer. Unduh bukti PDF untuk pembayaran terkonfirmasi.",
+   "Время указано в UTC. Выберите тип или дату и проверьте хеш в QMS Explorer. Для подтверждённого платежа можно скачать квитанцию PDF."
   ]
  ],
  "about": [

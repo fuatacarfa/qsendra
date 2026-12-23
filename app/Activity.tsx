@@ -196,7 +196,7 @@ export default function Activity({
                 t.market.second
               : short(sent(t) ? t.to : t.from)}
           </span>
-          <span>{date(t.time, lang)}</span>
+          <span>{date(t.time, lang)} UTC</span>
           <span className={t.status}>{tr(t.status)}</span>
           <span>
             {t.market ? (

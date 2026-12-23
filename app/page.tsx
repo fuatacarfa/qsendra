@@ -21,7 +21,6 @@ import {
   Sun,
   Copy,
   Link2,
-  Users,
   ScanLine,
   ArrowRight,
   ArrowUpRight,
@@ -236,6 +235,7 @@ function Dashboard({
     [hidden, hide] = useState(false),
     [amount, setAmount] = useState(""),
     [to, setTo] = useState(""),
+    [choosing, chooseContact] = useState(false),
     [receive, setReceive] = useState(false),
     [fee, setFee] = useState("");
   const [local, setLocal] = useState<Tx[]>([]),
@@ -479,6 +479,7 @@ function Dashboard({
     });
   }
   function tab(v: boolean) {
+    chooseContact(false);
     setReceive(v);
     setAmount("");
     setFee("");
@@ -629,6 +630,36 @@ function Dashboard({
     setContacts(list);
     show("");
   }
+  const contactRows = (
+    <>
+      {" "}
+      {contacts.map((c) => (
+        <div className="person" key={c.addr}>
+          <strong>{c.name}</strong>
+          <button onClick={() => copy(c.addr)}>
+            {short(c.addr)}
+            <Copy />
+          </button>
+          <button title={tr("Edit contact")} onClick={() => contact(c)}>
+            <Pencil />
+          </button>
+          <button
+            className="blue"
+            onClick={() => {
+              if (choosing && page === "Overview") {
+                chooseContact(false);
+                setReceive(false);
+                setFee("");
+              } else tab(false);
+              setTo(c.addr);
+            }}
+          >
+            {tr("Send")} <ArrowUpRight />
+          </button>
+        </div>
+      ))}
+    </>
+  );
   const primary = account ? "Review transfer" : "Connect wallet";
   const requestPanel = (
     <div className="request">
@@ -852,10 +883,6 @@ function Dashboard({
                     <Link2 />
                     {tr("Payment link")}
                   </button>
-                  <button onClick={() => go("Contacts")}>
-                    <Users />
-                    {tr("Contacts")}
-                  </button>
                 </div>
               </section>
             ) : (
@@ -917,19 +944,38 @@ function Dashboard({
               <section className="transfer">
                 <div className="tabs">
                   <button
-                    className={!receive ? "active" : ""}
-                    onClick={() => tab(false)}
+                    className={!choosing && !receive ? "active" : ""}
+                    onClick={() => {
+                      if (choosing) {
+                        chooseContact(false);
+                        setReceive(false);
+                      } else tab(false);
+                    }}
                   >
                     {tr("Send")}
                   </button>
                   <button
-                    className={receive ? "active" : ""}
+                    className={!choosing && receive ? "active" : ""}
                     onClick={() => tab(true)}
                   >
                     {tr("Receive")}
                   </button>
+                  <button
+                    className={choosing ? "active" : ""}
+                    onClick={() => chooseContact(true)}
+                  >
+                    {tr("Contacts")}
+                  </button>
                 </div>
-                {receive ? (
+                {choosing ? (
+                  <div className="contactPicker">
+                    <button className="outline" onClick={() => contact()}>
+                      <Plus />
+                      {tr("Add contact")}
+                    </button>
+                    {contactRows}
+                  </div>
+                ) : receive ? (
                   requestPanel
                 ) : (
                   <>
@@ -1058,27 +1104,7 @@ function Dashboard({
                 : tr("Saved on this device for")}{" "}
               {short(account)}.
             </p>
-            {contacts.map((c) => (
-              <div className="person" key={c.addr}>
-                <strong>{c.name}</strong>
-                <button onClick={() => copy(c.addr)}>
-                  {short(c.addr)}
-                  <Copy />
-                </button>
-                <button title={tr("Edit contact")} onClick={() => contact(c)}>
-                  <Pencil />
-                </button>
-                <button
-                  className="blue"
-                  onClick={() => {
-                    tab(false);
-                    setTo(c.addr);
-                  }}
-                >
-                  {tr("Send")} <ArrowUpRight />
-                </button>
-              </div>
-            ))}
+            {contactRows}
           </section>
         )}
       </main>
