@@ -26,9 +26,28 @@ const pw = require("playwright"),
     ]) {
       await p.tap(btn);
       await p.waitForSelector(dialog);
-      await p.tap("dialog[open] button[aria-label='Close']");
+      const top = await p
+        .locator("dialog[open]")
+        .evaluate((el) => el.getBoundingClientRect().top);
+      assert(top >= 44, "wallet needs a visible tap area");
+      await p.touchscreen.tap(140, 26);
       await p.waitForSelector("dialog[open]", { state: "hidden" });
     }
+    for (const width of [320, 390, 540, 1024]) {
+      await p.setViewportSize({ width, height: 720 });
+      await p.tap(".startActions .primary");
+      await p.tap(".createChoice");
+      const password = p.locator(".vault input[type=password]").first();
+      await password.fill("temporary-test-value");
+      await p.touchscreen.tap(100, 28);
+      await p.waitForSelector("dialog[open]", { state: "hidden" });
+      await p.tap(".startActions .primary");
+      await p.tap(".createChoice");
+      assert.equal(await password.inputValue(), "");
+      await p.tap(".vault button[aria-label='Close']");
+      await p.waitForSelector("dialog[open]", { state: "hidden" });
+    }
+    await p.setViewportSize({ width: 375, height: 812 });
     console.log(engine, "entry OK");
     for (const path of [
       "",

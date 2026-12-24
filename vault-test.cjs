@@ -180,6 +180,12 @@ async function call(method, params) {
     await p.waitForSelector(".restoreChoice");
     await p.setInputFiles(".vault input[type=file]", await d.path());
     await p.waitForSelector('.vault h2:text("Restore backup")');
+    await p.mouse.click(120, 25);
+    await p.waitForSelector(".vault", { state: "hidden" });
+    await click(".startActions .primary");
+    await p.waitForSelector(".restoreChoice");
+    await p.setInputFiles(".vault input[type=file]", await d.path());
+    await p.waitForSelector('.vault h2:text("Restore backup")');
     await pw();
     await submit();
     await p.waitForSelector(".transfer");

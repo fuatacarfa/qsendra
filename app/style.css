@@ -2237,6 +2237,28 @@ dialog.vault {
   padding: clamp(20px, 4vw, 34px);
   gap: 19px;
 }
+/* Leave a tappable backdrop even when the wallet fills the phone width. */
+dialog.vault:where(:has(.walletOptions, .passwordGroup):not(:has(.vaultSummary))) {
+  height: fit-content;
+  max-height: 100dvh;
+  border-bottom-left-radius: 24px;
+}
+@media (max-width: 560px) {
+  dialog.vault[open],
+  dialog[open]:has(.permissions) {
+    width: 100%;
+    height: fit-content;
+    max-height: calc(100dvh - max(56px, env(safe-area-inset-top)));
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    animation-name: walletRise;
+  }
+  @keyframes walletRise {
+    from { transform: translateY(28px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
 .vault > .line {
   font-size: 20px;
   letter-spacing: -0.05em;
