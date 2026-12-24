@@ -1113,7 +1113,18 @@ function Dashboard({
                 </div>
                 <div className="showcase" aria-hidden="true">
                   <div className="card">
-                    <Quantum />
+                    <svg viewBox="0 0 400 400">
+                      {Array.from({ length: 72 }, (_, i) => (
+                        <ellipse
+                          key={i}
+                          cx={215}
+                          cy={200}
+                          rx={178}
+                          ry={48 + i * 1.35}
+                          transform={"rotate(" + i * 2.4 + " 216 200)"}
+                        />
+                      ))}
+                    </svg>
                     <span className="foil" aria-hidden="true">
                       <Wordmark symbol />
                     </span>

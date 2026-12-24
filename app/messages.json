@@ -2222,5 +2222,13 @@
     "暂无可提取的流动性仓位。",
     "Tidak ada posisi yang dapat ditarik.",
     "Нет доступных для вывода позиций."
+  ],
+  "Pool share": [
+    "Havuz payı",
+    "Participación en el pool",
+    "Participação no pool",
+    "流动池份额",
+    "Porsi pool",
+    "Доля в пуле"
   ]
 }

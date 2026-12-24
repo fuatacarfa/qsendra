@@ -81,7 +81,65 @@ const { chromium } = require("playwright"),
     }
     await click("header nav button");
     await click('[data-page="Portfolio"]');
+    const button = p.locator(".removeLP");
+    async function checkLabel() {
+      const [text, foreground, background] = await button.evaluate((e) => [
+        e.innerText,
+        getComputedStyle(e).color,
+        getComputedStyle(e).backgroundColor,
+      ]);
+      assert(text.trim());
+      assert.notEqual(foreground, background);
+    }
+    await button.hover();
+    await checkLabel();
     await click(".removeLP");
+    await checkLabel();
+    if (process.env.LP_CHECK) {
+      for (const lang of ["tr", "ru", "zh", "es", "id", "pt", "en"]) {
+        await p.click(".language summary");
+        await p.click("button[lang=" + lang + "]");
+        for (const width of [320, 390, 768, 1150, 1440]) {
+          await p.setViewportSize({ width, height: 900 });
+          assert(
+            await p
+              .locator(".positionList")
+              .evaluate((e) => e.scrollWidth <= e.clientWidth + 1),
+          );
+        }
+        if (lang === "tr") {
+          await p.evaluate(() =>
+            document
+              .querySelector("header .flex button[title]:not(.account)")
+              ?.click(),
+          );
+          await button.hover();
+          await p.waitForTimeout(250);
+          await checkLabel();
+          await button.click();
+          await checkLabel();
+          await button.click();
+          await checkLabel();
+          await p
+            .locator(".positionList article")
+            .screenshot({ path: "/tmp/lp-tr.png" });
+        }
+      }
+      if (
+        await p.evaluate(
+          () => document.documentElement.dataset.theme === "dark",
+        )
+      )
+        await p.click('[title="Switch theme"]');
+      await p.mouse.move(0, 0);
+      await p.waitForTimeout(400);
+      if (process.env.LP_DOC)
+        await p.screenshot({ path: "docs/withdrawal.png", fullPage: true });
+      await p.setViewportSize({ width: 390, height: 844 });
+      await p
+        .locator(".positionList article")
+        .screenshot({ path: "/tmp/lp-mobile.png" });
+    }
     await click(".assetChoices button:last-child");
     const back = await p.locator(".portfolioBack").boundingBox();
     const approve = await p.locator(".assetSheet .primary").boundingBox();

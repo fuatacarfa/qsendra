@@ -237,40 +237,49 @@ export default function Portfolio({
               )}
               {positions.map((p) => (
                 <article key={p.id}>
-                  <strong>{p.pair.join(" / ")}</strong>
-                  <p>
-                    {fmt(p.balance, "tQMS")} LP{" "}
-                    {hidden
-                      ? ""
-                      : " · " +
-                        (Number(p.balance) / Number(p.total)).toLocaleString(
-                          lang,
-                          { style: "percent", maximumSignificantDigits: 5 },
-                        )}
-                  </p>
-                  {p.pair.map((s, i) => (
-                    <div key={s}>
-                      {fmt((p.ratio[i] * p.balance) / p.total, s)} {s}
+                  <div className="lpSummary">
+                    <div className="lpPair">
+                      <strong>{p.pair.join(" / ")}</strong>
+                      <small>
+                        {tr("Pool share")} ·{" "}
+                        {hidden
+                          ? "••••"
+                          : (
+                              Number(p.balance) / Number(p.total)
+                            ).toLocaleString(lang, {
+                              style: "percent",
+                              maximumSignificantDigits: 5,
+                            })}
+                      </small>
                     </div>
-                  ))}
-                  <button
-                    className="removeLP"
-                    disabled={busy || blocked || !!pending}
-                    aria-expanded={!hidden && expanded === p.id}
-                    onClick={() => {
-                      if (hidden) {
-                        msg("Show balances to review a withdrawal.");
-                        return;
-                      }
-                      msg("");
-                      expand(!hidden && expanded === p.id ? "" : p.id);
-                    }}
-                  >
-                    {tr("Remove liquidity")}
-                    <span aria-hidden>
-                      {!hidden && expanded === p.id ? "−" : "+"}
-                    </span>
-                  </button>
+                    <div className="lpUnits">
+                      <small>LP</small>
+                      <span>{fmt(p.balance, "tQMS")}</span>
+                    </div>
+                    {p.pair.map((s, i) => (
+                      <div className="lpUnits" key={s}>
+                        <small>{s}</small>
+                        <span>
+                          {fmt((p.ratio[i] * p.balance) / p.total, s)}
+                        </span>
+                      </div>
+                    ))}
+                    <button
+                      className="removeLP"
+                      disabled={busy || blocked || !!pending}
+                      aria-expanded={!hidden && expanded === p.id}
+                      onClick={() => {
+                        if (hidden) {
+                          msg("Show balances to review a withdrawal.");
+                          return;
+                        }
+                        msg("");
+                        expand(!hidden && expanded === p.id ? "" : p.id);
+                      }}
+                    >
+                      {tr("Remove liquidity")}
+                    </button>
+                  </div>
                   {!hidden && expanded === p.id && (
                     <>
                       <div className="assetChoices">
