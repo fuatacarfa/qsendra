@@ -142,25 +142,50 @@ export default function Activity({
       </div>
       {!compact && (
         <>
-          <div className="week">
-            <strong>
-              {tr("Confirmed")} · {tr("Last 7 days")} · UTC
-            </strong>
-            {week.map((n, i) => (
-              <span key={i}>
-                {hidden ? "–" : n}
-                <i
-                  style={{
-                    height: hidden ? 2 : 2 + (n * 34) / Math.max(...week, 1),
-                  }}
-                />
-                {new Date((today - 6 + i) * day).toLocaleDateString(lang, {
-                  weekday: "short",
-                  timeZone: "UTC",
-                })}
-              </span>
-            ))}
-          </div>
+          <section className="activityWeek">
+            <div className="weekStats">
+              <small>{tr("Last 7 days")} · UTC</small>
+              <strong>
+                {hidden
+                  ? "••••"
+                  : week.reduce((a, b) => a + b, 0).toLocaleString(lang)}
+              </strong>
+              <span>{tr("Confirmed")}</span>
+            </div>
+            <div className="weekPlot">
+              {week.map((n, i) => {
+                const d = new Date((today - 6 + i) * day);
+                return (
+                  <div
+                    className="weekDay"
+                    key={i}
+                    title={d.toLocaleDateString(lang, { timeZone: "UTC" })}
+                  >
+                    <div className="barTrack">
+                      <span
+                        className="dayBar"
+                        style={{
+                          height:
+                            hidden || !n
+                              ? 3
+                              : Math.max(7, (68 * n) / Math.max(...week, 1)),
+                          background: hidden || !n ? "var(--line)" : undefined,
+                        }}
+                      >
+                        <b>{hidden ? "–" : n.toLocaleString(lang)}</b>
+                      </span>
+                    </div>
+                    <time dateTime={d.toISOString().slice(0, 10)}>
+                      {d.toLocaleDateString(lang, {
+                        weekday: "short",
+                        timeZone: "UTC",
+                      })}
+                    </time>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
           <div className="filters">
             <div className="tabs">
               {["All", "Sent", "Received", "Swap", "Liquidity"].map((x) => (

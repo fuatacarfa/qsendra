@@ -108,7 +108,7 @@
 html:not([data-theme="dark"])
   .qsPanel
   :is(.paNumbers > div, .paGrid > div, .paRecent) {
-  background: #fff;
+  background: #f2f4f7;
 }
 .paNumbers > div {
   display: grid;

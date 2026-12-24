@@ -81,6 +81,7 @@ const { chromium } = require("playwright"),
     }
     await click("header nav button");
     await click('[data-page="Portfolio"]');
+    await click(".removeLP");
     await click(".assetChoices button:last-child");
     const back = await p.locator(".portfolioBack").boundingBox();
     const approve = await p.locator(".assetSheet .primary").boundingBox();

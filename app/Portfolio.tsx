@@ -1,4 +1,4 @@
-import { estimateUSD } from "./valuation";
+import { dollars, spotPrices, estimateUSD } from "./valuation";
 import { useState, useRef, useEffect } from "react";
 import { formatUnits } from "ethers";
 import { Eye, EyeOff, RefreshCw } from "lucide-react";
@@ -37,6 +37,8 @@ export default function Portfolio({
   stop: () => void;
   done: (hash: string) => void;
 }) {
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  const [expanded, expand] = useState("");
   const [usd, setUsd] = useState<number | null>(null);
   const panel = useRef<HTMLElement>(null);
   const { lang, tr } = useLanguage();
@@ -64,12 +66,19 @@ export default function Portfolio({
     set(undefined);
     setBusy(true);
     msg("");
+    setPrices({});
+    expand("");
     setUsd(null);
     setBalances([]);
     setPositions([]);
     try {
       const data = await Promise.allSettled(
         Object.keys(pools).map((k) => position(account, k)),
+      );
+      setPrices(
+        spotPrices(
+          data.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])),
+        ),
       );
       setPositions(
         data.flatMap((r) =>
@@ -96,6 +105,9 @@ export default function Portfolio({
       setBusy(false);
     }
   }
+  useEffect(() => {
+    if (review) panel.current?.scrollIntoView({ block: "start" });
+  }, [review]);
   async function preview(p: Position, percent: number) {
     setBusy(true);
     msg("");
@@ -165,6 +177,7 @@ export default function Portfolio({
           else if (isApproval)
             msg("Approval confirmed. Review the transaction again.");
           else {
+            await open();
             done(hash);
           }
           return;
@@ -187,7 +200,14 @@ export default function Portfolio({
           {tr(review ? "Remove liquidity" : "Portfolio")}
           {!review && (
             <span className="flex">
-              <button aria-label={tr("Available balance")} onClick={toggle}>
+              <button
+                aria-label={tr("Available balance")}
+                onClick={() => {
+                  toggle();
+                  if (message === "Show balances to review a withdrawal.")
+                    msg("");
+                }}
+              >
                 {hidden ? <EyeOff /> : <Eye />}
               </button>
               <button
@@ -204,37 +224,16 @@ export default function Portfolio({
           <>
             <div className="portfolioUSD">
               <span>{tr("Estimated total")} · USD</span>
-              <strong>
-                {hidden
-                  ? "••••"
-                  : usd === null
-                    ? "—"
-                    : usd > 0 && usd < 0.01
-                      ? "< $0.01"
-                      : usd.toLocaleString(lang, {
-                          style: "currency",
-                          currency: "USD",
-                          currencyDisplay: "narrowSymbol",
-                        })}
-              </strong>
+              <strong>{hidden ? "••••" : dollars(usd, lang)}</strong>
               <small>
                 {demo ? tr("Simulation") : "QMS Testnet"} ·{" "}
                 {tr("Including liquidity positions")}
               </small>
             </div>
-            <div className="portfolioList">
-              {assets.map((s, i) => (
-                <div className="assetLine" key={s}>
-                  <TokenIcon symbol={s} />
-                  {s}
-                  <b>{balances[i] != null ? fmt(balances[i], s) : "—"}</b>
-                </div>
-              ))}
-            </div>
             <h3>{tr("My positions")}</h3>
             <div className="positionList">
               {!positions.length && !busy && !message && (
-                <small>{tr("No positions")}</small>
+                <small>{tr("No positions available to withdraw.")}</small>
               )}
               {positions.map((p) => (
                 <article key={p.id}>
@@ -254,9 +253,26 @@ export default function Portfolio({
                       {fmt((p.ratio[i] * p.balance) / p.total, s)} {s}
                     </div>
                   ))}
-                  {!hidden && (
+                  <button
+                    className="removeLP"
+                    disabled={busy || blocked || !!pending}
+                    aria-expanded={!hidden && expanded === p.id}
+                    onClick={() => {
+                      if (hidden) {
+                        msg("Show balances to review a withdrawal.");
+                        return;
+                      }
+                      msg("");
+                      expand(!hidden && expanded === p.id ? "" : p.id);
+                    }}
+                  >
+                    {tr("Remove liquidity")}
+                    <span aria-hidden>
+                      {!hidden && expanded === p.id ? "−" : "+"}
+                    </span>
+                  </button>
+                  {!hidden && expanded === p.id && (
                     <>
-                      <p>{tr("Remove liquidity")}</p>
                       <div className="assetChoices">
                         {[25, 50, 75, 100].map((x) => (
                           <button
@@ -271,6 +287,28 @@ export default function Portfolio({
                     </>
                   )}
                 </article>
+              ))}
+            </div>
+            <div className="portfolioList">
+              {assets.map((s, i) => (
+                <div className="assetLine" key={s}>
+                  <TokenIcon symbol={s} />
+                  {s}
+                  <b>{balances[i] != null ? fmt(balances[i], s) : "—"}</b>
+                  <small className="coinUSD">
+                    {hidden
+                      ? "••••"
+                      : balances[i] == null
+                        ? "—"
+                        : dollars(
+                            balances[i] === BigInt(0)
+                              ? 0
+                              : Number(formatUnits(balances[i], decimals(s))) *
+                                  prices[s],
+                            lang,
+                          )}
+                  </small>
+                </div>
               ))}
             </div>
           </>

@@ -3,6 +3,8 @@ import { prepare, report, resumeReports } from "./report";
 import Language, { useLanguage } from "./Language";
 import VaultPanel from "./Vault";
 import { internal, setInternalProvider } from "./payments";
+import { spotPrices, dollars } from "./valuation";
+import { reserves } from "./qwap";
 import Quantum from "./Quantum";
 import Portfolio from "./Portfolio";
 import Markets from "./Markets";
@@ -837,6 +839,35 @@ function Dashboard({
     setLocal(updated);
     refresh((x) => x + 1);
   };
+  const [rate, setRate] = useState<number | null>(null);
+  useEffect(() => {
+    if (!account || blocked || page !== "Overview") {
+      setRate(null);
+      return;
+    }
+    let active = true;
+    async function price() {
+      try {
+        if (document.hidden) return;
+        await check(account);
+        const pools = await Promise.all(
+          ["USDT", "USDC"].map(async (s) => {
+            const pair = [s, "tQMS"];
+            return { pair, ratio: await reserves(pair) };
+          }),
+        );
+        if (active) setRate(spotPrices(pools).tQMS ?? null);
+      } catch {
+        if (active) setRate(null);
+      }
+    }
+    void price();
+    const timer = setInterval(price, 60000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [account, blocked, page, tick]);
   const [marketHash, notify] = useState("");
   const confirmed = items.find((t) => t.hash === marketHash);
   function done(hash: string) {
@@ -1010,6 +1041,13 @@ function Dashboard({
                           )
                         : "—"}{" "}
                     <em>tQMS</em>
+                    <small className="cardUSD">
+                      {hidden
+                        ? "••••"
+                        : balance && rate
+                          ? "≈ " + dollars(Number(balance) * rate, lang)
+                          : "—"}
+                    </small>
                   </div>
                   <button onClick={() => copy(account)}>
                     {short(account)}

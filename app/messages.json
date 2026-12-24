@@ -2206,5 +2206,21 @@
     "含流动性仓位",
     "Termasuk posisi likuiditas",
     "С учётом позиций ликвидности"
+  ],
+  "Show balances to review a withdrawal.": [
+    "Çekimi incelemek için bakiyeleri göster.",
+    "Muestra los saldos para revisar el retiro.",
+    "Mostre os saldos para revisar o saque.",
+    "显示余额以查看提取详情。",
+    "Tampilkan saldo untuk meninjau penarikan.",
+    "Покажите балансы для проверки вывода."
+  ],
+  "No positions available to withdraw.": [
+    "Çekilebilecek likidite pozisyonu yok.",
+    "No hay posiciones para retirar.",
+    "Não há posições disponíveis para saque.",
+    "暂无可提取的流动性仓位。",
+    "Tidak ada posisi yang dapat ditarik.",
+    "Нет доступных для вывода позиций."
   ]
 }
