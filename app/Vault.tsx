@@ -1,3 +1,4 @@
+import { useBackdrop } from "./useBackdrop";
 import { useEffect, useRef, useState } from "react";
 import {
   X,
@@ -404,9 +405,11 @@ export default function VaultPanel({
       open("invalid", null);
     }
   }
+  const backdrop = useBackdrop(() => { if (!busy) close(); });
   const unlock = page === "unlock" || page === "sign";
   return (
     <dialog
+      {...backdrop}
       className="vault"
       ref={ref}
       aria-label="Qsendra Wallet"

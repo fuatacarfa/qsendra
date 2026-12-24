@@ -172,7 +172,7 @@ export default function Activity({
                           background: hidden || !n ? "var(--line)" : undefined,
                         }}
                       >
-                        <b>{hidden ? "–" : n.toLocaleString(lang)}</b>
+                        <b>{hidden ? "–" : n ? n.toLocaleString(lang) : null}</b>
                       </span>
                     </div>
                     <time dateTime={d.toISOString().slice(0, 10)}>

@@ -30,6 +30,8 @@ These mobile screens use sample balances and pools in Simulation.
 
 [Mobile portfolio](docs/portfolio390.png) · [Dark portfolio](docs/portfolio-dark.png) · [Mobile dark portfolio](docs/portfolio390-dark.png) · [Remove liquidity in Simulation](docs/withdrawal.png)
 
+[Favorite contacts in dark mode](docs/contacts.png)
+
 ## Version 1.6.0
 
 Review a payment link before connecting. Save a QR invoice from Receive, star frequent recipients, and check the seven-day UTC chart in Activity. Swap review includes the route, rate, price impact including pool fees, estimated network fee and minimum output. Choose 0.1%, 0.5% or 1% slippage. Liquidity withdrawals use 0.5%. Install from a supported browser menu. Testnet operations require connectivity.

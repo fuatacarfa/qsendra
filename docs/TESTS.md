@@ -10,6 +10,7 @@ node modes-test.cjs
 node mode-position-test.cjs
 node theme-test.cjs
 node footer-test.cjs
+node backdrop-test.cjs
 node palette-test.cjs
 node languages-test.cjs
 node receipt-test.cjs

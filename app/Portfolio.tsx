@@ -223,10 +223,13 @@ export default function Portfolio({
         {!review ? (
           <>
             <div className="portfolioUSD">
-              <span>{tr("Estimated total")} · USD</span>
-              <strong>{hidden ? "••••" : dollars(usd, lang)}</strong>
+              <span>{tr("Estimated total")}</span>
+              <div className="portfolioAmount">
+                <strong>{hidden ? "••••" : dollars(usd, lang)}</strong>
+                <span>USD</span>
+              </div>
               <small>
-                {demo ? tr("Simulation") : "QMS Testnet"} ·{" "}
+                <b>{demo ? tr("Simulation") : "QMS Testnet"}</b>
                 {tr("Including liquidity positions")}
               </small>
             </div>

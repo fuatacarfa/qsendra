@@ -1,3 +1,4 @@
+import { useBackdrop } from "./useBackdrop";
 import { display as localized } from "./Activity";
 import { prepare, report } from "./report";
 import { useState, useRef, useEffect } from "react";
@@ -198,6 +199,11 @@ export default function Markets({
       clearTimeout(timer);
     };
   }, [amount, pair, pool, account, active, missing, busy, quote, pending]);
+  const backdrop = useBackdrop(() => {
+    if (busy) return;
+    if (picker >= 0) pick(-1);
+    else ref.current?.close();
+  });
   const amounts = [amount, quote?.output ?? estimate];
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
@@ -318,7 +324,7 @@ export default function Markets({
           display(false);
         }}
         onPointerDown={(e) => {
-          if (!(e.target as Element).closest(".coinChoice,.coinList")) pick(-1);
+          if (e.target !== e.currentTarget && !(e.target as Element).closest(".coinChoice,.coinList")) pick(-1);
         }}
         onCancel={(e) => {
           if (busy) {
@@ -332,10 +338,7 @@ export default function Markets({
         }}
         ref={ref}
         aria-label={pool ? tr("Liquidity") : tr("Swap")}
-        onClick={(e) => {
-          if (!busy && !quote && !pending && e.target === ref.current)
-            ref.current.close();
-        }}
+        {...backdrop}
       >
         <section>
           <div className="line">

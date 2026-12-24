@@ -1,4 +1,5 @@
 "use client";
+import { useBackdrop } from "./useBackdrop";
 import { prepare, report, resumeReports } from "./report";
 import Language, { useLanguage } from "./Language";
 import VaultPanel from "./Vault";
@@ -38,6 +39,7 @@ import {
   Trash2,
   Pencil,
   CheckCircle2,
+  Star,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatEther, parseEther } from "ethers";
@@ -270,7 +272,7 @@ function Dashboard({
   }, [blocked]);
   const [uncertain, flag] = useState(false);
   const lock = useRef(false);
-  const backdrop = useRef(false);
+  const backdrop = useBackdrop(dismiss);
   function dismiss() {
     if (leaving) return;
     if (busy) {
@@ -713,7 +715,7 @@ function Dashboard({
           <strong>
             <button
               className="star"
-              aria-label={tr("Favorite")}
+              aria-label={tr("Favorite") + " · " + c.name}
               aria-pressed={!!c.favorite}
               onClick={() =>
                 storeContacts(
@@ -723,7 +725,7 @@ function Dashboard({
                 )
               }
             >
-              {c.favorite ? "★" : "☆"}
+              <Star aria-hidden="true" strokeWidth={1.8} />
             </button>
             {c.name}
           </strong>
@@ -1275,7 +1277,7 @@ function Dashboard({
                             >
                               <span>
                                 <strong>
-                                  {c.favorite ? "★ " : ""}
+                                  {c.favorite && <Star className="favoriteMark" aria-hidden="true" />}
                                   {c.name}
                                 </strong>
                                 <small>{short(c.addr)}</small>
@@ -1436,20 +1438,7 @@ function Dashboard({
         ref={dialog}
         aria-label={tr(modal)}
         className={leaving ? "leaving" : ""}
-        onPointerDown={(e) => {
-          backdrop.current =
-            e.target === e.currentTarget &&
-            e.clientX < e.currentTarget.getBoundingClientRect().left;
-        }}
-        onClick={(e) => {
-          if (
-            backdrop.current &&
-            e.target === e.currentTarget &&
-            e.clientX < e.currentTarget.getBoundingClientRect().left
-          )
-            dismiss();
-          backdrop.current = false;
-        }}
+        {...backdrop}
         onCancel={(e) => {
           e.preventDefault();
           dismiss();
