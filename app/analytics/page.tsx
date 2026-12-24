@@ -15,7 +15,11 @@ export default function Analytics() {
     [data, set] = useState<ReturnType<typeof aggregate> | null>(null),
     [error, fail] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => refresh((t) => t + 1), 60000);
+    const update = () => {
+      if (!document.hidden) refresh((t) => t + 1);
+    };
+    const timer = setInterval(update, 15000);
+    document.addEventListener("visibilitychange", update);
     const c = new AbortController();
     fail(false);
     set((prev) => (prev?.daily.length === days ? prev : null));
@@ -28,7 +32,8 @@ export default function Analytics() {
         if (!c.signal.aborted) fail(true);
       });
     return () => {
-      clearTimeout(timer);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
       c.abort();
     };
   }, [days, tick]);

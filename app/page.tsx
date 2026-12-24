@@ -818,7 +818,6 @@ function Dashboard({
                 {tr(n)}
               </button>
             ))}
-            <a className="statsLink" href={sitePath("/analytics")}>{tr("Analytics")}</a>
           </nav>
         )}
         <div className="flex">

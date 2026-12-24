@@ -2800,6 +2800,3 @@ header .account:focus-visible {
     gap: 12px;
   }
 }
-header nav:has(.statsLink){gap:clamp(10px,1.55vw,24px);align-items:center}
-@media(max-width:1120px){header nav:has(.statsLink){font-size:13px}}
-@media(max-width:530px){header nav:has(.statsLink){font-size:clamp(10px,2.9vw,14px);gap:6px;justify-content:space-between}}
