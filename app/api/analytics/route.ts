@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { unstable_cache, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { del, list, put } from "@vercel/blob";
 import { aggregate, day, commitment, type Entry } from "../../metrics";
@@ -91,6 +92,7 @@ export async function POST(req: Request) {
       addRandomSuffix: false,
       allowOverwrite: true,
     });
+    revalidateTag(queueTag);
     after(async () => {
       for (const delay of [0, 4000, 10000, 15000]) {
         if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
@@ -107,7 +109,9 @@ async function settle(path: string) {
   const [, at, head, expected, hash] = path.split("/");
   const r = await verify(hash, expected, at, head);
   if (r.status !== 200 && r.status !== 400) return false;
+  if (r.status === 200) revalidateTag(statsTag);
   await del(path).catch(() => {});
+  revalidateTag(queueTag);
   return true;
 }
 async function verify(
@@ -169,14 +173,22 @@ async function verify(
     return status(503);
   }
 }
-export async function GET(req: Request) {
-  const days = new URL(req.url).searchParams.get("days") === "7" ? 7 : 30,
-    now = Date.now(),
-    rows: Entry[] = [];
-  try {
-    // Recover interrupted background jobs without relying on the original tab.
-    const pending = await list({ prefix: "pending/", limit: 8 });
-    await Promise.allSettled(pending.blobs.map((b) => settle(b.pathname)));
+const statsTag = "qs-stats-v1",
+  queueTag = "qs-queue-v1";
+const pendingPaths = unstable_cache(
+  async () => {
+    const page = await list({ prefix: "pending/", limit: 8 });
+    return page.blobs.map((b) => b.pathname);
+  },
+  [queueTag],
+  { tags: [queueTag], revalidate: 21600 },
+);
+
+// A single read builds both windows. A new UTC date changes the key even on idle days.
+const snapshot = unstable_cache(
+  async (_utcDate: number) => {
+    const now = Date.now(),
+      rows: Entry[] = [];
     // Fixed, independently checked historical batch. Never ingest by address on future reads.
     const archive: (Omit<Entry, "sender"> & { from: string })[] = JSON.parse(
       process.env.QS_VERIFIED_HISTORY || "[]",
@@ -184,7 +196,7 @@ export async function GET(req: Request) {
     for (const { from, ...item } of archive)
       rows.push({ ...item, sender: mac("wallet/" + from), historical: true });
     const months = new Set(
-      Array.from({ length: days }, (_, i) =>
+      Array.from({ length: 30 }, (_, i) =>
         new Date(now - i * day).toISOString().slice(0, 7),
       ),
     );
@@ -199,9 +211,29 @@ export async function GET(req: Request) {
         cursor = page.cursor;
       } while (cursor);
     }
-    return Response.json(aggregate(rows, days, now), {
-      headers: { "Cache-Control": "no-store" },
-    });
+    return { week: aggregate(rows, 7, now), month: aggregate(rows, 30, now) };
+  },
+  [statsTag],
+  { tags: [statsTag], revalidate: 21600 },
+);
+
+export async function GET(req: Request) {
+  try {
+    const week = new URL(req.url).searchParams.get("days") === "7";
+    const pending = await pendingPaths();
+    if (pending.length) await Promise.allSettled(pending.map(settle));
+    const data = await snapshot(Math.floor(Date.now() / day));
+    const view = week ? data.week : data.month;
+    return Response.json(
+      { ...view, now: Date.now() },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=0, must-revalidate",
+          "Vercel-CDN-Cache-Control": "public, s-maxage=10",
+          "X-Analytics-Snapshot": String(view.now),
+        },
+      },
+    );
   } catch {
     return status(503);
   }

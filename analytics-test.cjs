@@ -11,23 +11,42 @@ const code = require("esbuild").buildSync({
   packages: "external",
   write: false,
 }).outputFiles[0].text;
+let lists = 0;
+const cache = new Map();
+const nextCache = {
+  unstable_cache:
+    (fn, [tag]) =>
+    async (...args) => {
+      const k = tag + JSON.stringify(args);
+      if (!cache.has(k)) cache.set(k, await fn(...args));
+      return cache.get(k);
+    },
+  revalidateTag: (tag) => {
+    for (const k of cache.keys()) if (k.startsWith(tag)) cache.delete(k);
+  },
+};
 const jobs = [];
 const paths = new Set(),
   api = {};
 new Function("module", "require", code)(api, (m) =>
-  m === "next/server"
-    ? { after: (job) => jobs.push(job) }
-    : m === "@vercel/blob"
-      ? {
-          del: async (p) => paths.delete(p),
-          put: async (p) => paths.add(p),
-          list: async ({ prefix }) => ({
-            blobs: [...paths]
-              .filter((s) => s.startsWith(prefix))
-              .map((pathname) => ({ pathname })),
-          }),
-        }
-      : require(m),
+  m === "next/cache"
+    ? nextCache
+    : m === "next/server"
+      ? { after: (job) => jobs.push(job) }
+      : m === "@vercel/blob"
+        ? {
+            del: async (p) => paths.delete(p),
+            put: async (p) => paths.add(p),
+            list: async ({ prefix }) => (
+              lists++,
+              {
+                blobs: [...paths]
+                  .filter((s) => s.startsWith(prefix))
+                  .map((pathname) => ({ pathname })),
+              }
+            ),
+          }
+        : require(m),
 );
 const { POST, GET, commitment, abi, router, tokens, aggregate, day } =
   api.exports;
@@ -99,6 +118,14 @@ const submit = async () => {
   tx.value = "0x1";
   assert.equal(await send(), 400);
   tx.value = "0x12";
+  const snapshotRead = async (days) =>
+    (await GET(new Request(url + "?days=" + days))).json();
+  assert.equal((await snapshotRead(30)).total, 0);
+  const initial = lists;
+  for (let i = 0; i < 100; i++)
+    assert.equal((await snapshotRead(i % 2 ? 7 : 30)).total, 0);
+  assert.equal(lists, initial);
+  assert(initial >= 2);
   // Interrupt the background task. The next dashboard read must recover it.
   const { ticket } = await (
     await post({ digest: commitment({ ...tx, data: tx.input }) })
@@ -136,6 +163,9 @@ const submit = async () => {
     { ...imported, hash: "0x" + "8".repeat(64), kind: 0, wei: "2" },
   ]);
   const a = await (await GET(new Request(url))).json();
+  const before = lists;
+  assert.equal((await snapshotRead(7)).total, 5);
+  assert.equal(lists, before);
   assert.equal(a.wallets, 1);
   assert.equal(a.volume, "20");
   assert.deepEqual(a.counts, [2, 1, 1, 1]);
