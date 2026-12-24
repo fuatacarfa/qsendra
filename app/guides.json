@@ -253,12 +253,12 @@
    "Сеанс и разрешения"
   ],
   [
-   "Qsendra Wallet 15 dakika sonra veya sayfa yenilendiğinde kilitlenir. Her işlem için ayrı onay gerekir. Bağlantıyı kesmek token izinlerini iptal etmez.",
-   "Qsendra Wallet se bloquea a los 15 minutos o al recargar. Cada transacción requiere confirmación. Desconectar no revoca permisos.",
-   "A Qsendra Wallet bloqueia após 15 minutos ou ao recarregar. Confirme cada transação. Desconectar não revoga permissões.",
-   "Qsendra Wallet 在 15 分钟后或页面刷新时锁定。每笔交易都需要确认。断开钱包不会撤销代币授权。",
-   "Qsendra Wallet terkunci setelah 15 menit atau saat halaman dimuat ulang. Setiap transaksi perlu konfirmasi. Memutus koneksi tidak mencabut izin token.",
-   "Qsendra Wallet блокируется через 15 минут или при перезагрузке страницы. Подтверждайте каждую операцию. Отключение не отменяет разрешений токенов."
+   "Qsendra Wallet 15 dakika sonra kilitlenir. Desteklenen tarayıcılarda yenileme ve yeni sekmeler kalan süreyi paylaşır. Her işlem için ayrı onay gerekir. Bağlantıyı kesmek token izinlerini iptal etmez.",
+   "Qsendra Wallet se bloquea a los 15 minutos. En navegadores compatibles, al recargar o abrir otra pestaña se conserva el tiempo restante. Cada transacción requiere confirmación. Desconectar no revoca permisos.",
+   "A Qsendra Wallet bloqueia após 15 minutos. Em navegadores compatíveis, recarregar ou abrir outra aba mantém o tempo restante. Confirme cada transação. Desconectar não revoga permissões.",
+   "Qsendra Wallet 在 15 分钟后锁定。支持的浏览器会在刷新页面和打开新标签页时保留剩余时间。每笔交易都需要确认。断开钱包不会撤销代币授权。",
+   "Qsendra Wallet terkunci setelah 15 menit. Di peramban yang mendukung, sisa waktu tetap sama saat memuat ulang atau membuka tab baru. Setiap transaksi perlu konfirmasi. Memutus koneksi tidak mencabut izin token.",
+   "Qsendra Wallet блокируется через 15 минут. В поддерживаемых браузерах обновление страницы и открытие новой вкладки сохраняют оставшееся время. Подтверждайте каждую операцию. Отключение не отменяет разрешений токенов."
   ]
  ],
  "privacy": [

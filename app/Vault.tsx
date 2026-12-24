@@ -1,3 +1,4 @@
+import { shared, endShared, type Signer } from "./sharedSession";
 import { useBackdrop } from "./useBackdrop";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -59,7 +60,7 @@ export default function VaultPanel({
   const waiting = useRef<Ask | null>(null);
 
   type Session = {
-    wallet: import("ethers").Wallet;
+    wallet: Signer;
     until: number;
     started: number;
   };
@@ -67,6 +68,7 @@ export default function VaultPanel({
     generation = useRef(0);
   const [seconds, tick] = useState(0);
   function lock() {
+    endShared();
     generation.current++;
     session.current = null;
     tick(0);
@@ -85,11 +87,11 @@ export default function VaultPanel({
     );
     return ms > 0 && ms <= idleMs ? Math.ceil(ms / 1000) : 0;
   }
-  function start(wallet: Session["wallet"]) {
+  function start(wallet: Signer, left = idleMs) {
     session.current = {
       wallet,
-      until: Date.now() + idleMs,
-      started: performance.now(),
+      until: Date.now() + left,
+      started: performance.now() - (idleMs - left),
     };
     tick(remaining());
   }
@@ -108,7 +110,11 @@ export default function VaultPanel({
     window.addEventListener("focus", update);
     window.addEventListener("pointerdown", update, true);
     window.addEventListener("keydown", update, true);
-    window.addEventListener("pagehide", lock);
+    function restorePage(e: PageTransitionEvent) {
+      if (e.persisted && session.current) location.reload();
+    }
+    window.addEventListener("pageshow", restorePage);
+    window.addEventListener("qs-session-ended", lock);
     window.addEventListener("pageshow", update);
     window.addEventListener("storage", storage);
     return () => {
@@ -119,7 +125,8 @@ export default function VaultPanel({
       window.removeEventListener("focus", update);
       window.removeEventListener("pointerdown", update, true);
       window.removeEventListener("keydown", update, true);
-      window.removeEventListener("pagehide", lock);
+      window.removeEventListener("pageshow", restorePage);
+      window.removeEventListener("qs-session-ended", lock);
       window.removeEventListener("pageshow", update);
       window.removeEventListener("storage", storage);
     };
@@ -129,6 +136,32 @@ export default function VaultPanel({
   useEffect(() => {
     try {
       sessionStorage.removeItem(sessionKey);
+      const v = readVault();
+      if (!v || internal || account || sessionStorage.getItem("qs-active"))
+        return;
+      let live = true;
+      const epoch = generation.current;
+      void (async () => {
+        const m = await import("./localWallet");
+        if (!live || internal || ref.current?.open) return;
+        const info = await shared(v);
+        if (
+          !info ||
+          !live ||
+          generation.current !== epoch ||
+          internal ||
+          ref.current?.open ||
+          m.current()?.json !== v.json ||
+          sessionStorage.getItem("qs-active")
+        )
+          return;
+        start(info.signer, info.remaining);
+        setInternalProvider(m.provider(v.address, prompt));
+        login(v.address);
+      })().catch(() => {});
+      return () => {
+        live = false;
+      };
     } catch {}
   }, []);
   const [visible, setVisible] = useState([false, false, false]);
@@ -254,6 +287,7 @@ export default function VaultPanel({
         )
           throw Error();
         localStorage.setItem(m.storeKey, JSON.stringify(updated));
+        endShared();
         open("changed", updated);
         return;
       }
@@ -345,7 +379,19 @@ export default function VaultPanel({
           );
         }
       }
-      start(wallet);
+      if (!("privateKey" in wallet)) throw Error();
+      const info = await shared(vault, wallet as import("ethers").Wallet).catch(
+        () => null,
+      );
+      if (
+        epoch !== generation.current ||
+        !ref.current?.open ||
+        m.current()?.json !== vault.json
+      ) {
+        endShared();
+        return;
+      }
+      start(info?.signer ?? wallet, info?.remaining);
       setInternalProvider(m.provider(wallet.address, prompt));
       close();
 

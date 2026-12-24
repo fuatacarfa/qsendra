@@ -26,7 +26,8 @@ async function call(method, params) {
       executablePath: "/usr/bin/chromium",
       args: ["--no-sandbox"],
     });
-    const p = await b.newPage({ viewport: { width: 390, height: 860 } });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 860 } });
+    const p = await ctx.newPage();
     p.setDefaultTimeout(25000);
     p.on("pageerror", (e) => console.log("page error", e.name));
     const secret = randomUUID().slice(0, 16),
@@ -225,6 +226,32 @@ async function call(method, params) {
       backup.address,
     );
     console.log("restore OK");
+    await p.waitForTimeout(2100);
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector(".transfer");
+    const other = await p.context().newPage();
+    await other.route("**/*", (r) =>
+      r
+        .request()
+        .url()
+        .startsWith(base + "/")
+        ? r.continue()
+        : r.abort(),
+    );
+    await other.goto(base);
+    await other.waitForSelector(".transfer");
+    await reviewAgain();
+    assert.equal(await p.locator(".vault .passwordBox").count(), 0);
+    assert.equal(broadcasts, 2);
+    await other.click(".account");
+    await other.click('dialog[open] button.outline:has-text("Qsendra Wallet")');
+    assert(!/15:00|14:59/.test(await other.innerText(".vaultSession")));
+    await other.click(".vaultSession button");
+    await other.waitForSelector(".startActions");
+    await locked();
+    await other.close();
+    await unlockAgain();
+    console.log("Reload, second tab and global lock OK");
     await p.clock.install();
     await reviewAgain();
     await p.clock.fastForward(800000);
@@ -242,8 +269,7 @@ async function call(method, params) {
       backup.address,
     );
     await p.reload({ waitUntil: "networkidle" });
-    await locked();
-    await unlockAgain();
+    await p.waitForSelector(".transfer");
     await click(".account");
     await p.waitForSelector(".fundWallet");
     assert.equal(
@@ -314,6 +340,9 @@ async function call(method, params) {
         () => !!JSON.parse(localStorage.getItem("qsendra-testnet-v1")).device,
       );
       await p.reload({ waitUntil: "networkidle" });
+      await p.waitForSelector(".transfer");
+      await click(".account");
+      await click(".endSession");
       await locked();
       await click(".startActions .primary");
       await click(".unlockChoice");

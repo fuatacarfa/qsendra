@@ -1,4 +1,5 @@
 "use client";
+import { endShared } from "./sharedSession";
 import { useBackdrop } from "./useBackdrop";
 import { prepare, report, resumeReports } from "./report";
 import Language, { useLanguage } from "./Language";
@@ -209,6 +210,7 @@ export default function Home() {
           if (!demo)
             try {
               if (!a) {
+                if (internal) endShared();
                 setInternalProvider(null);
                 const active = injected() as
                   (Injected & { end?: () => void }) | undefined;
@@ -1637,7 +1639,9 @@ function Dashboard({
             )}
             {internal && (
               <small className="lockHint">
-                {tr("Locks after 15 minutes or on reload.")}
+                {tr(
+                  "Locks 15 minutes after unlocking. Refreshing does not reset the timer.",
+                )}
               </small>
             )}
             <div className="walletShortcuts">

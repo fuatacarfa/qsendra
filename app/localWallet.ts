@@ -119,7 +119,10 @@ export type Review = {
   summary: string;
   permission: boolean;
   fee: string;
-  sign: (w: Wallet, authorized: () => boolean) => Promise<string>;
+  sign: (
+    w: Pick<Wallet, "address" | "signTransaction">,
+    authorized: () => boolean,
+  ) => Promise<string>;
 };
 const reject = () => Object.assign(Error("Request cancelled."), { code: 4001 });
 export function provider(
@@ -155,127 +158,7 @@ export function provider(
         (await call("eth_chainId")) !== chain
       )
         throw reject();
-      let permission = false;
-      let summary = formatEther(value) + " tQMS";
-      if (data !== "0x") {
-        const parsed = abi.parseTransaction({ data, value });
-        if (!parsed) throw reject();
-        const args = parsed.args;
-        if (parsed.name === "deposit" || parsed.name === "withdraw") {
-          const wrap = parsed.name === "deposit";
-          if (
-            to !== tokens.WQMS ||
-            (wrap ? !value : value !== BigInt(0) || !args[0]) ||
-            abi.encodeFunctionData(parsed.name, args) !== data
-          )
-            throw reject();
-          summary =
-            formatUnits(wrap ? value : args[0], 18) +
-            (wrap ? " tQMS → WQMS" : " WQMS → tQMS");
-        } else if (parsed.name === "approve") {
-          const lp = Object.keys(pools).find((k) => pools[k] === to);
-          const symbol = lp
-            ? lp + " LP"
-            : Object.keys(tokens).find((t) => t !== "tQMS" && tokens[t] === to);
-          if (
-            !symbol ||
-            args[0] !== router ||
-            value !== BigInt(0) ||
-            args[1] <= BigInt(0) ||
-            args[1] >= BigInt(1) << BigInt(192)
-          )
-            throw reject();
-          permission = true;
-          summary =
-            "Qwap · " +
-            formatUnits(args[1], lp ? 18 : decimals(symbol)) +
-            " " +
-            symbol +
-            " → " +
-            router;
-        } else {
-          if (
-            to !== router ||
-            args[args.length - 2] !== address ||
-            ![
-              "removeLiquidity",
-              "removeLiquidityETH",
-              "addLiquidityETH",
-              "addLiquidity",
-              "swapExactETHForTokens",
-              "swapExactTokensForETH",
-              "swapExactTokensForTokens",
-            ].includes(parsed.name)
-          )
-            throw reject();
-          const token = (a: string) => {
-            const key = Object.keys(tokens).find(
-              (k) => k !== "tQMS" && tokens[k] === a,
-            );
-            if (!key) throw reject();
-            return key;
-          };
-          const units = (n: bigint, a: string) =>
-            formatUnits(n, decimals(a)) + " " + a;
-          const native = "tQMS";
-          if (parsed.name.startsWith("removeLiquidity")) {
-            const nativePair = parsed.name === "removeLiquidityETH",
-              i = nativePair ? 1 : 2;
-            const a = token(args[0]),
-              b = nativePair ? native : token(args[1]);
-            if (
-              value ||
-              !poolFor(a, b) ||
-              !args[i] ||
-              !args[i + 1] ||
-              !args[i + 2] ||
-              Number(args[i + 3 + 1]) <= Date.now() / 1000
-            )
-              throw reject();
-            summary =
-              "Qwap · " +
-              formatUnits(args[i], 18) +
-              " LP → Min. " +
-              units(args[i + 1], a) +
-              " + " +
-              units(args[i + 2], b);
-          } else if (parsed.name === "addLiquidityETH") {
-            if (!value) throw reject();
-            summary =
-              "Qwap · LP · " +
-              units(value, native) +
-              " + " +
-              units(args[1], token(args[0]));
-          } else if (parsed.name === "addLiquidity") {
-            if (value) throw reject();
-            summary =
-              "Qwap · LP · " +
-              units(args[2], token(args[0])) +
-              " + " +
-              units(args[3], token(args[1]));
-          } else {
-            const path = args[args.length - 3].map(token);
-            const eth = parsed.name === "swapExactETHForTokens";
-            if (eth && path[0] === "WQMS") path[0] = native;
-            if (
-              parsed.name === "swapExactTokensForETH" &&
-              path[path.length - 1] === "WQMS"
-            )
-              path[path.length - 1] = native;
-            if (
-              eth !== !!value ||
-              (eth && path[0] !== native) ||
-              path.length < 2
-            )
-              throw reject();
-            summary =
-              "Qwap · " +
-              units(eth ? value : args[0], path[0]) +
-              " → Min. " +
-              units(args[args.length - 4], path[path.length - 1]);
-          }
-        }
-      } else if (value <= BigInt(0)) throw reject();
+      const { permission, summary } = checkIntent(address, to, data, value);
       const [price, gas, n] = await Promise.all([
         call("eth_gasPrice"),
         call("eth_estimateGas", [req]),
@@ -333,4 +216,131 @@ export function provider(
       pending = false;
     }
   };
+}
+
+// Recheck transaction semantics in the shared signer as well as before review.
+export function checkIntent(
+  address: string,
+  to: string,
+  data: string,
+  value: bigint,
+) {
+  let permission = false;
+  let summary = formatEther(value) + " tQMS";
+  if (data !== "0x") {
+    const parsed = abi.parseTransaction({ data, value });
+    if (!parsed) throw reject();
+    const args = parsed.args;
+    if (parsed.name === "deposit" || parsed.name === "withdraw") {
+      const wrap = parsed.name === "deposit";
+      if (
+        to !== tokens.WQMS ||
+        (wrap ? !value : value !== BigInt(0) || !args[0]) ||
+        abi.encodeFunctionData(parsed.name, args) !== data
+      )
+        throw reject();
+      summary =
+        formatUnits(wrap ? value : args[0], 18) +
+        (wrap ? " tQMS → WQMS" : " WQMS → tQMS");
+    } else if (parsed.name === "approve") {
+      const lp = Object.keys(pools).find((k) => pools[k] === to);
+      const symbol = lp
+        ? lp + " LP"
+        : Object.keys(tokens).find((t) => t !== "tQMS" && tokens[t] === to);
+      if (
+        !symbol ||
+        args[0] !== router ||
+        value !== BigInt(0) ||
+        args[1] <= BigInt(0) ||
+        args[1] >= BigInt(1) << BigInt(192)
+      )
+        throw reject();
+      permission = true;
+      summary =
+        "Qwap · " +
+        formatUnits(args[1], lp ? 18 : decimals(symbol)) +
+        " " +
+        symbol +
+        " → " +
+        router;
+    } else {
+      if (
+        to !== router ||
+        args[args.length - 2] !== address ||
+        ![
+          "removeLiquidity",
+          "removeLiquidityETH",
+          "addLiquidityETH",
+          "addLiquidity",
+          "swapExactETHForTokens",
+          "swapExactTokensForETH",
+          "swapExactTokensForTokens",
+        ].includes(parsed.name)
+      )
+        throw reject();
+      const token = (a: string) => {
+        const key = Object.keys(tokens).find(
+          (k) => k !== "tQMS" && tokens[k] === a,
+        );
+        if (!key) throw reject();
+        return key;
+      };
+      const units = (n: bigint, a: string) =>
+        formatUnits(n, decimals(a)) + " " + a;
+      const native = "tQMS";
+      if (parsed.name.startsWith("removeLiquidity")) {
+        const nativePair = parsed.name === "removeLiquidityETH",
+          i = nativePair ? 1 : 2;
+        const a = token(args[0]),
+          b = nativePair ? native : token(args[1]);
+        if (
+          value ||
+          !poolFor(a, b) ||
+          !args[i] ||
+          !args[i + 1] ||
+          !args[i + 2] ||
+          Number(args[i + 3 + 1]) <= Date.now() / 1000
+        )
+          throw reject();
+        summary =
+          "Qwap · " +
+          formatUnits(args[i], 18) +
+          " LP → Min. " +
+          units(args[i + 1], a) +
+          " + " +
+          units(args[i + 2], b);
+      } else if (parsed.name === "addLiquidityETH") {
+        if (!value) throw reject();
+        summary =
+          "Qwap · LP · " +
+          units(value, native) +
+          " + " +
+          units(args[1], token(args[0]));
+      } else if (parsed.name === "addLiquidity") {
+        if (value) throw reject();
+        summary =
+          "Qwap · LP · " +
+          units(args[2], token(args[0])) +
+          " + " +
+          units(args[3], token(args[1]));
+      } else {
+        const path = args[args.length - 3].map(token);
+        const eth = parsed.name === "swapExactETHForTokens";
+        if (eth && path[0] === "WQMS") path[0] = native;
+        if (
+          parsed.name === "swapExactTokensForETH" &&
+          path[path.length - 1] === "WQMS"
+        )
+          path[path.length - 1] = native;
+        if (eth !== !!value || (eth && path[0] !== native) || path.length < 2)
+          throw reject();
+        summary =
+          "Qwap · " +
+          units(eth ? value : args[0], path[0]) +
+          " → Min. " +
+          units(args[args.length - 4], path[path.length - 1]);
+      }
+    }
+  } else if (value <= BigInt(0)) throw reject();
+  return { permission, summary };
 }

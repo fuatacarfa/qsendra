@@ -106,3 +106,10 @@ fs.writeFileSync(
     boot.replaceAll("</script", "<\\/script") +
     "</script></body></html>",
 );
+
+buildSync({
+  entryPoints: ["app/session-worker.js"],
+  define: { "process.env.QSENDRA_DEMO": "undefined" },
+  outfile: "public/qs-assets/session-v1.js",
+  bundle: true, minify: true, platform: "browser",target:"es2020",
+});

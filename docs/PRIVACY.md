@@ -6,7 +6,7 @@ The testnet interface stores contacts, outgoing transactions and preferences in 
 The testnet tab remembers the selected public address in session storage (qs-active) to recheck existing wallet permissions on reload. Disconnect clears this entry.
 
 Qsendra Wallet keeps its encrypted testnet keystore in local browser storage. Optional passkey support stores a credential ID and a separately encrypted copy. No password, private key or backup is sent to the RPC. Public RPC requests include transaction parameters, addresses and signed transactions. A downloaded backup stays on the device until removed. Clearing browser data removes the local keystore. Preserve a separate password and backup first.
-The local wallet never resumes its account view from browser storage. Reloading, manually locking or reaching the fixed 15-minute deadline clears the view and signing access. The encrypted wallet remains on the device.
+The local wallet never resumes its account view from browser storage. A SharedWorker keeps the signer in memory across same-origin tabs and reloads when supported. Closing the last tab can leave a brief browser-managed grace period. Use Lock now to end access on all connected tabs. The original 15-minute deadline never extends. The encrypted wallet remains on the device.
 
 ## Testnet analytics
 
@@ -21,6 +21,6 @@ Run `node analytics-test.cjs` for isolated verification tests. Production requir
 ### Dashboard caching
 
 The server privately caches blocks of up to 500 event paths. Both UTC summaries share a compact snapshot with the first 15 public rows per window. Each instance caches up to 64 additional public pages by snapshot time. A confirmed write invalidates it. The next read rebuilds both windows. The cache key rolls over at UTC midnight and the shared caches have a six-hour fallback refresh. Use days=7 or days=30 with an optional positive page number. Each response includes up to 15 public transactions. The CDN may serve the public response for 10 seconds. Visible dashboards check every 15 seconds. Network failures, confirmation delays and hosting limits can delay updates. Blob writes, cache fills, queue recovery and requests still count toward service quotas.
-Signing uses a decrypted wallet in tab memory for at most 15 minutes after authentication. Every transaction requires a separate confirmation. Reloading, leaving the page or manually locking clears signing access. Downloading an existing backup requires the password.
+Signing uses a decrypted wallet in browser memory for at most 15 minutes after authentication. Every transaction requires a separate confirmation. Losing the shared worker ends shared signing access. Without SharedWorker support, reloading requires a fresh unlock. Downloading an existing backup requires the password.
 
 If enabled, choosing WalletConnect starts a third-party relay session. The relay sees network metadata. Only share the pairing QR or URI with your own wallet. Opening a payment in MetaMask passes the validated public recipient and optional amount to MetaMask.

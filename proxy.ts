@@ -12,6 +12,7 @@ export function proxy(req: NextRequest) {
     "form-action 'none'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
+    "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "script-src 'self' 'nonce-" + nonce + "'" + (dev ? " 'unsafe-eval'" : ""),
     "connect-src 'self' https://rpc.testnet.qms.finance https://testnet.qmsscan.io" +
