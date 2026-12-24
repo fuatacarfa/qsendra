@@ -102,6 +102,7 @@ export default function Analytics() {
     "Liquidity deposits",
     "Token approvals",
     "Liquidity withdrawals",
+    "tQMS ↔ WQMS",
   ].map(tr);
   const amount = (wei: string) => {
     const n = Number(formatEther(wei));
@@ -217,25 +218,37 @@ export default function Analytics() {
             <div className="paGrid">
               <div>
                 <h2>{tr("Daily transactions")}</h2>
-                <div className="paBars">
-                  {!data.total && (
-                    <p>{tr("No confirmed transactions in this period.")}</p>
-                  )}
-                  {data.daily.map((n, i) => (
-                    <div
-                      key={i}
-                      title={fmt(data.start + i * day) + " · " + n}
-                      style={{
-                        height: (100 * n) / Math.max(...data.daily, 1) + "%",
-                      }}
-                    >
-                      {!!n && <small>{n}</small>}
+                <div className="chartWindow" dir="rtl">
+                  <div
+                    dir="ltr"
+                    style={{
+                      minWidth:
+                        data.daily.length *
+                        (String(Math.max(...data.daily)).length * 7 + 5),
+                    }}
+                  >
+                    <div className="paBars">
+                      {!data.total && (
+                        <p>{tr("No confirmed transactions in this period.")}</p>
+                      )}
+                      {data.daily.map((n, i) => (
+                        <div
+                          key={i}
+                          title={fmt(data.start + i * day) + " · " + n}
+                          style={{
+                            height:
+                              (100 * n) / Math.max(...data.daily, 1) + "%",
+                          }}
+                        >
+                          {!!n && <small>{n}</small>}
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                <div className="paRow">
-                  <span>{fmt(data.start)}</span>
-                  <span>{fmt(data.now)}</span>
+                    <div className="paRow">
+                      <span>{fmt(data.start)}</span>
+                      <span>{fmt(data.now)}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div>

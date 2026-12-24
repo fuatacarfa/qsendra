@@ -1,6 +1,7 @@
-import { useState, useRef } from "react";
+import { estimateUSD } from "./valuation";
+import { useState, useRef, useEffect } from "react";
 import { formatUnits } from "ethers";
-import { ChevronRight, X } from "lucide-react";
+import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { useLanguage } from "./Language";
 import { TokenIcon } from "./Markets";
 import { display } from "./Activity";
@@ -19,20 +20,25 @@ import { prepare, report } from "./report";
 
 export default function Portfolio({
   account,
+  lastMarket,
   hidden,
+  toggle,
   blocked,
   record,
   stop,
   done,
 }: {
   account: string;
+  lastMarket: string;
   hidden: boolean;
+  toggle: () => void;
   blocked: boolean;
   record: (t: Tx) => void;
   stop: () => void;
   done: (hash: string) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [usd, setUsd] = useState<number | null>(null);
+  const panel = useRef<HTMLElement>(null);
   const { lang, tr } = useLanguage();
   const [balances, setBalances] = useState<bigint[]>([]),
     [positions, setPositions] = useState<Position[]>([]),
@@ -50,12 +56,15 @@ export default function Portfolio({
     if (e.code === 4100) stop();
     msg(e.code === 4001 ? "Cancelled" : "Unable to refresh. Try again.");
   }
+  useEffect(() => {
+    if (!blocked && !pending && !busy && !review) void open();
+  }, [account, blocked, lastMarket]);
   async function open() {
-    dialog.current?.showModal();
-    if (pending || busy) return;
+    if (blocked) return;
     set(undefined);
     setBusy(true);
     msg("");
+    setUsd(null);
     setBalances([]);
     setPositions([]);
     try {
@@ -70,9 +79,17 @@ export default function Portfolio({
       if (data.some((r) => r.status === "rejected"))
         msg("Unable to refresh. Try again.");
       const funds = await Promise.all(
-        [0, 2].map((i) => walletFunds(account, assets.slice(i, i + 2))),
+        [0, 2, 4].map((i) => walletFunds(account, assets.slice(i, i + 2))),
       );
-      setBalances(funds.flatMap((f) => f.raw));
+      const raw = funds.flatMap((f) => f.raw);
+      setBalances(raw);
+      if (data.every((r) => r.status === "fulfilled"))
+        setUsd(
+          estimateUSD(
+            raw,
+            data.map((r) => r.value),
+          ),
+        );
     } catch (e) {
       error(e);
     } finally {
@@ -136,7 +153,7 @@ export default function Portfolio({
     setBusy(true);
     msg("Pending");
     try {
-      for (let i = 0; i < 20 && dialog.current; i++) {
+      for (let i = 0; i < 20 && panel.current; i++) {
         await check(account);
         const r = await request("eth_getTransactionReceipt", [hash]);
         if (
@@ -148,7 +165,6 @@ export default function Portfolio({
           else if (isApproval)
             msg("Approval confirmed. Review the transaction again.");
           else {
-            dialog.current?.close();
             done(hash);
           }
           return;
@@ -162,29 +178,51 @@ export default function Portfolio({
     }
   }
   return (
-    <>
-      <button className="assetOpen" disabled={blocked} onClick={open}>
-        {tr("My assets")} <ChevronRight />
-      </button>
-      <dialog
-        className="assetSheet"
-        ref={dialog}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
-        }}
-      >
-        <section>
-          <h2>
-            {tr(review ? "Remove liquidity" : "My assets")}
-            <button
-              aria-label={tr("Close")}
-              onClick={() => dialog.current?.close()}
-            >
-              <X />
-            </button>
-          </h2>
-          {!review ? (
-            <>
+    <section
+      ref={panel}
+      className={"assetSheet" + (review ? " reviewing" : "")}
+    >
+      <section>
+        <h2>
+          {tr(review ? "Remove liquidity" : "Portfolio")}
+          {!review && (
+            <span className="flex">
+              <button aria-label={tr("Available balance")} onClick={toggle}>
+                {hidden ? <EyeOff /> : <Eye />}
+              </button>
+              <button
+                aria-label={tr("Refresh")}
+                onClick={open}
+                disabled={busy || blocked || !!pending}
+              >
+                <RefreshCw />
+              </button>
+            </span>
+          )}
+        </h2>
+        {!review ? (
+          <>
+            <div className="portfolioUSD">
+              <span>{tr("Estimated total")} · USD</span>
+              <strong>
+                {hidden
+                  ? "••••"
+                  : usd === null
+                    ? "—"
+                    : usd > 0 && usd < 0.01
+                      ? "< $0.01"
+                      : usd.toLocaleString(lang, {
+                          style: "currency",
+                          currency: "USD",
+                          currencyDisplay: "narrowSymbol",
+                        })}
+              </strong>
+              <small>
+                {demo ? tr("Simulation") : "QMS Testnet"} ·{" "}
+                {tr("Including liquidity positions")}
+              </small>
+            </div>
+            <div className="portfolioList">
               {assets.map((s, i) => (
                 <div className="assetLine" key={s}>
                   <TokenIcon symbol={s} />
@@ -192,7 +230,9 @@ export default function Portfolio({
                   <b>{balances[i] != null ? fmt(balances[i], s) : "—"}</b>
                 </div>
               ))}
-              <h3>{tr("My positions")}</h3>
+            </div>
+            <h3>{tr("My positions")}</h3>
+            <div className="positionList">
               {!positions.length && !busy && !message && (
                 <small>{tr("No positions")}</small>
               )}
@@ -232,62 +272,66 @@ export default function Portfolio({
                   )}
                 </article>
               ))}
-            </>
-          ) : (
-            <>
-              <b>
-                {review.p.pair.join(" / ")} · {fmt(review.n, "tQMS")} LP
-              </b>
-              {review.p.pair.map((s, i) => (
-                <article key={s}>
-                  {fmt(review.q.outputs[i], s)} {s}
-                  <br />
-                  <small>
-                    Min. {fmt(review.q.limits[i], s)} {s}
-                  </small>
-                </article>
-              ))}
-              <p>Qwap · {tr("Slippage")} 0.5%</p>
-              <small>{router}</small>
-              <p>
-                {tr("Network fee")} ≈ {review.q.fee} tQMS
-              </p>
-              <button
-                className="primary"
-                disabled={busy || blocked || hidden}
-                onClick={confirm}
+            </div>
+          </>
+        ) : (
+          <>
+            <b>
+              {review.p.pair.join(" / ")} · {fmt(review.n, "tQMS")} LP
+            </b>
+            {review.p.pair.map((s, i) => (
+              <article key={s}>
+                {fmt(review.q.outputs[i], s)} {s}
+                <br />
+                <small>
+                  Min. {fmt(review.q.limits[i], s)} {s}
+                </small>
+              </article>
+            ))}
+            <p>Qwap · {tr("Slippage")} 0.5%</p>
+            <small>{router}</small>
+            <p>
+              {tr("Network fee")} ≈ {review.q.fee} tQMS
+            </p>
+            <button
+              className="primary"
+              disabled={busy || blocked || hidden}
+              onClick={confirm}
+            >
+              {review.q.approval
+                ? tr("Token approval") + " · LP"
+                : tr("Confirm in wallet")}
+            </button>
+            <button
+              className="portfolioBack"
+              onClick={() => set(undefined)}
+              disabled={busy}
+            >
+              {tr("Back")}
+            </button>
+          </>
+        )}
+        <p role="status">{message ? tr(message) : busy ? "…" : ""}</p>
+        {pending && (
+          <>
+            {!demo && (
+              <a
+                href={explorer + "/tx/" + pending}
+                target="_blank"
+                rel="noreferrer"
               >
-                {review.q.approval
-                  ? tr("Token approval") + " · LP"
-                  : tr("Confirm in wallet")}
-              </button>
-              <button onClick={() => set(undefined)} disabled={busy}>
-                {tr("Back")}
-              </button>
-            </>
-          )}
-          <p role="status">{message ? tr(message) : busy ? "…" : ""}</p>
-          {pending && (
-            <>
-              {!demo && (
-                <a
-                  href={explorer + "/tx/" + pending}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {tr("View on explorer")}
-                </a>
-              )}
-              <button
-                disabled={busy}
-                onClick={() => poll(pending, approval.current)}
-              >
-                {tr("Refresh")}
-              </button>
-            </>
-          )}
-        </section>
-      </dialog>
-    </>
+                {tr("View on explorer")}
+              </a>
+            )}
+            <button
+              disabled={busy}
+              onClick={() => poll(pending, approval.current)}
+            >
+              {tr("Refresh")}
+            </button>
+          </>
+        )}
+      </section>
+    </section>
   );
 }

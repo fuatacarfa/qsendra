@@ -26,7 +26,7 @@ const config = {
     contents: `
 import {createRoot} from 'react-dom/client'
 import {marketRead,marketWrite} from './simulation-market'
-globalThis.simIcons=${JSON.stringify(Object.fromEntries(['USDT','USDC','WBTC'].map(t=>[t,'data:image/png;base64,'+fs.readFileSync('public/tokens/'+t+'.png').toString('base64')])))}
+globalThis.simIcons=${JSON.stringify(Object.fromEntries(['tQMS','USDT','USDC','WBTC','WETH','WQMS'].map(t=>[t,'data:image/png;base64,'+fs.readFileSync('public/tokens/'+t+'.png').toString('base64')])))}
 import App from './app/page'
 import {parseEther} from 'ethers'
 const account='0x71f2'+'a'.repeat(32)+'8a42'

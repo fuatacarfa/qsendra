@@ -11,6 +11,7 @@ import {
   preview,
   reserves,
   assets,
+  tokens,
   plan,
   router,
   poolFor,
@@ -19,9 +20,7 @@ import {
 import { type Tx, demo, request, check, explorer, short } from "./payments";
 import { Layers } from "lucide-react";
 export function TokenIcon({ symbol }: { symbol: string }) {
-  return symbol === "tQMS" ? (
-    <QmsMark />
-  ) : (
+  return (
     <img
       src={
         demo
@@ -128,6 +127,8 @@ export default function Markets({
       clearTimeout(timer);
     };
   }, [pending, blocked, account, approvalStep, receiptKey]);
+  const wrapping = !pool && tokens[pair[0]] === tokens[pair[1]],
+    target = wrapping ? tokens.WQMS : router;
   const missing = pool && !poolFor(pair[0], pair[1]);
 
   const [visible, display] = useState(false),
@@ -240,7 +241,7 @@ export default function Markets({
         record({
           hash,
           from: account,
-          to: router,
+          to: quote.tx.to,
           amount: values[0],
           time: Date.now(),
           status: "Pending",
@@ -489,28 +490,32 @@ export default function Markets({
               <span>{tr("Simulation")}</span>
             ) : (
               <a
-                href={explorer + "/address/" + router}
+                href={explorer + "/address/" + target}
                 target="_blank"
                 rel="noreferrer"
               >
-                Qwap ↗ {short(router)}
+                {wrapping ? "WQMS" : "Qwap"} ↗ {short(target)}
               </a>
             )}
-            <span>
-              {tr("Slippage")}{" "}
-              <select
-                aria-label={tr("Slippage")}
-                value={bps}
-                disabled={busy || !!pending || !!quote}
-                onChange={(e) => setBps(+e.target.value)}
-              >
-                {[10, 50, 100].map((n) => (
-                  <option value={n} key={n}>
-                    {(n / 100).toLocaleString(lang)}%
-                  </option>
-                ))}
-              </select>
-            </span>
+            {wrapping ? (
+              <span>1 : 1</span>
+            ) : (
+              <span>
+                {tr("Slippage")}{" "}
+                <select
+                  aria-label={tr("Slippage")}
+                  value={bps}
+                  disabled={busy || !!pending || !!quote}
+                  onChange={(e) => setBps(+e.target.value)}
+                >
+                  {[10, 50, 100].map((n) => (
+                    <option value={n} key={n}>
+                      {(n / 100).toLocaleString(lang)}%
+                    </option>
+                  ))}
+                </select>
+              </span>
+            )}
           </div>
           {quote && (
             <>

@@ -3,6 +3,7 @@ import { prepare, report, resumeReports } from "./report";
 import Language, { useLanguage } from "./Language";
 import VaultPanel from "./Vault";
 import { internal, setInternalProvider } from "./payments";
+import Quantum from "./Quantum";
 import Portfolio from "./Portfolio";
 import Markets from "./Markets";
 import Receipt from "./Receipt";
@@ -924,11 +925,16 @@ function Dashboard({
         </button>
         {account && (
           <nav>
-            {["Overview", "Activity", "Contacts"].map((n) => (
+            {["Overview", "Activity", "Contacts", "Portfolio"].map((n) => (
               <button
+                data-page={n}
                 className={page === n ? "active" : ""}
                 key={n}
-                onClick={() => go(n)}
+                onClick={() => {
+                  if (msg === "Simulation complete" || msg === "Confirmed")
+                    say("");
+                  go(n);
+                }}
               >
                 {tr(n)}
               </button>
@@ -987,18 +993,7 @@ function Dashboard({
             {account ? (
               <section style={{ alignSelf: "start" }}>
                 <div className="card">
-                  <svg viewBox="0 0 400 400" aria-hidden>
-                    {Array.from({ length: 86 }, (_, i) => (
-                      <ellipse
-                        key={i}
-                        cx={268 - i * 0.62}
-                        cy={200}
-                        rx={177 - i * 0.6}
-                        ry={55 + i * 1.1}
-                        transform={"rotate(" + i * 2.1 + " 235 200)"}
-                      />
-                    ))}
-                  </svg>
+                  <Quantum />
                   <b className="sig">
                     <Wordmark symbol />
                   </b>
@@ -1041,15 +1036,6 @@ function Dashboard({
                     {tr("Payment link")}
                   </button>
                 </div>
-                <Portfolio
-                  key={account}
-                  account={account}
-                  hidden={hidden}
-                  blocked={blocked || busy}
-                  stop={() => blockWallet(true)}
-                  record={record}
-                  done={done}
-                />
               </section>
             ) : (
               <section className="hero intro">
@@ -1089,18 +1075,7 @@ function Dashboard({
                 </div>
                 <div className="showcase" aria-hidden="true">
                   <div className="card">
-                    <svg viewBox="0 0 400 400">
-                      {Array.from({ length: 72 }, (_, i) => (
-                        <ellipse
-                          key={i}
-                          cx={215}
-                          cy={200}
-                          rx={178}
-                          ry={48 + i * 1.35}
-                          transform={"rotate(" + i * 2.4 + " 216 200)"}
-                        />
-                      ))}
-                    </svg>
+                    <Quantum />
                     <span className="foil" aria-hidden="true">
                       <Wordmark symbol />
                     </span>
@@ -1292,7 +1267,20 @@ function Dashboard({
             )}
           </div>
         )}
-        {account && page !== "Contacts" && (
+        {account && page === "Portfolio" && (
+          <Portfolio
+            lastMarket={marketHash}
+            key={account}
+            account={account}
+            hidden={hidden}
+            toggle={() => hide(!hidden)}
+            blocked={blocked || busy}
+            stop={() => blockWallet(true)}
+            record={record}
+            done={done}
+          />
+        )}
+        {account && (page === "Overview" || page === "Activity") && (
           <Activity
             hidden={hidden}
             key={page}
@@ -1449,18 +1437,7 @@ function Dashboard({
         ) : modal === "Wallet" ? (
           <div className="walletPanel">
             <div className="card walletCard">
-              <svg viewBox="0 0 400 400" aria-hidden>
-                {Array.from({ length: 68 }, (_, i) => (
-                  <ellipse
-                    key={i}
-                    cx={245 - i * 0.45}
-                    cy={200}
-                    rx={162}
-                    ry={44 + i * 1.3}
-                    transform={"rotate(" + i * 2.6 + " 240 200)"}
-                  />
-                ))}
-              </svg>
+              <Quantum />
               <b className="sig">
                 <Wordmark symbol />
               </b>

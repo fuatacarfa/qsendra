@@ -4,22 +4,34 @@ export const router = "0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1";
 export const factory = "0x2654735749d263ae355565a448d75c7d4184646b";
 export const tokens: Record<string, string> = {
   tQMS: "0x9AA510295aC664A3d5A3182a3eFe959DE2B12c34",
+  WETH: "0x43D7c8434A5290a32C8725224870ad6f85132a31",
+  WQMS: "0x9AA510295aC664A3d5A3182a3eFe959DE2B12c34",
   USDC: "0xDd4D61DF875cc613E1372c78827a5F4C2741bf11",
   USDT: "0x5D1386fC130143F92511bC2D18124D3E414ed429",
   WBTC: "0x5eBfE302200a5b22E182a5C0D10444Fe44b2A678",
 };
 export const pools: Record<string, string> = {
+  "WETH-tQMS": "0xe9c81131E4165075aA6697869bE558450B2F35E7",
+  "WBTC-WETH": "0x459e79FB4b44b97504942BeeEE08f947b721C5Bd",
   "USDC-tQMS": "0x4B27678442acd1C273dbA99E250eFdc6FEEBdB10",
   "USDT-tQMS": "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
   "WBTC-tQMS": "0x88E0b9C54AA4B8C7EF85E4bfCB0A1931ae70BD25",
   "USDC-USDT": "0x4aE472f37d948a0B5Cb619868300e50217E31F10",
 };
-export const assets = Object.keys(tokens);
+export const assets = ["tQMS", "USDT", "WETH", "WBTC", "WQMS", "USDC"];
 export const decimals = (a: string) =>
-  a === "tQMS" ? 18 : a === "WBTC" ? 8 : 6;
-export const poolFor = (a: string, b: string) => pools[[a, b].sort().join("-")];
+  ["tQMS", "WQMS", "WETH"].includes(a) ? 18 : a === "WBTC" ? 8 : 6;
+export const poolFor = (a: string, b: string) =>
+  pools[
+    [a, b]
+      .map((s) => (s === "WQMS" ? "tQMS" : s))
+      .sort()
+      .join("-")
+  ];
 export const abi = new Interface(
   [
+    "deposit() payable",
+    "withdraw(uint256)",
     "totalSupply() returns(uint256)",
     "removeLiquidity(address,address,uint256,uint256,uint256,address,uint256)",
     "removeLiquidityETH(address,uint256,uint256,uint256,address,uint256)",
@@ -100,6 +112,20 @@ export async function preview(
     y = tokens[b],
     input = parseUnits(amount, decimals(a));
   if (input <= BigInt(0) || !x || !y || a === b) throw Error();
+  if (x === y) {
+    if (pool) throw Error();
+    return {
+      a,
+      b,
+      x,
+      y,
+      input,
+      output: input,
+      path: [x],
+      symbols: [a, b],
+      formatted: formatUnits(input, 18),
+    };
+  }
   const direct = poolFor(a, b);
   if (pool && !direct) throw Error();
   const symbols = direct ? [a, b] : [a, "tQMS", b],
@@ -151,6 +177,32 @@ export async function plan(
     pool,
   );
   const end = Math.floor(Date.now() / 1000) + 300;
+  if (x === y) {
+    const deposit = a === "tQMS";
+    const raw = deposit
+      ? BigInt(await request("eth_getBalance", [account, "latest"]))
+      : (await read(x, "balanceOf", [account]))[0];
+    if (input > raw) throw Error("balance");
+    const tx = {
+      from: account,
+      to: x,
+      value: deposit ? toQuantity(input) : "0x0",
+      data: deposit
+        ? abi.encodeFunctionData("deposit")
+        : abi.encodeFunctionData("withdraw", [input]),
+    };
+    const fee = await gasFee(tx);
+    return {
+      tx,
+      fee,
+      impact: 0,
+      approval: "",
+      route: symbols.join(" → "),
+      end,
+      output: formatUnits(input, 18),
+      minimum: formatUnits(input, 18) + " " + b,
+    };
+  }
   let to = router,
     value = BigInt(0),
     method = "",
@@ -299,6 +351,8 @@ export async function withdrawal(
 }
 
 const events = new Interface([
+  "event Deposit(address indexed dst,uint256 wad)",
+  "event Withdrawal(address indexed src,uint256 wad)",
   "event Swap(address indexed sender,uint256 amount0In,uint256 amount1In,uint256 amount0Out,uint256 amount1Out,address indexed to)",
   "event Mint(address indexed sender,uint256 amount0,uint256 amount1)",
   "event Burn(address indexed sender,uint256 amount0,uint256 amount1,address indexed to)",
@@ -307,6 +361,21 @@ export function settled(
   m: NonNullable<import("./payments").Tx["market"]>,
   logs: any[],
 ) {
+  if (
+    m.first !== m.second &&
+    tokens[m.first] === tokens.WQMS &&
+    tokens[m.second] === tokens.WQMS
+  ) {
+    for (const log of logs) {
+      if (log.address.toLowerCase() !== tokens.WQMS.toLowerCase()) continue;
+      const event = events.parseLog(log);
+      if (event?.name === (m.first === "tQMS" ? "Deposit" : "Withdrawal")) {
+        const amount = formatUnits(event.args[1], 18);
+        return { amount, market: { ...m, actual: true, quote: amount } };
+      }
+    }
+    return {};
+  }
   const swap = m.kind === "Swap",
     name = swap ? "Swap" : m.kind === "Liquidity" ? "Mint" : "Burn";
   const a = poolFor(m.first, m.second) ? m.first : "tQMS",

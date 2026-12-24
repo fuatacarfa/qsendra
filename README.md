@@ -18,15 +18,23 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 ## Wallet and markets
 
+Portfolio lists tQMS (native QMS on testnet), USDT, WETH, WBTC, WQMS and USDC. Token artwork comes from [Qwap Testnet](https://testnet.qwap.xyz/). Converting tQMS to WQMS or back uses the wrapper contract at a 1:1 ratio, plus network fees. Both forms share the same Qwap pools. Withdrawals from these pools return the native asset.
+
 These mobile screens use sample balances and pools in Simulation.
 
 | Wallet | Swap | Liquidity |
 | --- | --- | --- |
 | ![Wallet with sample address](docs/wallet.png) | ![Simulated tQMS swap](docs/swap.png) | ![Simulated liquidity contribution](docs/liquidity.png) |
 
+![Portfolio with simulated USD estimate](docs/portfolio.png)
+
+[Mobile portfolio](docs/portfolio390.png)
+
 ## Version 1.6.0
 
 Review a payment link before connecting. Save a QR invoice from Receive, star frequent recipients, and check the seven-day UTC chart in Activity. Swap review includes the route, rate, price impact including pool fees, estimated network fee and minimum output. Choose 0.1%, 0.5% or 1% slippage. Liquidity withdrawals use 0.5%. Install from a supported browser menu. Testnet operations require connectivity.
+
+Portfolio estimates include the underlying tokens in LP positions. Test USDT and USDC use a nominal $1 value. The native and wrapped QMS price uses combined stablecoin pool reserves. WETH and WBTC use their QMS pool ratios. These are indicative testnet values with no cash redemption. Simulation uses sample reserves.
 
 ## Activity
 
@@ -42,7 +50,7 @@ Activity combines native payments with swaps and liquidity deposits submitted th
 3. Download the PDF receipt. Check the simulation label, then open Activity and filter by Sent.
 4. Select Receive, enter an amount and save the QR. Demo requests use the reserved qsendra.invalid domain. Never send assets to example addresses.
 5. Try Swap or Liquidity. Simulated pools use sample reserves, a constant-product formula and an illustrative 0.3% swap fee. Approval and deposit are separate steps. No real tokens or LP shares are issued.
-6. Open My assets to see your tokens and pool shares. Select a percentage, approve LP spending if needed, then review and confirm removal separately.
+6. Open Portfolio next to Contacts to see your tokens and pool shares. Select a percentage, approve LP spending if needed, then review and confirm removal separately.
 7. Reload to discard the simulation. A downloaded file or copied link stays on your device.
 
 ## Languages

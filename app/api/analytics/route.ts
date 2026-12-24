@@ -36,6 +36,15 @@ function classify(tx: any) {
       ? 3
       : -1;
   }
+  if (tx.to.toLowerCase() === tokens.WQMS.toLowerCase()) {
+    const decoded = abi.parseTransaction({ data: tx.input });
+    if (
+      (decoded?.name === "deposit" && BigInt(tx.value) > BigInt(0)) ||
+      (decoded?.name === "withdraw" && decoded.args[0] > BigInt(0))
+    )
+      return 5;
+    return -1;
+  }
   if (tx.to.toLowerCase() !== router.toLowerCase())
     return tx.input === "0x" &&
       BigInt(tx.value) > BigInt(0) &&

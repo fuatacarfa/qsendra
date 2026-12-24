@@ -159,11 +159,22 @@ export function provider(
         const parsed = abi.parseTransaction({ data, value });
         if (!parsed) throw reject();
         const args = parsed.args;
-        if (parsed.name === "approve") {
+        if (parsed.name === "deposit" || parsed.name === "withdraw") {
+          const wrap = parsed.name === "deposit";
+          if (
+            to !== tokens.WQMS ||
+            (wrap ? !value : value !== BigInt(0) || !args[0]) ||
+            abi.encodeFunctionData(parsed.name, args) !== data
+          )
+            throw reject();
+          summary =
+            formatUnits(wrap ? value : args[0], 18) +
+            (wrap ? " tQMS → WQMS" : " WQMS → tQMS");
+        } else if (parsed.name === "approve") {
           const lp = Object.keys(pools).find((k) => pools[k] === to);
           const symbol = lp
             ? lp + " LP"
-            : Object.keys(tokens).find((t) => tokens[t] === to);
+            : Object.keys(tokens).find((t) => t !== "tQMS" && tokens[t] === to);
           if (
             !symbol ||
             args[0] !== router ||
@@ -196,7 +207,9 @@ export function provider(
           )
             throw reject();
           const token = (a: string) => {
-            const key = Object.keys(tokens).find((k) => tokens[k] === a);
+            const key = Object.keys(tokens).find(
+              (k) => k !== "tQMS" && tokens[k] === a,
+            );
             if (!key) throw reject();
             return key;
           };
@@ -241,6 +254,12 @@ export function provider(
           } else {
             const path = args[args.length - 3].map(token);
             const eth = parsed.name === "swapExactETHForTokens";
+            if (eth && path[0] === "WQMS") path[0] = native;
+            if (
+              parsed.name === "swapExactTokensForETH" &&
+              path[path.length - 1] === "WQMS"
+            )
+              path[path.length - 1] = native;
             if (
               eth !== !!value ||
               (eth && path[0] !== native) ||

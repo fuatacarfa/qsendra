@@ -80,14 +80,21 @@ const { chromium } = require("playwright"),
       await p.screenshot({ path: "docs/activity.png", fullPage: true });
     }
     await click("header nav button");
-    await click(".assetOpen");
+    await click('[data-page="Portfolio"]');
+    await click(".assetChoices button:last-child");
+    const back = await p.locator(".portfolioBack").boundingBox();
+    const approve = await p.locator(".assetSheet .primary").boundingBox();
+    assert(back.y - approve.y - approve.height >= 15);
+    if (process.env.REVIEW_CAPTURE)
+      await p.screenshot({ path: "/tmp/withdrawQ.png", fullPage: true });
+    await click(".portfolioBack");
     await click(".assetChoices button:last-child");
     await click(".assetSheet .primary");
     await p.waitForSelector(".assetSheet :text('Approval confirmed')");
     await click(".assetChoices button:last-child");
     await click(".assetSheet .primary");
-    await p.waitForSelector(".assetSheet", { state: "hidden" });
-    await click(".assetOpen");
+    await p.waitForSelector(".reviewing", { state: "hidden" });
+    await click('[data-page="Portfolio"]');
     await p.waitForSelector(".assetSheet :text('No positions')");
     assert.deepEqual(errors, []);
   } finally {

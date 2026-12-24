@@ -21,7 +21,7 @@ const { chromium } = require("playwright"),
     for (const code of ["tr", "es", "pt", "zh", "id", "ru", "en"]) {
       await page.click(".language summary");
       await page.click("button[lang=" + code + "]");
-      await page.click(".assetOpen");
+      await page.click('[data-page="Portfolio"]');
       await page.waitForSelector('.assetLine b:not(:text("—"))');
       if (code === "tr")
         assert.match(await page.innerText(".assetSheet"), /1\.248,50/);
@@ -30,7 +30,7 @@ const { chromium } = require("playwright"),
           .locator(".assetSheet")
           .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
       );
-      await page.keyboard.press("Escape");
+      await page.click('[data-page="Overview"]');
     }
     await page.click(".actions button:last-child");
     await page.fill("dialog[open] .request input", "1.23");

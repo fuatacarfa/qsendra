@@ -130,11 +130,18 @@ html:not([data-theme="dark"])
   margin: 0 0 20px;
   letter-spacing: -0.025em;
 }
+.paGrid > div {
+  min-width: 0;
+}
+.chartWindow {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
 .paBars {
   height: 166px;
   display: flex;
   position: relative;
-  align-items: end;
+  align-items: flex-end;
   justify-content: space-around;
   background: repeating-linear-gradient(
     0deg,
@@ -154,7 +161,10 @@ html:not([data-theme="dark"])
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 100%;
+  bottom: calc(100% + 4px);
+  white-space: nowrap;
+  overflow-wrap: normal;
+  width: max-content;
   font-size: 11px;
 }
 .paBars p {
@@ -223,9 +233,6 @@ html:not([data-theme="dark"])
   }
   .paRecent code {
     font-size: 11px;
-  }
-  .paBars small {
-    font-size: 8px;
   }
 }
 .paRecent {

@@ -923,9 +923,9 @@
     "Tahmini toplam",
     "Total estimado",
     "Total estimado",
-    "预计总额",
-    "Perkiraan total",
-    "Итого с комиссией"
+    "预估总值",
+    "Estimasi total",
+    "Оценочная стоимость"
   ],
   "Simulation only. No transaction will be broadcast.": [
     "Simülasyon. Ağa işlem gönderilmez.",
@@ -2190,5 +2190,21 @@
     "已确认的 QMS 测试网活动，不含模拟。",
     "Aktivitas QMS Testnet terkonfirmasi. Tanpa simulasi.",
     "Подтверждённые операции QMS Testnet без симуляции."
+  ],
+  "Portfolio": [
+    "Portföy",
+    "Portafolio",
+    "Portfólio",
+    "投资组合",
+    "Portofolio",
+    "Портфель"
+  ],
+  "Including liquidity positions": [
+    "Likidite pozisyonları dahil",
+    "Incluye posiciones de liquidez",
+    "Inclui posições de liquidez",
+    "含流动性仓位",
+    "Termasuk posisi likuiditas",
+    "С учётом позиций ликвидности"
   ]
 }

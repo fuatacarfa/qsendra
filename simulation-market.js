@@ -1,7 +1,8 @@
 // Bundled only by demo.cjs. No RPC transport, signing or persistence.
 import { abi, tokens, poolFor, decimals, assets, factory } from "./app/qwap";
 import { parseUnits } from "ethers";
-const symbol = (address) => assets.find((a) => tokens[a] === address);
+const symbol = (address) =>
+  assets.find((a) => a !== "tQMS" && tokens[a] === address);
 const shares = {},
   supply = {};
 const funds = {},
@@ -15,7 +16,7 @@ for (const a of assets) {
     pools[id] = {};
     shares[id] = 0n;
     supply[id] = 10n ** 24n;
-    for (const t of [a, b])
+    for (const t of [a, b].map((s) => (s === "tQMS" ? "WQMS" : s)))
       pools[id][t] = parseUnits(t === "WBTC" ? "10" : "1000000", decimals(t));
   }
 }
@@ -80,6 +81,15 @@ export function marketWrite(tx, native) {
   const { name, args } = abi.parseTransaction(tx);
   const fee = 21000000000000n;
   if (native < fee + BigInt(tx.value)) throw Error("balance");
+  if (name === "deposit") {
+    funds.WQMS += BigInt(tx.value);
+    return native - fee - BigInt(tx.value);
+  }
+  if (name === "withdraw") {
+    if (args[0] > funds.WQMS) throw Error();
+    funds.WQMS -= args[0];
+    return native - fee + args[0];
+  }
   if (name === "approve") {
     permissions[symbol(tx.to) || tx.to] = args[1];
     return native - fee;
@@ -93,7 +103,7 @@ export function marketWrite(tx, native) {
   if (name.startsWith("removeLiquidity")) {
     const eth = name === "removeLiquidityETH",
       a = symbol(args[0]),
-      b = eth ? "tQMS" : symbol(args[1]),
+      b = eth ? "WQMS" : symbol(args[1]),
       i = eth ? 1 : 2,
       id = poolFor(a, b),
       r = pools[id],
@@ -103,7 +113,7 @@ export function marketWrite(tx, native) {
       y = (r[b] * n) / supply[id];
     if (x < args[i + 1] || y < args[i + 2]) throw Error();
     next[a] += x;
-    next[b] += y;
+    next[eth ? "tQMS" : b] += y;
     r[a] -= x;
     r[b] -= y;
     shares[id] -= n;
@@ -112,11 +122,11 @@ export function marketWrite(tx, native) {
   } else if (name.startsWith("addLiquidity")) {
     const eth = name === "addLiquidityETH";
     const a = symbol(args[0]),
-      b = eth ? "tQMS" : symbol(args[1]);
+      b = eth ? "WQMS" : symbol(args[1]);
     const x = eth ? args[1] : args[2],
       y = eth ? BigInt(tx.value) : args[3];
     spend(a, x);
-    spend(b, y);
+    spend(eth ? "tQMS" : b, y);
     const r = pools[poolFor(a, b)];
     const id = poolFor(a, b),
       sx = (x * supply[id]) / r[a],
@@ -131,10 +141,11 @@ export function marketWrite(tx, native) {
     const eth = name === "swapExactETHForTokens";
     const path = args[eth ? 1 : 2],
       x = eth ? BigInt(tx.value) : args[0];
-    spend(symbol(path[0]), x);
+    spend(eth ? "tQMS" : symbol(path[0]), x);
     const out = swap(x, path).at(-1);
     if (out < args[eth ? 0 : 1]) throw Error("quote");
-    next[symbol(path.at(-1))] += out;
+    next[name === "swapExactTokensForETH" ? "tQMS" : symbol(path.at(-1))] +=
+      out;
     swap(x, path, true);
   }
   for (const a of assets) if (next[a] < funds[a]) permissions[a] = 0n;

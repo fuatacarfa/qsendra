@@ -29,7 +29,7 @@ export function aggregate(entries: Entry[], days: number, now: number) {
   );
   const rows = Array.from(unique.values()).sort((a, b) => b.time - a.time);
   const daily: number[] = Array(days).fill(0),
-    counts = [0,0,0,0,0];
+    counts = [0, 0, 0, 0, 0, 0];
   let volume = BigInt(0);
   for (const r of rows) {
     daily[Math.floor((r.time - start) / day)]++;

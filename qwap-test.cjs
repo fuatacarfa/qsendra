@@ -50,6 +50,15 @@ global.window = {
           if (l && !direct) continue;
           pair = direct ? [direct] : [poolFor(a, "tQMS"), poolFor("tQMS", b)];
           const { tx } = await plan(acc, [a, b], "0.01", l);
+          if (a !== b && mod.exports.tokens[a] === mod.exports.tokens[b]) {
+            assert.equal(tx.to, mod.exports.tokens.WQMS);
+            assert.equal(
+              tx.data.slice(0, 10),
+              a === "tQMS" ? "0xd0e30db0" : "0x2e1a7d4d",
+            );
+            n++;
+            continue;
+          }
           assert.equal(tx.to, router);
           assert.equal(
             tx.data.slice(0, 10),
