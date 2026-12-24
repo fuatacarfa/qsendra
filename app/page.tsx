@@ -926,10 +926,8 @@ function Dashboard({
               <QmsMark /> QMS Testnet
             </strong>
           )}
-          {demo ? (
+          {demo && (
             <strong aria-current="page">{tr("Simulation")}</strong>
-          ) : (
-            <a href="/demo">{tr("Simulation")}</a>
           )}
         </div>
         <Markets
@@ -1088,7 +1086,7 @@ function Dashboard({
                   </h1>
                   <p>
                     {tr(
-                      "Send and receive tQMS with a wallet address, payment link, or QR code.",
+                      "Send and receive tQMS, swap tokens, manage liquidity and track your portfolio.",
                     )}
                   </p>
                   <div className="startActions">
@@ -1375,46 +1373,62 @@ function Dashboard({
           </section>
         )}
       </main>
-      <footer>
-        <span>Qsendra · {demo ? tr("Simulation") : tr("Testnet only")}</span>
-        <a href={sitePath("/analytics")}>{tr("Analytics")}</a>
-        <a href={sitePath("/about")}>{tr("About")}</a>
-        <a href={sitePath("/security")}>{tr("Security")}</a>
-        <a href={sitePath("/privacy")}>{tr("Privacy")}</a>
-        <a href={sitePath("/docs")}>{tr("Docs")}</a>
-        <a href={sitePath("/roadmap")}>{tr("Roadmap")}</a>
-
-        <a href="https://github.com/fuatacarfa/qsendra">GitHub</a>
-        {demo && (
+      <footer className="siteFooter">
+        <div className="footBrand">
+          <div role="img" aria-label="Qsendra">
+            <Wordmark />
+          </div>
+          <small>
+            {demo ? tr("Simulation") : tr("Independent project · QMS Testnet")}
+          </small>
+        </div>
+        <div className="footGroup">
+          <h3>{tr("Project")}</h3>
+          <a href={sitePath("/about")}>{tr("About")}</a>
+          <a href={sitePath("/roadmap")}>{tr("Roadmap")}</a>
+          <a href={sitePath("/analytics")}>{tr("Analytics")}</a>
+        </div>
+        <div className="footGroup">
+          <h3>{tr("Resources")}</h3>
+          <a href={sitePath("/docs")}>{tr("Docs")}</a>
+          <a href={sitePath("/security")}>{tr("Security")}</a>
+          <a href={sitePath("/privacy")}>{tr("Privacy")}</a>
+        </div>
+        <div className="footGroup footTools">
+          <h3>{tr("Tools")}</h3>
+          {demo ? (
+            <>
+              <a className="walletEntry" href={sitePath("/#wallet")}>
+                {tr("Connect wallet")}
+              </a>
+              <button onClick={() => location.reload()}>
+                {tr("Restart demo")}
+              </button>
+            </>
+          ) : (
+            <>
+              <a
+                href="https://faucet.testnet.qms.finance"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {tr("Faucet ↗").replace("↗", "").trim()}{" "}
+                <Outbound aria-hidden />
+              </a>
+              <a href={explorer} target="_blank" rel="noopener noreferrer">
+                {tr("Explorer ↗").replace("↗", "").trim()}{" "}
+                <Outbound aria-hidden />
+              </a>
+            </>
+          )}
           <a
-            className="walletEntry"
-            href={
-              location.protocol === "file:"
-                ? "https://qsendra.vercel.app/#wallet"
-                : "/#wallet"
-            }
+            href="https://github.com/fuatacarfa/qsendra"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            {tr("Connect wallet")} <ArrowRight />
+            GitHub <Outbound aria-hidden />
           </a>
-        )}
-        {demo && (
-          <button onClick={() => location.reload()}>
-            {tr("Restart demo")}
-          </button>
-        )}
-        {account && (
-          <button onClick={() => refresh((x) => x + 1)}>{tr("Refresh")}</button>
-        )}
-        {!demo && (
-          <>
-            <a href="https://faucet.testnet.qms.finance" target="_blank">
-              {tr("Faucet ↗")}
-            </a>
-            <a href={explorer} target="_blank">
-              {tr("Explorer ↗")}
-            </a>
-          </>
-        )}
+        </div>
       </footer>
       {!demo && <VaultPanel login={login} account={account} />}
       {!modal && message}

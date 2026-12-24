@@ -15,7 +15,7 @@ const assert = require("node:assert/strict");
         await p
           .locator(".app")
           .evaluate((el) => getComputedStyle(el).backgroundColor),
-        dark ? "rgb(19, 21, 25)" : "rgb(243, 244, 246)",
+        dark ? "rgb(19, 21, 25)" : "rgb(233, 237, 242)",
       );
     };
     for (const width of [1440, 390]) {
@@ -24,19 +24,19 @@ const assert = require("node:assert/strict");
       await check(false);
       await p.getByTitle("Switch theme").click();
       await check(true);
-      await p.locator(".modeTabs a").click();
+      await p.locator("a.demoCTA").click();
       await p.waitForSelector(".card");
       await check(true);
       await p.reload();
       await check(true);
-      await p.locator(".switchWallet").click();
+      await p.locator(".modeTabs a").click();
       await p.waitForSelector(".hero");
       await check(true);
-      await p.locator(".modeTabs a").click();
+      await p.locator("a.demoCTA").click();
       await p.waitForSelector(".card");
       await p.getByTitle("Switch theme").click();
       await check(false);
-      await p.locator(".switchWallet").click();
+      await p.locator(".modeTabs a").click();
       await p.waitForSelector(".hero");
       await check(false);
       console.log(width, "theme round trip passed");

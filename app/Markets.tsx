@@ -198,6 +198,7 @@ export default function Markets({
       clearTimeout(timer);
     };
   }, [amount, pair, pool, account, active, missing, busy, quote, pending]);
+  const amounts = [amount, quote?.output ?? estimate];
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
     setEstimate("");
@@ -381,13 +382,31 @@ export default function Markets({
                       ? tr("Amount") + " " + (i + 1)
                       : tr(i ? "Receive" : "Send")}
                   </small>
-                  <div className="line">
+                  <div
+                    className={
+                      "line assetValue" +
+                      (amounts[i].length > 10 ? " extended" : "") +
+                      (amounts[i].length > 19 ? " stacked" : "")
+                    }
+                  >
                     <input
+                      style={
+                        amounts[i].length > 10
+                          ? {
+                              fontSize:
+                                "clamp(16px, calc((100cqi - " +
+                                (amounts[i].length > 19 ? 0 : 139) +
+                                "px) / " +
+                                amounts[i].length * 0.675 +
+                                "), 26px)",
+                            }
+                          : undefined
+                      }
                       aria-label={a + " " + tr("Amount")}
                       inputMode="decimal"
                       placeholder={i ? "—" : "0.00"}
                       readOnly={i === 1}
-                      value={i === 0 ? amount : (quote?.output ?? estimate)}
+                      value={amounts[i]}
                       onChange={(e) => {
                         const v = e.target.value.replace(",", ".");
                         if (

@@ -19,17 +19,20 @@ const { chromium } = require("playwright"),
           await p
             .locator(".app")
             .evaluate((e) => getComputedStyle(e).backgroundColor),
-          "rgb(243, 244, 246)",
+          "rgb(233, 237, 242)",
         );
         await p.screenshot({
           path:
-            "docs/" +
+            "/tmp/qs-modes-" +
             (mode === "Simulation" ? "demo" : "home") +
             width +
             ".png",
         });
-        if (mode === "Simulation") await p.locator(".switchWallet").click();
-        else await p.locator(".modeTabs a").click();
+        if (mode === "Simulation") await p.locator(".modeTabs a").click();
+        else {
+          assert.equal(await p.locator(".modeTabs a").count(), 0);
+          await p.locator("a.demoCTA").click();
+        }
       }
       console.log("passed", width);
     }

@@ -2055,13 +2055,13 @@
     "Masukkan jumlah tQMS positif.",
     "Введите сумму tQMS больше нуля."
   ],
-  "Send and receive tQMS with a wallet address, payment link, or QR code.": [
-    "Adres, ödeme bağlantısı veya QR koduyla tQMS gönder ve al.",
-    "Envía y recibe tQMS con una dirección, enlace o código QR.",
-    "Envie e receba tQMS por endereço, link ou QR code.",
-    "使用钱包地址、付款链接或二维码收发 tQMS。",
-    "Kirim dan terima tQMS lewat alamat, tautan, atau kode QR.",
-    "Отправляйте и получайте tQMS по адресу, ссылке или QR-коду."
+  "Send and receive tQMS, swap tokens, manage liquidity and track your portfolio.": [
+    "tQMS gönder ve al, token takas et, likidite pozisyonlarını yönet ve portföyünü takip et.",
+    "Envía y recibe tQMS, intercambia tokens, gestiona tu liquidez y consulta tu cartera.",
+    "Envie e receba tQMS, troque tokens, gerencie a liquidez e acompanhe seu portfólio.",
+    "收发 tQMS、兑换代币、管理流动性并跟踪投资组合。",
+    "Kirim dan terima tQMS, tukar token, kelola likuiditas, dan pantau portofolio.",
+    "Отправляйте и получайте tQMS, обменивайте токены, управляйте ликвидностью и следите за портфелем."
   ],
   "No matching tQMS transfers.": [
     "Eşleşen tQMS işlemi yok.",
@@ -2230,5 +2230,29 @@
     "流动池份额",
     "Porsi pool",
     "Доля в пуле"
+  ],
+  "Project": [
+    "Proje",
+    "Proyecto",
+    "Projeto",
+    "项目",
+    "Proyek",
+    "Проект"
+  ],
+  "Resources": [
+    "Kaynaklar",
+    "Recursos",
+    "Recursos",
+    "资源",
+    "Sumber daya",
+    "Ресурсы"
+  ],
+  "Tools": [
+    "Araçlar",
+    "Herramientas",
+    "Ferramentas",
+    "工具",
+    "Alat",
+    "Инструменты"
   ]
 }

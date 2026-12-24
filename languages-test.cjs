@@ -67,7 +67,7 @@ const base = process.env.APP_URL || "http://127.0.0.1:3120";
       await p.waitForSelector("dialog", { state: "hidden" });
     }
     await choose("tr");
-    await click(".switchWallet");
+    await click(".modeTabs a");
     await p.waitForSelector(".hero");
     await p.waitForSelector("html[lang=tr]");
     await p.goto(base + "/docs");

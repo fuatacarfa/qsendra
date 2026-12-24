@@ -762,7 +762,6 @@ dialog {
   width: min(500px, calc(100% - 14px));
   padding: 28px 32px;
   box-shadow: -14px 0 55px #0002;
-  border-left: 1px solid var(--line);
   overscroll-behavior: contain;
 }
 dialog[open] {
@@ -1206,6 +1205,7 @@ footer {
   }
 }
 html {
+  background:#e9edf2;
   scrollbar-gutter: stable;
 }
 .receiptText {
@@ -1705,7 +1705,7 @@ html[data-theme="dark"] {
   color: var(--ink);
   padding: 0;
 }
-.modeTabs > :last-child {
+.modeTabs > :nth-child(2) {
   border: 1px solid var(--line);
   padding: 6px 11px;
   font-size: 12px;
@@ -1783,7 +1783,8 @@ html[data-theme="dark"] {
   font-size: 17px;
   color: #c4cee6;
   margin: 22px 0;
-  max-width: 380px;
+  max-width: 440px;
+  text-wrap: pretty;
 }
 .chainBadge {
   font-weight: 700;
@@ -1922,7 +1923,7 @@ html[data-theme="dark"] {
   .modeBar .modeTabs {
     gap: 6px;
   }
-  .modeTabs > :last-child {
+  .modeTabs > :nth-child(2) {
     font-size: 11px;
     padding: 6px;
   }
@@ -1938,7 +1939,7 @@ html[data-theme="dark"] {
   font-family: "Noto Sans SC";
   src: url("./zh.woff") format("woff");
   font-display: swap;
-  unicode-range: U+3000-FFFF;
+  unicode-range: U+2192,U+2194,U+2197,U+2248,U+2605-2606,U+3000-FFFF;
 }
 .reviewHero > svg {
   width: 67%;
@@ -1987,6 +1988,8 @@ html[data-theme="dark"] {
   color: var(--blue);
 }
 dialog.desk[open] {
+  box-shadow:0 20px 72px #0003;
+  background-clip:padding-box;
   position: fixed;
   inset: 0;
   margin: auto;
@@ -2142,6 +2145,7 @@ dialog.desk[open] {
   flex: 1;
 }
 @media (max-width: 650px) {
+  .modeBar .modeTabs { min-height: 32px; }
   .modeBar:has(.markets) {
     flex-direction: column;
     gap: 10px;
@@ -2916,3 +2920,92 @@ html[data-theme=dark] .activityWeek{background:linear-gradient(120deg,#648aff13,
 .dayBar b{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);color:var(--ink);opacity:1}
 .weekDay:last-child time{color:var(--blue);font-weight:800}
 @media(max-width:700px){.activityWeek{padding:18px 12px;grid-template-columns:1fr;gap:14px}.weekStats{border:0;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;padding:0 4px}.weekStats strong{grid-row:1/3;font-size:32px}.weekStats small,.weekStats span{font-size:12px}.weekPlot{font-size:11px}.dayBar{width:55%}}
+
+.siteFooter {
+  display:grid;
+  grid-template-columns: minmax(0,2fr) repeat(3,minmax(0,1fr));
+  align-items:start;
+  gap:32px;
+  padding:36px 0 40px;
+  font-size:14px;
+  line-height:1.45;
+}
+.footBrand .wordmark {display:block;width:112px;height:auto;color:var(--ink)}
+.footBrand small {display:block;margin-top:12px;font-size:13px}
+.footGroup {display:grid;justify-items:start;gap:2px;min-width:0}
+.footGroup h3 {margin:0 0 8px;color:var(--ink);font-size:14px;font-weight:800;letter-spacing:-.015em}
+.footGroup :is(a,button) {
+  justify-content:flex-start;
+  min-height:32px;
+  padding:4px 0;
+  max-width:100%;
+  font-size:inherit;
+  font-weight:550;
+  text-align:left;
+  overflow-wrap:anywhere;
+  transition:color .15s;
+}
+.footGroup :is(a,button):is(:hover,:focus-visible) {color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:850px) {
+  .siteFooter{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 18px}
+  .footBrand{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .footBrand small{margin:0}
+}
+@media(max-width:560px){
+  .siteFooter{grid-template-columns:repeat(2,minmax(0,1fr));padding:28px 0;font-size:13px}
+  .footBrand{display:grid;gap:8px}
+  .footBrand .wordmark{width:108px}
+  .footGroup :is(a,button){min-height:38px}
+  .footTools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 20px;border-top:1px solid var(--line);padding-top:18px}
+  .footTools h3{width:100%;margin-bottom:4px}
+}
+.footTools a{gap:4px}.footTools a svg{width:14px;height:14px;stroke-width:1.7}
+
+/* Keep full-precision market values readable beside the token picker. */
+.desk .asset{container-type:inline-size}
+.desk .assetValue input{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.desk .assetValue.stacked{flex-direction:column-reverse;align-items:stretch}
+.desk .assetValue.stacked .coinChoice{align-self:flex-end}
+.desk .assetValue.stacked input{flex:none;width:100%}
+@container(max-width:340px){
+  .desk .assetValue.extended{flex-direction:column-reverse;align-items:stretch}
+  .desk .assetValue.extended .coinChoice{align-self:flex-end}
+  .desk .assetValue.extended input{flex:none;width:100%;font-size:clamp(16px,6.9cqi,22px)!important}
+}
+html:lang(zh) :is(h1,h2,h3,.tabs,.vault > .line,.startActions button,.intro h1){letter-spacing:normal;line-height:1.32}
+html:lang(zh) .app{font-family:"Manrope Variable","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+
+/* Portfolio */
+main:has(> .assetSheet) { padding-top: clamp(22px, 2.5vw, 36px); }
+.assetSheet { margin: 0 auto 24px; }
+.assetSheet h2 { margin-bottom: 18px; overflow-wrap: anywhere; }
+.assetSheet h2 .flex { flex: none; gap: 8px; }
+.assetSheet h2 button {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.assetSheet h2 button:hover { color: var(--blue); border-color: currentColor; }
+.assetSheet h3 { margin: 26px 0 14px; }
+.portfolioUSD {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  gap: 4px 20px;
+  padding: 18px 24px;
+  background:
+    repeating-radial-gradient(ellipse 300px 200px at 78% 190%, transparent 0 9px, #94b4ff15 9px 10px),
+    linear-gradient(112deg, #10182e, #1b2f62 70%, #25469b);
+  border-color: #839cef42;
+  color: #e0e9ff;
+  font-size: 13px;
+}
+.portfolioUSD strong { grid-area: 2 / 1; color: white; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.2; }
+.assetSheet .portfolioUSD small { grid-area: 1 / 2 / 3; color: #e0e9ff; text-align: right; font-size: 13px; }
+.portfolioList .assetLine { font-variant-numeric: tabular-nums; min-width: 0; }
+.portfolioList b { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .portfolioUSD { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; }
+  .assetSheet .portfolioUSD small { grid-area: auto; margin: 4px 0 0; text-align: left; font-size: 12px; }
+}

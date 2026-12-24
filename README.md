@@ -28,7 +28,7 @@ These mobile screens use sample balances and pools in Simulation.
 
 ![Portfolio with simulated USD estimate](docs/portfolio.png)
 
-[Mobile portfolio](docs/portfolio390.png) · [Remove liquidity in Simulation](docs/withdrawal.png)
+[Mobile portfolio](docs/portfolio390.png) · [Dark portfolio](docs/portfolio-dark.png) · [Mobile dark portfolio](docs/portfolio390-dark.png) · [Remove liquidity in Simulation](docs/withdrawal.png)
 
 ## Version 1.6.0
 
