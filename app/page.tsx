@@ -492,6 +492,25 @@ function Dashboard({
     select(t.hash);
     show("Transaction details");
   }
+  const [providerReady,providerDetected]=useState(false)
+  useEffect(()=>{
+    if(demo)return
+    // Only consume pre-hydration menu choices, never a permission or signing action.
+    const root=document.documentElement
+    const entry=root.dataset.walletEntry
+    delete root.dataset.walletEntry
+    window.dispatchEvent(new Event("qs-wallet-ready"))
+    if(entry==="local")openVault()
+    if(entry==="external")show("Connect wallet")
+  },[])
+  useEffect(()=>{
+    if(modal!=="Connect wallet")return
+    const detect=()=>providerDetected(typeof (window as any).ethereum?.request==="function")
+    detect()
+    window.addEventListener("ethereum#initialized",detect)
+    const timer=setInterval(detect,500)
+    return ()=>{clearInterval(timer);window.removeEventListener("ethereum#initialized",detect)}
+  },[modal])
   const [candidate, setCandidate] = useState("");
   async function authorize() {
     let chosen = candidate;
@@ -755,7 +774,7 @@ function Dashboard({
   );
   return (
     <div className="wrap">
-      {!demo && <link rel="prefetch" href="/demo" as="document" />}
+
       <div className="modeBar">
         <div className="modeTabs" role="group" aria-label={tr("Payment mode")}>
           {demo ? (
@@ -824,7 +843,7 @@ function Dashboard({
           <Language />
           {theme}
           <button
-            className="account"
+            className="account" data-wallet-entry={account ? undefined : "external"}
             aria-haspopup="dialog"
             aria-expanded={modal === (account ? "Wallet" : "Connect wallet")}
             aria-label={
@@ -930,10 +949,10 @@ function Dashboard({
                     )}
                   </p>
                   <div className="startActions">
-                    <button className="primary" onClick={openVault}>
+                    <button className="primary" data-wallet-entry="local" onClick={openVault}>
                       Qsendra Wallet <ArrowRight />
                     </button>
-                    <button className="demoCTA" onClick={() => run(send)}>
+                    <button className="demoCTA" data-wallet-entry="external" onClick={() => run(send)}>
                       {tr("Connect wallet")} <ArrowRight />
                     </button>
                     <a className="demoCTA" href="/demo">
@@ -1470,7 +1489,7 @@ function Dashboard({
         ) : modal === "Connect wallet" ? (
           <div className="permissions">
             <button
-              className="outline"
+              className="outline" disabled={busy}
               onClick={() => {
                 show("");
                 openVault();
@@ -1491,13 +1510,13 @@ function Dashboard({
                 "Contacts and sent transfers stay in this browser. Connecting requires no signature or spending approval.",
               )}
             </p>
-            {typeof window !== "undefined" && (window as any).ethereum ? (
+            {providerReady ? (
               <button
                 className="primary"
                 disabled={busy}
                 onClick={() => run(authorize)}
               >
-                {tr("Request account access")} <ArrowRight />
+                {busy ? tr("Waiting for wallet…") : tr("Request account access")} <ArrowRight />
               </button>
             ) : (
               <a

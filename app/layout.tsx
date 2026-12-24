@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { themeInit } from "./theme";
+import { themeInit, walletEntryInit } from "./theme";
 export const dynamic = "force-dynamic";
 import "@fontsource-variable/manrope";
 import "./style.css";
@@ -17,7 +17,7 @@ export default async function Layout({
       <head>
         <script
           nonce={(await headers()).get("x-nonce") ?? undefined}
-          dangerouslySetInnerHTML={{ __html: themeInit }}
+          dangerouslySetInnerHTML={{ __html: themeInit + walletEntryInit }}
         />
       </head>
       <body>{children}</body>

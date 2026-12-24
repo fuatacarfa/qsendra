@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "./Language";
 import { internal, setInternalProvider } from "./payments";
+import { current as readVault } from "./vaultStorage";
 import type { Review, Vault } from "./localWallet";
 import Wordmark from "./Wordmark";
 type Ask = {
@@ -210,14 +211,15 @@ export default function VaultPanel({
   }
   useEffect(() => {
     function show() {
-      import("./localWallet").then((m) => {
-        try {
-          const v = m.current();
-          open(v && internal ? "manage" : "menu", v);
-        } catch {
-          open("invalid", null);
-        }
-      });
+      if (ref.current?.open || waiting.current) return;
+      try {
+        const v = readVault();
+        open(v && internal ? "manage" : "menu", v);
+        // Load signing code only after the menu is available.
+        void import("./localWallet").catch(() => {});
+      } catch {
+        open("invalid", null);
+      }
     }
     window.addEventListener("qs-open-vault", show);
     return () => {
@@ -232,15 +234,13 @@ export default function VaultPanel({
       const a = { review, resolve, reject };
       waiting.current = a;
       setAsk(a);
-      import("./localWallet").then((m) => {
-        try {
-          const v = m.current();
-          if (!v) throw Error();
-          open("sign", v);
-        } catch {
-          close();
-        }
-      });
+      try {
+        const v = readVault();
+        if (!v) throw Error();
+        open("sign", v);
+      } catch {
+        close();
+      }
     });
   }
   async function submit(device = false) {
@@ -359,13 +359,11 @@ export default function VaultPanel({
   }
   const file = useRef<HTMLInputElement>(null);
   function menu() {
-    import("./localWallet").then((m) => {
-      try {
-        open("menu", m.current());
-      } catch {
-        open("invalid", null);
-      }
-    });
+    try {
+      open("menu", readVault());
+    } catch {
+      open("invalid", null);
+    }
   }
   const unlock = page === "unlock" || page === "sign";
   return (
