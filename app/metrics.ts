@@ -17,6 +17,7 @@ export type Entry = {
   time: number;
   kind: number;
   sender: string;
+  historical?: boolean;
   wei: string;
 };
 export function aggregate(entries: Entry[], days: number, now: number) {
@@ -28,7 +29,7 @@ export function aggregate(entries: Entry[], days: number, now: number) {
   );
   const rows = Array.from(unique.values()).sort((a, b) => b.time - a.time);
   const daily: number[] = Array(days).fill(0),
-    counts = [0, 0, 0];
+    counts = [0, 0, 0, 0];
   let volume = BigInt(0);
   for (const r of rows) {
     daily[Math.floor((r.time - start) / day)]++;
@@ -41,10 +42,15 @@ export function aggregate(entries: Entry[], days: number, now: number) {
     daily,
     counts,
     total: rows.length,
+    historical: rows.filter((r) => r.historical).length,
     wallets: new Set(rows.map((r) => r.sender)).size,
     volume: String(volume),
-    recent: rows
-      .slice(0, 10)
-      .map(({ hash, time, kind, wei }) => ({ hash, time, kind, wei })),
+    recent: rows.map(({ hash, time, kind, wei, historical }) => ({
+      hash,
+      time,
+      kind,
+      wei,
+      historical,
+    })),
   };
 }

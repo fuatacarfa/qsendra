@@ -1966,5 +1966,37 @@
     "按发送钱包去重，付款仅含直接转账。从面板上线起统计，上报中断可能导致遗漏。",
     "Pengirim dihitung sekali. Pembayaran hanya transfer langsung. Data sejak peluncuran panel bisa tidak lengkap jika pelaporan terputus.",
     "Считаются уникальные отправители и только прямые платежи. Данные с запуска панели могут быть неполными при обрыве связи."
+  ],
+  "Verified history": [
+    "Zincirde doğrulanan geçmiş işlemler",
+    "Historial verificado",
+    "Histórico verificado",
+    "已验证历史记录",
+    "Riwayat terverifikasi",
+    "Проверенная история"
+  ],
+  "Token approvals": [
+    "Token izinleri",
+    "Permisos de tokens",
+    "Aprovações de tokens",
+    "代币授权",
+    "Persetujuan token",
+    "Разрешения токенов"
+  ],
+  "The chain confirms transactions, not the interface used.": [
+    "Zincir kayıtları kullanılan arayüzü belirtmez.",
+    "La cadena no identifica la interfaz utilizada.",
+    "A rede não identifica a interface usada.",
+    "链上记录不显示使用的界面。",
+    "Blockchain tidak menunjukkan antarmuka yang digunakan.",
+    "В блокчейне не указан использованный интерфейс."
+  ],
+  "Active wallets count distinct senders. Payments include direct transfers only.": [
+    "Her gönderen cüzdan bir kez sayılır. Ödemeler yalnızca doğrudan transferleri kapsar.",
+    "Se cuentan remitentes únicos y pagos directos.",
+    "Contamos remetentes únicos e pagamentos diretos.",
+    "按发送钱包去重，付款仅含直接转账。",
+    "Pengirim dihitung sekali. Pembayaran hanya transfer langsung.",
+    "Считаются уникальные отправители и прямые платежи."
   ]
 }

@@ -11,7 +11,7 @@ const post = (body: string, timeout = 8000) =>
 export async function prepare(tx: Intent) {
   try {
     if (location.origin === "https://qsendra.vercel.app") {
-      const r = await post(JSON.stringify({ digest: commitment(tx) }), 3000);
+      const r = await post(JSON.stringify({ digest: commitment(tx) }), 6000);
       if (r.ok) return (await r.json()).ticket as string;
     }
   } catch {}

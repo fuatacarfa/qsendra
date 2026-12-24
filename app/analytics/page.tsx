@@ -15,9 +15,10 @@ export default function Analytics() {
     [data, set] = useState<ReturnType<typeof aggregate> | null>(null),
     [error, fail] = useState(false);
   useEffect(() => {
+    const timer = setTimeout(() => refresh((t) => t + 1), 60000);
     const c = new AbortController();
     fail(false);
-    set(null);
+    set((prev) => (prev?.daily.length === days ? prev : null));
     fetch("/api/analytics?days=" + days, { signal: c.signal })
       .then((r) => r.json())
       .then((v) => {
@@ -26,7 +27,10 @@ export default function Analytics() {
       .catch(() => {
         if (!c.signal.aborted) fail(true);
       });
-    return () => c.abort();
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
   }, [days, tick]);
   const fmt = (time: number, full = false) =>
     new Date(time).toLocaleString(lang, {
@@ -35,7 +39,12 @@ export default function Analytics() {
       month: "short",
       ...(full ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
     });
-  const kinds = ["Transfers", "Swaps", "Liquidity deposits"].map(tr);
+  const kinds = [
+    "Transfers",
+    "Swaps",
+    "Liquidity deposits",
+    "Token approvals",
+  ].map(tr);
   const amount = (wei: string) => {
     const n = Number(formatEther(wei));
     return n > 0 && n < 0.000001
@@ -181,7 +190,12 @@ export default function Analytics() {
                         style={{
                           width:
                             (100 * data.counts[i]) / (data.total || 1) + "%",
-                          background: ["var(--blue)", "#9070ee", "#16aa91"][i],
+                          background: [
+                            "var(--blue)",
+                            "#9070ee",
+                            "#16aa91",
+                            "#e89025",
+                          ][i],
                         }}
                       />
                     </div>
@@ -190,7 +204,13 @@ export default function Analytics() {
               </div>
             </div>
             <div className="paRecent">
-              <h2>{tr("Recent activity")}</h2>
+              <h2>
+                {tr("Transactions")} · {data.total}
+              </h2>
+              <p>
+                {tr("Verified history")} · {data.historical} ·{" "}
+                {tr("The chain confirms transactions, not the interface used.")}
+              </p>
               {!data.total && (
                 <p>{tr("No confirmed transactions in this period.")}</p>
               )}
@@ -201,7 +221,14 @@ export default function Analytics() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <b>{kinds[r.kind]}</b>
+                  <b>
+                    {kinds[r.kind]}
+                    {r.historical && (
+                      <small style={{ display: "block", color: "var(--soft)" }}>
+                        {tr("Verified history")}
+                      </small>
+                    )}
+                  </b>
                   <span>{fmt(r.time, true)} UTC</span>
                   <span>{!r.kind && amount(r.wei) + " tQMS"}</span>
                   <code>
@@ -214,7 +241,7 @@ export default function Analytics() {
         )}
         <p>
           {tr(
-            "Active wallets count distinct senders. Payments include direct transfers only. Tracking starts at launch and may miss transactions if reporting is interrupted.",
+            "Active wallets count distinct senders. Payments include direct transfers only.",
           )}
         </p>
       </div>

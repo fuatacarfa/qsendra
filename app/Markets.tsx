@@ -225,7 +225,7 @@ export default function Markets({
       await check(account);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await request("eth_estimateGas", [quote.tx]);
-      const ticket=demo || quote.approval ? undefined : await prepare(quote.tx);
+      const ticket=demo ? undefined : await prepare(quote.tx);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await check(account);
       sign(!demo);

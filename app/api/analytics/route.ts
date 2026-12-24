@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import { list, put } from "@vercel/blob";
+import { after } from "next/server";
+import { del, list, put } from "@vercel/blob";
 import { aggregate, day, commitment, type Entry } from "../../metrics";
 import { abi, router, tokens } from "../../qwap";
 import { rpc, chain } from "../../payments";
@@ -23,6 +24,15 @@ async function call(method: string, params: unknown[] = []) {
   return data.result;
 }
 function classify(tx: any) {
+  if (
+    tx.input.startsWith("0x095ea7b3") &&
+    Object.values(tokens).some((a) => a.toLowerCase() === tx.to.toLowerCase())
+  ) {
+    const [spender, limit] = abi.decodeFunctionData("approve", tx.input);
+    return spender.toLowerCase() === router.toLowerCase() && limit > BigInt(0)
+      ? 3
+      : -1;
+  }
   if (tx.to.toLowerCase() !== router.toLowerCase())
     return tx.input === "0x" &&
       BigInt(tx.value) > BigInt(0) &&
@@ -75,13 +85,47 @@ export async function POST(req: Request) {
       Date.now() - Number(at) > day
     )
       return status(400);
+    const path = ["pending", at, head, expected, hash].join("/");
+    await put(path, "1", {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    after(async () => {
+      for (const delay of [0, 4000, 10000, 15000]) {
+        if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+        if (await settle(path)) return;
+      }
+    });
+    return status(200);
+  } catch {
+    return status(503);
+  }
+}
+export const maxDuration = 60;
+async function settle(path: string) {
+  const [, at, head, expected, hash] = path.split("/");
+  const r = await verify(hash, expected, at, head);
+  if (r.status !== 200 && r.status !== 400) return false;
+  await del(path).catch(() => {});
+  return true;
+}
+async function verify(
+  hash: string,
+  expected: string,
+  at: string,
+  head: string,
+) {
+  try {
+    if (Date.now() - Number(at) > 30 * day) return status(400);
     const [network, receipt, tx] = await Promise.all([
       call("eth_chainId"),
       call("eth_getTransactionReceipt", [hash]),
       call("eth_getTransactionByHash", [hash]),
     ]);
     if (network !== chain) return status(503);
-    if (!receipt || !tx?.blockHash) return status(202);
+    if (!receipt || !tx?.blockHash)
+      return status(Date.now() - Number(at) > day ? 400 : 202);
     if (
       receipt.status !== "0x1" ||
       receipt.transactionHash !== hash ||
@@ -99,7 +143,7 @@ export async function POST(req: Request) {
       block.hash !== tx.blockHash ||
       !block.transactions.includes(hash) ||
       !Number.isSafeInteger(time) ||
-      time < Number(at) - 15000 ||
+      time < Number(at) - 120000 ||
       time > Number(at) + 900000 ||
       kind < 0
     )
@@ -130,6 +174,15 @@ export async function GET(req: Request) {
     now = Date.now(),
     rows: Entry[] = [];
   try {
+    // Recover interrupted background jobs without relying on the original tab.
+    const pending = await list({ prefix: "pending/", limit: 8 });
+    await Promise.allSettled(pending.blobs.map((b) => settle(b.pathname)));
+    // Fixed, independently checked historical batch. Never ingest by address on future reads.
+    const archive: (Omit<Entry, "sender"> & { from: string })[] = JSON.parse(
+      process.env.QS_VERIFIED_HISTORY || "[]",
+    );
+    for (const { from, ...item } of archive)
+      rows.push({ ...item, sender: mac("wallet/" + from), historical: true });
     const months = new Set(
       Array.from({ length: days }, (_, i) =>
         new Date(now - i * day).toISOString().slice(0, 7),
@@ -147,7 +200,7 @@ export async function GET(req: Request) {
       } while (cursor);
     }
     return Response.json(aggregate(rows, days, now), {
-      headers: { "Cache-Control": "public, s-maxage=30" },
+      headers: { "Cache-Control": "no-store" },
     });
   } catch {
     return status(503);
