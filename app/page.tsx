@@ -208,7 +208,15 @@ export default function Home() {
         login={(a) => {
           if (!demo)
             try {
-              if (!a) setInternalProvider(null);
+              if (!a) {
+                setInternalProvider(null);
+                const active = injected() as
+                  (Injected & { end?: () => void }) | undefined;
+                if (active?.end && active !== (window as any).ethereum) {
+                  active.end();
+                  selectWallet(undefined);
+                }
+              }
               if (!a || !internal) sessionStorage.removeItem("qs-vault-view");
               if (a && !internal) sessionStorage.setItem("qs-active", a);
               else forget();
@@ -568,6 +576,37 @@ function Dashboard({
     };
   }, [modal]);
   const [candidate, setCandidate] = useState("");
+  const wcId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+  const [pairUri, displayUri] = useState("");
+  const pairing = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (modal !== "Connect wallet") displayUri("");
+    return () => pairing.current?.abort();
+  }, [modal]);
+  async function remoteWallet() {
+    if (!wcId) return;
+    const c = new AbortController();
+    pairing.current = c;
+    try {
+      const module =
+        process.env.QSENDRA_DEMO === "1" ? null : await import("./pair");
+      if (!module) return;
+      const w = await module.pair(wcId, displayUri, c.signal);
+      if (c.signal.aborted) return;
+      selectWallet(w);
+      const chosen = await connect();
+      await check(chosen);
+      if (!c.signal.aborted) {
+        show("");
+        login(chosen);
+      }
+    } catch (e) {
+      selectWallet(undefined);
+      if (!c.signal.aborted) throw e;
+    } finally {
+      displayUri("");
+    }
+  }
   async function authorize() {
     let chosen = candidate;
     if (modal === "Connect wallet") {
@@ -1709,6 +1748,33 @@ function Dashboard({
                 "Contacts and sent transfers stay in this browser. Connecting requires no signature or spending approval.",
               )}
             </p>
+            {!demo &&
+              wcId &&
+              (pairUri ? (
+                <div style={{ textAlign: "center" }}>
+                  <QRCodeSVG value={pairUri} marginSize={4} size={220} />
+                  <p>
+                    <button
+                      className="blue"
+                      onClick={() =>
+                        navigator.clipboard
+                          .writeText(pairUri)
+                          .catch(() => say("Please try again."))
+                      }
+                    >
+                      WalletConnect · {tr("Copy")}
+                    </button>
+                  </p>
+                </div>
+              ) : (
+                <button
+                  className="outline"
+                  disabled={busy}
+                  onClick={() => run(remoteWallet)}
+                >
+                  WalletConnect <ArrowRight />
+                </button>
+              ))}
             {providers.length > 0 && (
               <label className="providerSelect">
                 {tr("Connect wallet")}
@@ -1746,7 +1812,16 @@ function Dashboard({
                 className="blue"
                 href={
                   /Android|iPhone|iPad/i.test(navigator.userAgent)
-                    ? "https://link.metamask.io/dapp/qsendra.vercel.app/"
+                    ? "https://link.metamask.io/dapp/qsendra.vercel.app/" +
+                      (incoming &&
+                      incoming.to === to &&
+                      incoming.amount === amount
+                        ? "?to=" +
+                          encodeURIComponent(incoming.to) +
+                          (incoming.amount
+                            ? "&amount=" + encodeURIComponent(incoming.amount)
+                            : "")
+                        : "")
                     : "https://metamask.io/download/"
                 }
                 target="_blank"

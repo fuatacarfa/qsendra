@@ -1,4 +1,12 @@
 {
+  "Copy": [
+    "Kopyala",
+    "Copiar",
+    "Copiar",
+    "复制",
+    "Salin",
+    "Копировать"
+  ],
   "Camera unavailable. Allow camera access or paste the address.": [
     "Kamera açılamadı. İzin ver veya adresi yapıştır.",
     "Permite el uso de la cámara o pega la dirección.",
@@ -2342,5 +2350,21 @@
     "在 MetaMask 中打开 ↗",
     "Buka di MetaMask ↗",
     "Открыть в MetaMask ↗"
+  ],
+  "Report a vulnerability": [
+    "Güvenlik açığı bildir",
+    "Informar de una vulnerabilidad",
+    "Relatar uma vulnerabilidade",
+    "报告安全漏洞",
+    "Laporkan kerentanan",
+    "Сообщить об уязвимости"
+  ],
+  "Contact us privately on X. Never send passwords, keys or backups.": [
+    "X üzerinden özel mesaj gönder. Parolanı, anahtarlarını veya yedeklerini asla paylaşma.",
+    "Escríbenos por privado en X. Nunca envíes contraseñas, claves ni copias de seguridad.",
+    "Envie uma mensagem privada no X. Nunca envie senhas, chaves ou backups.",
+    "请通过 X 私信联系我们。切勿发送密码、密钥或备份。",
+    "Hubungi kami lewat pesan pribadi di X. Jangan kirim kata sandi, kunci, atau cadangan.",
+    "Напишите нам в личные сообщения в X. Никогда не отправляйте пароли, ключи или резервные копии."
   ]
 }

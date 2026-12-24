@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV === "development";
   const policy = [
@@ -15,6 +15,9 @@ export function middleware(req: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "script-src 'self' 'nonce-" + nonce + "'" + (dev ? " 'unsafe-eval'" : ""),
     "connect-src 'self' https://rpc.testnet.qms.finance https://testnet.qmsscan.io" +
+      (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
+        ? " wss://relay.walletconnect.org https://relay.walletconnect.org https://verify.walletconnect.org https://pulse.walletconnect.org"
+        : "") +
       (dev ? " ws: wss:" : ""),
   ].join("; ");
   const headers = new Headers(req.headers);

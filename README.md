@@ -1,4 +1,4 @@
-# Qsendra · 1.7.0
+# Qsendra · 1.7.1
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -73,11 +73,11 @@ A tester can exchange a QMS payment request with another developer and compare w
 
 | Component | Responsibility |
 | --- | --- |
-| Next.js 15, React and TypeScript | Payment UI, guides and responsive panels |
+| Next.js 16, React and TypeScript | Payment UI, guides and responsive panels |
 | app/payments.ts | EVM amounts, addresses, requests, network checks and receipts |
 | app/Receipt.tsx | Browser-generated PDF receipts with simulation labels |
 | app/Activity.tsx | Search, period filters, pagination and CSV export |
-| middleware.ts and next.config.mjs | Per-request script nonces, frame restrictions and browser permission headers |
+| proxy.ts and next.config.mjs | Per-request script nonces, frame restrictions and browser permission headers |
 | demo.cjs | Separate esbuild bundle, sample ledger, in-memory provider and storage |
 | app/[section]/page.tsx | About, security, privacy, documentation, roadmap and source pages |
 
@@ -93,7 +93,7 @@ npm run build
 npm start -- -H 127.0.0.1 -p 3120
 ```
 
-Open http://127.0.0.1:3120/demo. For development run npm run dev. To rebuild just the offline file run npm run demo. The generated public/demo.html is intentionally excluded from version control. Keep prebuild and middleware enabled. Use Next.js hosting for the full app. The theme and language preferences are shared between modes on the same origin. Payment details in the simulation stay in memory.
+Open http://127.0.0.1:3120/demo. For development run npm run dev. To rebuild just the offline file run npm run demo. The generated public/demo.html is intentionally excluded from version control. Keep prebuild and proxy enabled. Use Next.js hosting for the full app. The theme and language preferences are shared between modes on the same origin. Payment details in the simulation stay in memory.
 
 ## Verification
 
@@ -133,4 +133,10 @@ New and replacement passwords require at least 12 characters. Older encrypted wa
 
 The language defaults to the browser language on first use. Select an injected wallet through EIP-6963 or open the site in MetaMask on a phone. Swap review warns above 3% price impact and requires a second checkbox above 10%. The simulation exercises the interface with sample assets and never requests external wallet access or reports analytics.
 
-See [Analytics storage and migration](docs/PRIVACY.md). The API uses a per-instance IP budget, not a global firewall rule. Use the daily Hobby-compatible cron schedule in vercel.json. Monitor hosting quotas and the size of the 30-day response. Before the cached snapshot reaches 2 MB, move transaction history to paged server reads. Evaluate Next.js 16 separately with the CSP and wallet test suites.
+## 1.7.1
+
+Next.js 16 uses proxy.ts for nonce-based CSP. Use Node 22 or 24. The security page links to private GitHub reports and X. The existing ISC license is included in LICENSE.
+
+Production rate limits Analytics POSTs by IP at the firewall (60/min) and in each instance. The daily recovery job isolates individual record failures. GET /api/analytics?days=30&page=2 returns the next 15 records and full summary totals. Use days=7 for the weekly view. Monitor the shared snapshot size as traffic grows.
+
+WalletConnect is optional. Set NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID to a public Reown project ID restricted to the production origin and rebuild. The QR pairing requests eip155:19480 and eth_sendTransaction only. The simulation excludes this connection option. Test with a compatible wallet before rollout.

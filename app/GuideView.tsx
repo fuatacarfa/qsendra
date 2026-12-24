@@ -69,7 +69,7 @@ export default function GuideView({
                 : undefined
             }
           >
-            <small>QSENDRA / 1.7.0</small>
+            <small>QSENDRA / 1.7.1</small>
             <h1>{guide.title}</h1>
             <p>{guide.lead}</p>
             {section === "github" &&
@@ -91,6 +91,33 @@ export default function GuideView({
                     "Your encrypted wallet stays in this browser. Back it up before clearing site data. A passkey alone cannot restore it. The public QMS RPC receives addresses and signed transactions.",
                   )}
                 </p>
+              </div>
+            )}
+            {section === "security" && (
+              <div id="report">
+                <h2>{tr("Report a vulnerability")}</h2>
+                <p>
+                  {tr(
+                    "Contact us privately on X. Never send passwords, keys or backups.",
+                  )}
+                </p>
+                <a
+                  className="blue"
+                  href="https://x.com/0xFAlpha"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @0xFAlpha ↗
+                </a>{" "}
+                ·{" "}
+                <a
+                  className="blue"
+                  href="https://github.com/fuatacarfa/qsendra/security/advisories/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub ↗
+                </a>
               </div>
             )}
             {guide.sections.map(([title, body], i) => (

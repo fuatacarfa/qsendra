@@ -55,6 +55,7 @@ createRoot(document.getElementById('root')).render(<App/>)
   jsx: "automatic",
   minify: true,
   define: {
+    "process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID": "undefined",
     "process.env.QSENDRA_DEMO": '"1"',
     "process.env.NODE_ENV": '"production"',
     "window.ethereum": "globalThis.demoWallet",

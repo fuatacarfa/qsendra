@@ -1,3 +1,4 @@
+Contact: https://github.com/fuatacarfa/qsendra/security/advisories/new
 Contact: https://x.com/0xFAlpha
 Expires: 2027-12-01T00:00:00Z
 Preferred-Languages: en, tr

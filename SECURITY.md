@@ -1,6 +1,6 @@
 # Security and reporting
 
-Report security issues privately via [@0xFAlpha on X](https://x.com/0xFAlpha). Ask for a private channel if direct messages are closed. Never post sensitive details publicly.
+Report security issues using [GitHub private reporting](https://github.com/fuatacarfa/qsendra/security/advisories/new) or via [@0xFAlpha on X](https://x.com/0xFAlpha). Ask for a private channel if direct messages are closed. Never post sensitive details publicly.
 
 A previous release received a MetaMask warning during connection. The maintainer reports it no longer appears. Independent clearance has not been verified. Stop on any warning and use the simulated environment. The application is intended for QMS Testnet only. Do not fund a test wallet with real assets.
 

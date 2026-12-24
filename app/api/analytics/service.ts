@@ -80,9 +80,11 @@ const budgets = new Map<string, { until: number; n: number }>();
 function limited(req: Request) {
   // Vercel overwrites this header. This is an instance-local safety net.
   const ip =
-    req.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
-    req.headers.get("x-real-ip") ||
-    "local";
+    req.method +
+    ":" +
+    (req.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
+      req.headers.get("x-real-ip") ||
+      "local");
   const now = Date.now();
   if (budgets.size >= 4096)
     for (const [k, v] of budgets) if (v.until <= now) budgets.delete(k);
@@ -258,7 +260,7 @@ async function verify(
     } catch {
       await blobHead(path);
     }
-    revalidateTag(statsTag);
+    revalidateTag(statsTag, { expire: 0 });
     return status(200);
   } catch {
     return status(503);
@@ -274,7 +276,7 @@ export async function recover() {
     do {
       const page = await list({ prefix, cursor, limit: 100 });
       for (let i = 0; i < page.blobs.length; i += 6) {
-        await Promise.all(
+        const results = await Promise.allSettled(
           page.blobs.slice(i, i + 6).map(async ({ pathname }) => {
             const [, at, head, expected, hash] = pathname.split("/");
             if (Date.now() - Number(at) <= ttl) return;
@@ -286,6 +288,8 @@ export async function recover() {
             if (r.status === 200 || r.status === 400) await del(pathname);
           }),
         );
+        if (results.some((r) => r.status === "rejected"))
+          console.warn("Analytics recovery deferred a record");
       }
       cursor = page.cursor;
     } while (cursor);
@@ -333,13 +337,21 @@ const snapshot = unstable_cache(
 export async function GET(req: Request) {
   try {
     const query = new URL(req.url).search;
-    if (query !== "?days=7" && query !== "?days=30") return status(400);
-    const week = query === "?days=7";
+    const match = /^\?days=(7|30)(?:&page=([1-9][0-9]{0,5}))?$/.exec(query);
+    if (!match) return status(400);
+    const page = Number(match[2] || 1);
+    if (page > 1 && limited(req)) return status(429);
+    const week = match[1] === "7";
 
     const data = await snapshot(Math.floor(Date.now() / day));
     const view = week ? data.week : data.month;
     return Response.json(
-      { ...view, now: Date.now() },
+      {
+        ...view,
+        recent: view.recent.slice((page - 1) * 15, page * 15),
+        page,
+        now: Date.now(),
+      },
       {
         headers: {
           "Cache-Control": "public, max-age=0, must-revalidate",

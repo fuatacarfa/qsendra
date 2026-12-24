@@ -1,11 +1,11 @@
 {
   "name": "qsendra",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Qsendra · Independent QMS Testnet payment interface and offline demo",
   "main": "index.js",
   "scripts": {
     "test": "node validation.cjs && node preview.cjs",
-    "build": "next build",
+    "build": "next build --webpack",
     "dev": "next dev",
     "start": "next start",
     "demo": "node demo.cjs",
@@ -22,10 +22,11 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@vercel/blob": "^3.0.1",
+    "@walletconnect/universal-provider": "^2.26.2",
     "ethers": "^6.18.0",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.95.0",
-    "next": "^15.5.31",
+    "next": "^16.5.3",
     "pdf-lib": "^1.17.1",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
@@ -39,6 +40,7 @@
   },
   "private": true,
   "overrides": {
-    "postcss": "8.5.35"
+    "postcss": "8.5.35",
+    "es-toolkit": "1.53.1"
   }
 }

@@ -19,9 +19,12 @@ export default function Analytics() {
   useEffect(() => {
     document.title = tr("Analytics") + " · Qsendra";
   }, [lang]);
+  const [requested, go] = useState(1);
   const [days, range] = useState(30),
     [tick, refresh] = useState(0),
-    [data, set] = useState<ReturnType<typeof aggregate> | null>(null),
+    [data, set] = useState<
+      (ReturnType<typeof aggregate> & { page: number }) | null
+    >(null),
     [error, fail] = useState(false);
   useEffect(() => {
     const update = () => {
@@ -32,10 +35,22 @@ export default function Analytics() {
     const c = new AbortController();
     fail(false);
     set((prev) => (prev?.daily.length === days ? prev : null));
-    fetch("/api/analytics?days=" + days, { signal: c.signal })
-      .then((r) => r.json())
+    fetch(
+      "/api/analytics?days=" +
+        days +
+        (requested > 1 ? "&page=" + requested : ""),
+      { signal: c.signal },
+    )
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
       .then((v) => {
-        if (!c.signal.aborted) set(v);
+        if (!c.signal.aborted) {
+          const last = Math.max(1, Math.ceil(v.total / 15));
+          if (requested > last) go(last);
+          else set(v);
+        }
       })
       .catch(() => {
         if (!c.signal.aborted) fail(true);
@@ -45,7 +60,7 @@ export default function Analytics() {
       document.removeEventListener("visibilitychange", update);
       c.abort();
     };
-  }, [days, tick]);
+  }, [days, tick, requested]);
   const fmt = (time: number, full = false) =>
     new Date(time).toLocaleString(lang, {
       timeZone: "UTC",
@@ -53,10 +68,10 @@ export default function Analytics() {
       month: "short",
       ...(full ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
     });
-  const [requested, go] = useState(1);
+
   const size = 15,
-    pages = Math.ceil((data?.recent.length || 0) / size);
-  const page = Math.min(requested, pages || 1);
+    pages = Math.ceil((data?.total || 0) / size);
+  const page = data?.page ?? 1;
   const start = Math.max(1, Math.min(page - 1, pages - 2));
   function pager(bottom = false) {
     function select(n: number) {
@@ -269,7 +284,9 @@ export default function Analytics() {
                             "var(--blue)",
                             "#9070ee",
                             "#16aa91",
-                            "#e89025","#de6580","#3496cf",
+                            "#e89025",
+                            "#de6580",
+                            "#3496cf",
                           ][i],
                         }}
                       />
@@ -291,7 +308,7 @@ export default function Analytics() {
               {!data.total && (
                 <p>{tr("No confirmed transactions in this period.")}</p>
               )}
-              {data.recent.slice((page - 1) * size, page * size).map((r) => (
+              {data.recent.map((r) => (
                 <a
                   key={r.hash}
                   href={"https://testnet.qmsscan.io/tx/" + r.hash}

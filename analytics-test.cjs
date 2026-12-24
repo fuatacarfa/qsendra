@@ -210,5 +210,31 @@ const submit = async () => {
   assert.equal(a.historical, 1);
   assert(!("sender" in a.recent[0]));
   assert.equal(aggregate([{ time: day }], 7, 10 * day).total, 0);
+  cache.clear();
+  process.env.QS_VERIFIED_HISTORY = JSON.stringify(
+    Array.from({ length: 32 }, (_, i) => ({
+      ...imported,
+      hash: "0x" + (i + 100).toString(16).padStart(64, "0"),
+    })),
+  );
+  const first = await snapshotRead(30);
+  const reads = lists;
+  const second = await snapshotRead("30&page=2");
+  const third = await snapshotRead("30&page=3");
+  assert.equal(first.recent.length, 15);
+  assert.equal(second.recent.length, 15);
+  assert.equal(third.recent.length, first.total - 30);
+  assert.equal(
+    new Set(
+      [...first.recent, ...second.recent, ...third.recent].map((x) => x.hash),
+    ).size,
+    first.total,
+  );
+  assert.equal(lists, reads);
+  for (const invalid of ["0", "-1", "01", "1&extra=1", "2&page=3"])
+    assert.equal(
+      (await GET(new Request(url + "?days=30&page=" + invalid))).status,
+      400,
+    );
   console.log("Analytics checks passed");
 })();
