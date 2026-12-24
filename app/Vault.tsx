@@ -35,6 +35,7 @@ export default function VaultPanel({
   const { tr } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null),
     password = useRef<HTMLInputElement>(null),
+    nextPassword = useRef<HTMLInputElement>(null),
     confirm = useRef<HTMLInputElement>(null);
   const [vault, setVault] = useState<Vault | null>(null),
     [page, setPage] = useState(""),
@@ -184,10 +185,11 @@ export default function VaultPanel({
       events.forEach((k) => window.removeEventListener(k, checkTime, true));
     };
   }, [account]);
-  const [visible, setVisible] = useState([false, false]);
+  const [visible, setVisible] = useState([false, false, false]);
   function wipe() {
-    setVisible([false, false]);
+    setVisible([false, false, false]);
     if (password.current) password.current.value = "";
+    if (nextPassword.current) nextPassword.current.value = "";
     if (confirm.current) confirm.current.value = "";
   }
   function close() {
@@ -247,6 +249,20 @@ export default function VaultPanel({
     if (busy) return;
     const epoch = generation.current;
     const pw = password.current?.value || "";
+    const next = nextPassword.current?.value || "";
+    if (page === "change") {
+      if (
+        Array.from(next.trim()).length < 8 ||
+        next !== confirm.current?.value
+      ) {
+        say("Use matching passwords of at least 8 characters.");
+        return;
+      }
+      if (next.normalize("NFKC") === pw.normalize("NFKC")) {
+        say("Choose a different password.");
+        return;
+      }
+    }
     if (
       page === "new" &&
       (Array.from(pw.trim()).length < 8 || pw !== confirm.current?.value)
@@ -254,7 +270,7 @@ export default function VaultPanel({
       say("Use matching passwords of at least 8 characters.");
       return;
     }
-    setVisible([false, false]);
+    setVisible([false, false, false]);
     wait(true);
     say("");
     try {
@@ -264,13 +280,35 @@ export default function VaultPanel({
         const v = await m.create(pw);
         if (m.current()) throw Error();
         localStorage.setItem(m.storeKey, JSON.stringify(v));
-        open("backup", v);
+        open("backup", m.current());
         return;
       }
       if (!vault) throw Error();
+      if (page !== "restore" && m.current()?.json !== vault.json) throw Error();
+      if (page === "change") {
+        const original = localStorage.getItem(m.storeKey);
+        if (
+          !original ||
+          vault.address !== account ||
+          m.current()?.json !== vault.json
+        )
+          throw Error();
+        const updated = await m.changePassword(vault, pw, next);
+        if (
+          generation.current !== epoch ||
+          !ref.current?.open ||
+          localStorage.getItem(m.storeKey) !== original
+        )
+          throw Error();
+        localStorage.setItem(m.storeKey, JSON.stringify(updated));
+        lock();
+        open("changed", updated);
+        return;
+      }
       if (page === "pass") {
         const v = await m.enroll(vault, pw);
-        if (m.current()?.address !== v.address) throw Error();
+        if (epoch !== generation.current || m.current()?.json !== vault.json)
+          throw Error();
         localStorage.setItem(m.storeKey, JSON.stringify(v));
         open("manage", v);
         return;
@@ -283,6 +321,7 @@ export default function VaultPanel({
         ? session.current!.wallet
         : await m.unlock(vault, pw, device);
       if (epoch !== generation.current || !ref.current?.open) return;
+      if (page !== "restore" && m.current()?.json !== vault.json) throw Error();
       if (page === "export") {
         download();
         open("manage", vault);
@@ -539,12 +578,25 @@ export default function VaultPanel({
               )}
             </div>
           )}
+          {page === "change" && <h2>{tr("Change password")}</h2>}
+          {page === "changed" && (
+            <h2 role="status">{tr("Password changed")}</h2>
+          )}
+          {(page === "change" || page === "changed") && (
+            <p>
+              {tr(
+                "This change applies only to this browser. Download a new backup. Older backups still use the old password.",
+              )}
+            </p>
+          )}
           {page === "export" && <h2>{tr("Encrypted backup")}</h2>}
-          {(page === "manage" || page === "backup") && (
+          {(page === "manage" || page === "backup" || page === "changed") && (
             <button
               className="outline"
               onClick={
-                page === "backup" ? download : () => open("export", vault)
+                page === "backup" || page === "changed"
+                  ? download
+                  : () => open("export", vault)
               }
             >
               <Download />
@@ -558,6 +610,13 @@ export default function VaultPanel({
                   "Test tokens only. Keep your password and backup separately. Neither can be recovered for you.",
                 )}
               </p>
+              <button
+                className="outline changePassword"
+                onClick={() => open("change", vault)}
+              >
+                <LockKeyhole />
+                {tr("Change password")}
+              </button>
               {!vault?.device && (
                 <button className="primary" onClick={() => open("pass", vault)}>
                   <Fingerprint />
@@ -566,20 +625,35 @@ export default function VaultPanel({
               )}
             </>
           )}
-          {page && page !== "menu" && page !== "manage" && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                submit();
-              }}
-              autoComplete="off"
-            >
-              <fieldset disabled={busy}>
-                {!quick &&
-                  (page === "new" ? [password, confirm] : [password]).map(
-                    (field, i) => {
+          {page &&
+            page !== "menu" &&
+            page !== "manage" &&
+            page !== "changed" && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submit();
+                }}
+                autoComplete="off"
+              >
+                <fieldset disabled={busy}>
+                  {!quick &&
+                    (page === "change"
+                      ? [password, nextPassword, confirm]
+                      : page === "new"
+                        ? [password, confirm]
+                        : [password]
+                    ).map((field, i) => {
                       const label = tr(
-                        i ? "Repeat password" : "Wallet password",
+                        page === "change"
+                          ? [
+                              "Current password",
+                              "New password",
+                              "Repeat password",
+                            ][i]
+                          : i
+                            ? "Repeat password"
+                            : "Wallet password",
                       );
                       const action = tr(
                         visible[i] ? "Hide password" : "Show password",
@@ -592,7 +666,7 @@ export default function VaultPanel({
                               id={"vault-password-" + i}
                               type={visible[i] ? "text" : "password"}
                               autoComplete={
-                                page === "new"
+                                page === "new" || (page === "change" && i > 0)
                                   ? "new-password"
                                   : "current-password"
                               }
@@ -603,7 +677,10 @@ export default function VaultPanel({
                               ref={field}
                               maxLength={256}
                               aria-describedby={
-                                page === "new" && !i ? "vault-min" : undefined
+                                (page === "new" && !i) ||
+                                (page === "change" && i === 1)
+                                  ? "vault-min"
+                                  : undefined
                               }
                             />
                             <button
@@ -619,47 +696,49 @@ export default function VaultPanel({
                               {visible[i] ? <EyeOff /> : <Eye />}
                             </button>
                           </div>
-                          {page === "new" && !i && (
+                          {((page === "new" && !i) ||
+                            (page === "change" && i === 1)) && (
                             <small id="vault-min">
                               {tr("At least 8 characters")}
                             </small>
                           )}
                         </div>
                       );
-                    },
-                  )}
-                <button
-                  className="primary"
-                  disabled={page === "backup" && !saved}
-                >
-                  {busy
-                    ? tr("Please wait…")
-                    : tr(
-                        page === "new"
-                          ? "Create wallet"
-                          : page === "export"
-                            ? "Encrypted backup"
-                            : page === "pass"
-                              ? "Enable passkey"
-                              : page === "sign"
-                                ? "Sign and send"
-                                : "Unlock wallet",
-                      )}{" "}
-                  <ArrowRight />
-                </button>
-                {!quick && unlock && vault?.device && (
+                    })}
                   <button
-                    type="button"
-                    className="outline"
-                    onClick={() => submit(true)}
+                    className="primary"
+                    disabled={page === "backup" && !saved}
                   >
-                    <Fingerprint />
-                    {tr("Use passkey")}
+                    {busy
+                      ? tr("Please wait…")
+                      : tr(
+                          page === "new"
+                            ? "Create wallet"
+                            : page === "change"
+                              ? "Change password"
+                              : page === "export"
+                                ? "Encrypted backup"
+                                : page === "pass"
+                                  ? "Enable passkey"
+                                  : page === "sign"
+                                    ? "Sign and send"
+                                    : "Unlock wallet",
+                        )}{" "}
+                    <ArrowRight />
                   </button>
-                )}
-              </fieldset>
-            </form>
-          )}
+                  {!quick && unlock && vault?.device && (
+                    <button
+                      type="button"
+                      className="outline"
+                      onClick={() => submit(true)}
+                    >
+                      <Fingerprint />
+                      {tr("Use passkey")}
+                    </button>
+                  )}
+                </fieldset>
+              </form>
+            )}
         </>
       )}
       {error && <p role="alert">{tr(error)}</p>}

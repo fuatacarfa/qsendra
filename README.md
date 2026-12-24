@@ -104,3 +104,5 @@ Choose a unique long password. Download the encrypted JSON backup and store the 
 The password and decrypted key are used locally. Signing requires fresh approval, including for token allowances. A compromised browser, extension, origin or deployment could still compromise a web wallet. No independent audit has been performed.
 
 Run TEST_PASSKEY=1 ANVIL=/path/to/anvil APP_URL=http://localhost:3381 node vault-test.cjs against a local production build to exercise backup, restore, simulated WebAuthn PRF and a signed local transfer. The test redirects all wallet RPC calls to a disposable local chain.
+
+To change your password, open the wallet menu, choose Qsendra Wallet and select Change password. Enter the current password and confirm a different new password of at least eight characters. Download a new encrypted backup. This re-encrypts the same address in this browser, locks signing, and preserves any configured passkey. Other devices and previously exported backups retain their original passwords. If a key or backup was compromised, changing this local password cannot revoke access to it.

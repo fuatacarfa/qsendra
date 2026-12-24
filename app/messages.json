@@ -71,22 +71,6 @@
     "Hubungkan dompet",
     "Подключить кошелёк"
   ],
-  "Recent QMS transfers · More available": [
-    "Son QMS işlemleri · Daha fazlası var",
-    "Últimos pagos QMS · Hay más",
-    "Pagamentos recentes · Há mais",
-    "近期转账 · 还有更多",
-    "Transfer terbaru · Ada lagi",
-    "Недавние переводы · Есть ещё"
-  ],
-  "QMS transfers · Explorer": [
-    "QMS işlemleri · Ağ gezgini",
-    "Pagos QMS · Explorador",
-    "Pagamentos QMS · Explorador",
-    "QMS 转账 · 浏览器",
-    "Transfer QMS · Penjelajah",
-    "Переводы QMS · Обозреватель"
-  ],
   "Explorer unavailable · Showing saved results": [
     "Gezgin çevrimdışı · Kayıtlı işlemler",
     "Explorador no disponible · Datos guardados",
@@ -343,14 +327,6 @@
     "Simpan QR",
     "Сохранить QR"
   ],
-  "Enter a positive QMS amount.": [
-    "Sıfırdan büyük bir QMS tutarı gir.",
-    "Indica un importe positivo en QMS.",
-    "Insira um valor positivo em QMS.",
-    "请输入正数金额。",
-    "Masukkan jumlah QMS positif.",
-    "Введите сумму QMS больше нуля."
-  ],
   "Payment mode": [
     "Ödeme modu",
     "Modo de pago",
@@ -454,14 +430,6 @@
     "链上确认",
     "Cek di jaringan.",
     "Проверяйте в сети."
-  ],
-  "Send and receive QMS with a wallet address, payment link, or QR code.": [
-    "Adres, ödeme bağlantısı veya QR kodla QMS gönder ve al.",
-    "Envía y recibe QMS con una dirección, enlace o código QR.",
-    "Envie e receba QMS por endereço, link ou QR code.",
-    "使用钱包地址、付款链接或二维码收发 QMS。",
-    "Kirim dan terima QMS lewat alamat, tautan, atau kode QR.",
-    "Отправляйте и получайте QMS по адресу, ссылке или QR-коду."
   ],
   "Explore demo": [
     "Demoyu keşfet",
@@ -848,7 +816,7 @@
     "Обозреватель"
   ],
   "Add QMS Testnet": [
-    "QMS Testnet ekle",
+    "QMS Testnet’i ekle",
     "Añadir QMS Testnet",
     "Adicionar QMS Testnet",
     "添加 QMS Testnet",
@@ -1174,14 +1142,6 @@
     "状态",
     "Status",
     "Статус"
-  ],
-  "No matching QMS transfers.": [
-    "Eşleşen QMS işlemi yok.",
-    "No hay transferencias coincidentes.",
-    "Nenhuma transferência correspondente.",
-    "无匹配转账。",
-    "Tidak ada transfer yang cocok.",
-    "Нет подходящих переводов."
   ],
   "· Filters and export apply to loaded transfers.": [
     "· Filtreler ve dışa aktarım yüklenen işlemler için geçerli.",
@@ -2022,5 +1982,93 @@
     "立即锁定",
     "Kunci sekarang",
     "Заблокировать"
+  ],
+  "Change password": [
+    "Parolayı değiştir",
+    "Cambiar contraseña",
+    "Alterar senha",
+    "修改密码",
+    "Ubah kata sandi",
+    "Изменить пароль"
+  ],
+  "Current password": [
+    "Mevcut parola",
+    "Contraseña actual",
+    "Senha atual",
+    "当前密码",
+    "Kata sandi saat ini",
+    "Текущий пароль"
+  ],
+  "New password": [
+    "Yeni parola",
+    "Nueva contraseña",
+    "Nova senha",
+    "新密码",
+    "Kata sandi baru",
+    "Новый пароль"
+  ],
+  "Choose a different password.": [
+    "Farklı bir parola seç.",
+    "Elige otra contraseña.",
+    "Escolha outra senha.",
+    "请选择不同的密码。",
+    "Pilih kata sandi lain.",
+    "Выберите другой пароль."
+  ],
+  "Password changed": [
+    "Parola değiştirildi",
+    "Contraseña actualizada",
+    "Senha alterada",
+    "密码已修改",
+    "Kata sandi diubah",
+    "Пароль изменён"
+  ],
+  "This change applies only to this browser. Download a new backup. Older backups still use the old password.": [
+    "Değişiklik yalnızca bu tarayıcıda geçerli. Yeni bir yedek indir. Eski yedekler eski parolayla açılır.",
+    "Solo cambia en este navegador. Descarga una copia nueva. Las anteriores usan la contraseña anterior.",
+    "A alteração vale apenas neste navegador. Baixe um novo backup. Os anteriores usam a senha antiga.",
+    "仅在此浏览器中生效。请下载新备份，旧备份仍使用原密码。",
+    "Hanya berlaku di peramban ini. Unduh cadangan baru. Cadangan lama tetap memakai kata sandi lama.",
+    "Изменение действует только в этом браузере. Скачайте новую копию. Старые копии открываются прежним паролем."
+  ],
+  "Recent tQMS transfers · More available": [
+    "Son tQMS işlemleri · Daha fazlası var",
+    "Últimos pagos tQMS · Hay más",
+    "Pagamentos recentes · Há mais",
+    "近期转账 · 还有更多",
+    "Transfer terbaru · Ada lagi",
+    "Недавние переводы · Есть ещё"
+  ],
+  "tQMS transfers · Explorer": [
+    "tQMS işlemleri · Ağ gezgini",
+    "Pagos tQMS · Explorador",
+    "Pagamentos tQMS · Explorador",
+    "tQMS 转账 · 浏览器",
+    "Transfer tQMS · Penjelajah",
+    "Переводы tQMS · Обозреватель"
+  ],
+  "Enter a positive tQMS amount.": [
+    "Sıfırdan büyük bir tQMS tutarı gir.",
+    "Indica un importe positivo en tQMS.",
+    "Insira um valor positivo em tQMS.",
+    "请输入正数金额。",
+    "Masukkan jumlah tQMS positif.",
+    "Введите сумму tQMS больше нуля."
+  ],
+  "Send and receive tQMS with a wallet address, payment link, or QR code.": [
+    "Adres, ödeme bağlantısı veya QR koduyla tQMS gönder ve al.",
+    "Envía y recibe tQMS con una dirección, enlace o código QR.",
+    "Envie e receba tQMS por endereço, link ou QR code.",
+    "使用钱包地址、付款链接或二维码收发 tQMS。",
+    "Kirim dan terima tQMS lewat alamat, tautan, atau kode QR.",
+    "Отправляйте и получайте tQMS по адресу, ссылке или QR-коду."
+  ],
+  "No matching tQMS transfers.": [
+    "Eşleşen tQMS işlemi yok.",
+    "No hay transferencias coincidentes.",
+    "Nenhuma transferência correspondente.",
+    "无匹配转账。",
+    "Tidak ada transfer yang cocok.",
+    "Нет подходящих переводов."
   ]
 }

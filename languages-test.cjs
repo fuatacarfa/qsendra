@@ -62,7 +62,7 @@ const base = process.env.APP_URL || "http://127.0.0.1:3120";
         await p.innerText("dialog h2"),
         text.replace(/\s+/g, " ").slice(0, 104),
       );
-      assert.match(text, /0\.01 QMS/);
+      assert.match(text, /0\.01 tQMS/);
       await p.keyboard.press("Escape");
       await p.waitForSelector("dialog", { state: "hidden" });
     }

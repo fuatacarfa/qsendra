@@ -31,6 +31,21 @@ export async function unlock(v: Vault, password: string, device = false) {
   if (w.address !== v.address) throw Error();
   return w;
 }
+// Retain the existing address and the independent device credential.
+export async function changePassword(
+  v: Vault,
+  currentPassword: string,
+  nextPassword: string,
+): Promise<Vault> {
+  const wallet = await unlock(v, currentPassword);
+  const updated = {
+    ...v,
+    json: await encryptKeystoreJson(wallet, nextPassword),
+  };
+  const verified = await unlock(updated, nextPassword);
+  if (verified.address !== v.address) throw Error();
+  return updated;
+}
 const challenge = () => crypto.getRandomValues(new Uint8Array(32));
 async function pass(id: string) {
   const c: any = await navigator.credentials.get({

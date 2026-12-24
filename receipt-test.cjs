@@ -36,7 +36,7 @@ const { chromium } = require("playwright"),
         { encoding: "utf8" },
       );
       assert.match(txt, /SIMULATED RECEIPT/);
-      assert.match(txt, /0\.01 QMS/);
+      assert.match(txt, /0\.01 tQMS/);
       await click("View or copy receipt");
       assert.match(
         await p.locator(".receiptText pre").textContent(),

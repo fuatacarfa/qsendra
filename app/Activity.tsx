@@ -80,7 +80,7 @@ export default function Activity({
             "Token",
             tr("Quoted amounts"),
             "Token 2",
-            tr("Network fee") + " QMS",
+            tr("Network fee") + " tQMS",
             tr("Status"),
             tr(demo ? "Simulation ID" : "Transaction hash"),
           ].join(","),
@@ -91,7 +91,7 @@ export default function Activity({
             t.to,
             tr(kind(t)),
             t.amount,
-            t.market?.first ?? "QMS",
+            t.market?.first ?? "tQMS",
             t.market?.quote ?? "",
             t.market?.second ?? "",
             t.fee,
@@ -209,7 +209,7 @@ export default function Activity({
             ) : (
               <>
                 {t.status === "Failed" ? "" : sent(t) ? "−" : "+"}
-                {display(t.amount)} QMS
+                {display(t.amount)} tQMS
               </>
             )}
           </span>

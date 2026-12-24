@@ -402,8 +402,8 @@ function Dashboard({
             older = true;
             note(
               r.cursor
-                ? "Recent QMS transfers · More available"
-                : "QMS transfers · Explorer",
+                ? "Recent tQMS transfers · More available"
+                : "tQMS transfers · Explorer",
             );
           }
         })
@@ -763,7 +763,7 @@ function Dashboard({
           </button>
         </>
       ) : (
-        <p>{tr("Enter a positive QMS amount.")}</p>
+        <p>{tr("Enter a positive tQMS amount.")}</p>
       )}
     </div>
   );
@@ -904,7 +904,7 @@ function Dashboard({
                             "$1…",
                           )
                         : "—"}{" "}
-                    <em>QMS</em>
+                    <em>tQMS</em>
                   </div>
                   <button onClick={() => copy(account)}>
                     {short(account)}
@@ -945,7 +945,7 @@ function Dashboard({
                   </h1>
                   <p>
                     {tr(
-                      "Send and receive QMS with a wallet address, payment link, or QR code.",
+                      "Send and receive tQMS with a wallet address, payment link, or QR code.",
                     )}
                   </p>
                   <div className="startActions">
@@ -1038,7 +1038,7 @@ function Dashboard({
                           setFee("");
                         }}
                       />
-                      QMS
+                      tQMS
                     </div>
                     <div
                       ref={recipientBox}
@@ -1146,7 +1146,7 @@ function Dashboard({
                     </div>
                     <div className="line">
                       <span>{tr("Network fee")}</span>
-                      {fee || "—"} QMS
+                      {fee || "—"} tQMS
                     </div>
                     <button
                       className="primary"
@@ -1182,7 +1182,7 @@ function Dashboard({
                       note(
                         r.cursor
                           ? "More available"
-                          : "QMS transfers · Explorer",
+                          : "tQMS transfers · Explorer",
                       );
                     })
             }
@@ -1344,7 +1344,7 @@ function Dashboard({
                 }
               >
                 {hidden ? "••••" : balance ? display(balance) : "—"}{" "}
-                <em>QMS</em>
+                <em>tQMS</em>
               </div>
               <button
                 disabled={busy}
@@ -1650,7 +1650,7 @@ function Dashboard({
               </div>
               <small>{tr("You're sending")}</small>
               <strong>
-                {amount} <em>QMS</em>
+                {amount} <em>tQMS</em>
               </strong>
             </div>
             <div className="route">
@@ -1677,12 +1677,12 @@ function Dashboard({
             <div className="summary">
               <div className="line">
                 <small>{tr("Estimated fee")}</small>
-                <span>{fee} QMS</span>
+                <span>{fee} tQMS</span>
               </div>
               <div className="line">
                 <strong>{tr("Estimated total")}</strong>
                 <strong>
-                  {formatEther(units(amount) + parseEther(fee))} QMS
+                  {formatEther(units(amount) + parseEther(fee))} tQMS
                 </strong>
               </div>
             </div>
@@ -1741,7 +1741,7 @@ function Dashboard({
                     : detail.from === account
                       ? "−"
                       : "+"}
-                  {display(detail.amount)} QMS
+                  {display(detail.amount)} tQMS
                 </h1>
               )}
               <span className={detail.status}>
@@ -1759,7 +1759,7 @@ function Dashboard({
                   ],
                   ["From", detail.from],
                   ["To", detail.to],
-                  ["Network fee", (detail.fee || "—") + " QMS"],
+                  ["Network fee", (detail.fee || "—") + " tQMS"],
                   [demo ? "Simulation ID" : "Transaction hash", detail.hash],
                 ].map(([k, v]) => (
                   <div className="line" key={k}>

@@ -59,7 +59,7 @@ async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
   text("QMS TESTNET   /   19480", 716, 10, numeric, soft, 431);
   line(685);
   text(lang === "en" ? title.toUpperCase() : title, 642, 12, bold, blue);
-  text(t.amount + " QMS", 585, 38, numeric);
+  text(t.amount + " tQMS", 585, 38, numeric);
   text(
     demo
       ? "SIMULATION ONLY   /   No funds moved"
@@ -76,7 +76,7 @@ async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
     ],
     ["From", t.from],
     ["To", t.to],
-    ["Network fee", t.fee ? t.fee + " QMS" : "Unavailable"],
+    ["Network fee", t.fee ? t.fee + " tQMS" : "Unavailable"],
     [demo ? "Simulation ID" : "Transaction hash", t.hash],
   ];
   rows.forEach(([label, value], i) => {

@@ -1,0 +1,79 @@
+const pw = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const engine = process.argv[2] || "chromium";
+  const b = await pw[engine].launch(
+    engine === "chromium"
+      ? { executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] }
+      : {},
+  );
+  try {
+    const base = process.env.APP_URL;
+    const p = await b.newPage({
+      viewport: { width: 375, height: 812 },
+      hasTouch: true,
+      ...(engine === "firefox" ? {} : { isMobile: true }),
+      ignoreHTTPSErrors: true,
+    });
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.setDefaultTimeout(11000);
+    await p.goto(base);
+    for (const [btn, dialog] of [
+      [".startActions .primary", ".createChoice"],
+      [".startActions button.demoCTA", ".permissions"],
+      ["header .account", ".permissions"],
+    ]) {
+      await p.tap(btn);
+      await p.waitForSelector(dialog);
+      await p.tap("dialog[open] button[aria-label='Close']");
+      await p.waitForSelector("dialog[open]", { state: "hidden" });
+    }
+    console.log(engine, "entry OK");
+    for (const path of [
+      "",
+      "demo",
+      "analytics",
+      "about",
+      "docs",
+      "security",
+      "privacy",
+      "github",
+      "roadmap",
+    ]) {
+      await p.goto(base + "/" + path);
+      await p.waitForSelector(".language");
+      for (const w of [320, 390, 768, 1280]) {
+        await p.setViewportSize({ width: w, height: 850 });
+        const overflow = await p.evaluate(async () => {
+          await document.fonts.ready;
+          return [
+            ...document.querySelectorAll(
+              "body,header,nav,.actions,.tabs,.money,.startActions,.walletOptions,.paRow,main p,footer",
+            ),
+          ]
+            .filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 2)
+            .map((e) => e.className || e.tagName);
+        });
+        if (overflow.length) errors.push([path, w, overflow]);
+      }
+      if (path === "demo") {
+        await p.setViewportSize({ width: 375, height: 812 });
+        for (const sel of [
+          ".account",
+          ".markets > button:first-child",
+          ".markets > button:nth-child(2)",
+        ]) {
+          await p.tap(sel);
+          await p.waitForSelector("dialog[open]");
+          await p.keyboard.press("Escape");
+          await p.waitForSelector("dialog[open]", { state: "hidden" });
+        }
+      }
+      console.log(path, errors.length);
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await b.close();
+  }
+})();

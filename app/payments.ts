@@ -209,10 +209,10 @@ export function receipt(t: Tx, tr: (s: string) => string) {
       "QMS Testnet · 19480",
       tr(t.status),
       new Date(t.time).toISOString(),
-      tr("Amount") + ": " + t.amount + " QMS",
+      tr("Amount") + ": " + t.amount + " tQMS",
       tr("From") + ": " + t.from,
       tr("To") + ": " + t.to,
-      tr("Network fee") + ": " + (t.fee || tr("Unknown")) + " QMS",
+      tr("Network fee") + ": " + (t.fee || tr("Unknown")) + " tQMS",
       tr(demo ? "Simulation ID" : "Transaction hash") + ": " + t.hash,
       demo
         ? tr("This record is not proof of payment.")
@@ -226,10 +226,10 @@ export function receipt(t: Tx, tr: (s: string) => string) {
     "QMS Testnet · Chain 19480 · No monetary value",
     t.status,
     new Date(t.time).toISOString(),
-    "Amount: " + t.amount + " QMS",
+    "Amount: " + t.amount + " tQMS",
     "From: " + t.from,
     "To: " + t.to,
-    "Network fee: " + (t.fee || "Unknown") + " QMS",
+    "Network fee: " + (t.fee || "Unknown") + " tQMS",
     (demo ? "Simulation ID: " : "Transaction hash: ") + t.hash,
     demo
       ? "This record exists only in the simulation."

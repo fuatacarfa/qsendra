@@ -222,6 +222,44 @@ async function call(method, params) {
     await pw();
     await submit();
     await p.waitForSelector(".transfer");
+    const replacement = randomUUID();
+    const stored = () =>
+      p.evaluate(() => localStorage.getItem("qsendra-testnet-v1"));
+    const original = await stored();
+    await click(".account");
+    await click("dialog[open] button.outline");
+    await click(".changePassword");
+    const fields = p.locator(".vault .passwordBox input");
+    for (const previous of ["wrong-old", secret]) {
+      await fields.nth(0).fill(previous);
+      await fields.nth(1).fill(replacement);
+      await fields.nth(2).fill(replacement);
+      await submit();
+      if (previous !== secret) {
+        await p.waitForSelector(".vault [role=alert]");
+        assert.equal(await stored(), original);
+      }
+    }
+    await p.waitForSelector(".vault h2[role=status]", { timeout: 60000 });
+    const [fresh] = await Promise.all([
+      p.waitForEvent("download"),
+      click(".vault .outline"),
+    ]);
+    const next = JSON.parse(
+      require("fs").readFileSync(await fresh.path(), "utf8"),
+    );
+    assert.equal(next.address, backup.address);
+    assert.equal(next.json, JSON.parse(await stored()).json);
+    assert.notEqual(next.json, backup.json);
+    assert(!(await stored()).includes(replacement));
+    const { Wallet } = require("ethers");
+    await assert.rejects(Wallet.fromEncryptedJson(next.json, secret));
+    assert.equal(
+      (await Wallet.fromEncryptedJson(next.json, replacement)).address,
+      backup.address,
+    );
+    console.log("password change and new backup OK");
+    await p.reload({ waitUntil: "networkidle" });
     if (process.env.TEST_PASSKEY) {
       await click(".account");
       await p
@@ -230,7 +268,7 @@ async function call(method, params) {
         .first()
         .click();
       await click(".vault .primary");
-      await pw();
+      await pw(replacement);
       await submit();
       await p.waitForFunction(
         () => !!JSON.parse(localStorage.getItem("qsendra-testnet-v1")).device,
