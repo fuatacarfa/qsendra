@@ -78,17 +78,21 @@ async function call(method, params) {
     await click(".startActions .primary");
     await click(".createChoice");
     await p.waitForSelector(".vault input[type=password]");
-    await p
-      .locator(".vault")
-      .screenshot({ path: "../Wallet-Create.png" });
+
     assert.equal(await p.innerText("#vault-min"), "At least 8 characters");
-    for (const input of await p.locator(".passwordBox input").all()) await input.fill(secret.slice(0, 7));
+    for (const input of await p.locator(".passwordBox input").all())
+      await input.fill(secret.slice(0, 7));
     await click(".passwordBox button");
     assert.equal(await p.locator(".passwordBox input[type=text]").count(), 1);
     await click(".passwordBox button");
-    assert.equal(await p.locator(".passwordBox input[type=password]").count(), 2);
+    assert.equal(
+      await p.locator(".passwordBox input[type=password]").count(),
+      2,
+    );
     await submit();
-    await p.getByText("Use matching passwords of at least 8 characters.").waitFor();
+    await p
+      .getByText("Use matching passwords of at least 8 characters.")
+      .waitFor();
     await pw();
     await p.locator(".vault input[type=password]").last().fill(secret);
     await submit();
@@ -124,7 +128,7 @@ async function call(method, params) {
     assert.equal(broadcasts, 0);
     await click(".review .primary");
     await p.waitForSelector(".vaultSummary");
-    await pw();
+    assert.equal(await p.locator(".vault .passwordBox").count(), 0);
     await submit();
     await p.waitForSelector(".vault", { state: "hidden" });
     assert.equal(broadcasts, 1);
@@ -133,6 +137,30 @@ async function call(method, params) {
       10000000000000000n,
     );
     console.log("cancel and local EVM transfer OK");
+    await p.waitForSelector('button[aria-label="Close"]:visible');
+    await p.keyboard.press("Escape");
+    await p.waitForSelector('button[aria-label="Close"]:visible', {
+      state: "hidden",
+    });
+    const reviewAgain = async () => {
+      await p.fill("#recipient", dest);
+      await p.fill("#amount", broadcasts === 1 ? "0.02" : "0.03");
+      await click(".transfer .primary");
+      await p.check(".review .consent input");
+      await click(".review .primary");
+      await p.waitForSelector(".vaultSummary");
+    };
+    await reviewAgain();
+    assert.equal(broadcasts, 1);
+    assert.equal(await p.locator(".vault .passwordBox").count(), 0);
+    await click(".vaultSession button");
+    await p.waitForSelector(".vault .passwordBox");
+    assert.equal(broadcasts, 1);
+    await pw();
+    await submit();
+    await p.waitForSelector(".vault", { state: "hidden" });
+    assert.equal(broadcasts, 2);
+    console.log("independent approvals, manual lock and re-authentication OK");
     await p.evaluate(() => localStorage.removeItem("qsendra-testnet-v1"));
     await p.reload({ waitUntil: "networkidle" });
     await click(".startActions .primary");
@@ -156,9 +184,25 @@ async function call(method, params) {
     const before = await expiry();
     assert(before);
     await p.clock.install();
+    await reviewAgain();
+    await p.clock.fastForward(800000);
+    await p.keyboard.press("Tab");
+    assert.equal(await p.locator(".vault .passwordBox").count(), 0);
+    await p.clock.fastForward(101000);
+    await p.waitForSelector(".vault .passwordBox");
+    assert.equal(broadcasts, 2);
+    await click(".vault button[aria-label]");
+    console.log("fixed signing deadline OK");
+    const restoredUntil = await expiry();
+
     await p.reload({ waitUntil: "networkidle" });
     await p.waitForSelector(".transfer");
-    assert.equal(await expiry(), before);
+    assert.equal(await expiry(), restoredUntil);
+    await reviewAgain();
+    await p.waitForSelector(".vault .passwordBox");
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector(".transfer");
+    console.log("reload clears signing key OK");
     await p.clock.fastForward(200000);
     await click(".account");
     await p.waitForSelector(".fundWallet");
@@ -169,7 +213,7 @@ async function call(method, params) {
     assert((await expiry()) > before);
     await p.clock.fastForward(120000);
     assert(await p.isVisible(".fundWallet"));
-    await p.clock.fastForward(181000);
+    await p.clock.fastForward(781000);
     await p.waitForSelector(".startActions");
     assert(!(await expiry()));
     console.log("faucet, reload, idle extension and auto-lock OK");

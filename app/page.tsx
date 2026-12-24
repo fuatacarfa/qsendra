@@ -1381,7 +1381,7 @@ function Dashboard({
             )}
             {internal && (
               <small className="lockHint">
-                {tr("Locks after 5 minutes of inactivity.")}
+                {tr("Locks after 15 minutes of inactivity.")}
               </small>
             )}
             <div className="walletShortcuts">

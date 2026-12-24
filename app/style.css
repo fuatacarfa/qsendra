@@ -2800,3 +2800,8 @@ header .account:focus-visible {
     gap: 12px;
   }
 }
+.vaultSession,.vaultSession button{display:flex;align-items:center;gap:7px;font-size:13px}
+.vaultSession{justify-content:space-between;flex-wrap:wrap;padding:12px 0;color:var(--soft);font-variant-numeric:tabular-nums}
+.vaultSession b{color:var(--ink)}
+.vaultSession button{color:var(--blue);padding:6px 0}
+.vaultSession button svg{width:15px;height:15px}

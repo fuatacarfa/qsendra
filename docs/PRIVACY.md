@@ -6,7 +6,7 @@ The testnet interface stores contacts, outgoing transactions and preferences in 
 The testnet tab remembers the selected public address in session storage (qs-active) to recheck existing wallet permissions on reload. Disconnect clears this entry.
 
 Qsendra Wallet keeps its encrypted testnet keystore in local browser storage. Optional passkey support stores a credential ID and a separately encrypted copy. No password, private key or backup is sent to the RPC. Public RPC requests include transaction parameters, addresses and signed transactions. A downloaded backup stays on the device until removed. Clearing browser data removes the local keystore. Preserve a separate password and backup first.
-The same-tab wallet view uses qs-vault-view in session storage for the public address and idle deadline. It expires after five minutes without interaction. Reloading does not extend that deadline. No password or signing key is stored in this entry.
+The same-tab wallet view uses qs-vault-view in session storage for the public address and idle deadline. It expires after 15 minutes without interaction. Reloading does not extend that deadline. No password or signing key is stored in this entry.
 
 ## Testnet analytics
 
@@ -21,3 +21,4 @@ Run `node analytics-test.cjs` for isolated verification tests. Production requir
 ### Dashboard caching
 
 Only the public summaries and explorer rows go into the shared statistics cache. Both UTC windows share one snapshot. A confirmed write invalidates it. The next read rebuilds both windows. The cache key rolls over at UTC midnight and both caches have a six-hour fallback refresh. A separate server-side cache stores pending job identifiers and is invalidated when jobs enter or leave the queue. The CDN may serve the public response for 10 seconds. Visible dashboards check every 15 seconds. Network failures, confirmation delays and hosting limits can delay updates. Blob writes, cache fills, queue recovery and requests still count toward service quotas.
+Signing uses a decrypted wallet in tab memory for at most 15 minutes after authentication. Every transaction requires a separate confirmation. Reloading, leaving the page or manually locking clears signing access. Downloading an existing backup requires the password.

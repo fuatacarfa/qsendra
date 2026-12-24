@@ -1719,14 +1719,6 @@
     "Salin alamat dan tempel di faucet QMS.",
     "Скопируйте адрес и вставьте в кран QMS."
   ],
-  "Locks after 5 minutes of inactivity.": [
-    "5 dakika işlem yapılmazsa cüzdan kilitlenir.",
-    "Se bloquea tras 5 minutos de inactividad.",
-    "Bloqueia após 5 minutos de inatividade.",
-    "闲置 5 分钟后锁定。",
-    "Terkunci setelah 5 menit tidak aktif.",
-    "Блокировка через 5 минут бездействия."
-  ],
   "Roadmap": [
     "Yol haritası",
     "Hoja de ruta",
@@ -1998,5 +1990,37 @@
     "按发送钱包去重，付款仅含直接转账。",
     "Pengirim dihitung sekali. Pembayaran hanya transfer langsung.",
     "Считаются уникальные отправители и прямые платежи."
+  ],
+  "Locks after 15 minutes of inactivity.": [
+    "15 dakika işlem yapılmazsa cüzdan kilitlenir.",
+    "Se bloquea tras 15 minutos de inactividad.",
+    "Bloqueia após 15 minutos de inatividade.",
+    "闲置 15 分钟后锁定。",
+    "Terkunci setelah 15 menit tidak aktif.",
+    "Блокировка через 15 минут бездействия."
+  ],
+  "Unlocked": [
+    "Kilit açık",
+    "Desbloqueada",
+    "Desbloqueada",
+    "已解锁",
+    "Terbuka",
+    "Разблокирован"
+  ],
+  "Locked": [
+    "Kilitli",
+    "Bloqueada",
+    "Bloqueada",
+    "已锁定",
+    "Terkunci",
+    "Заблокирован"
+  ],
+  "Lock now": [
+    "Şimdi kilitle",
+    "Bloquear",
+    "Bloquear",
+    "立即锁定",
+    "Kunci sekarang",
+    "Заблокировать"
   ]
 }

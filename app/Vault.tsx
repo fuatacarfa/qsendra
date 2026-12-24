@@ -23,7 +23,7 @@ type Ask = {
   reject: (e: unknown) => void;
 };
 const sessionKey = "qs-vault-view",
-  idleMs = 300000;
+  idleMs = 15 * 60_000;
 export default function VaultPanel({
   login,
   account,
@@ -43,6 +43,61 @@ export default function VaultPanel({
     [ask, setAsk] = useState<Ask | null>(null);
   const waiting = useRef<Ask | null>(null);
   const expires = useRef(0);
+  type Session = {
+    wallet: import("ethers").Wallet;
+    until: number;
+    started: number;
+  };
+  const session = useRef<Session | null>(null),
+    generation = useRef(0);
+  const [seconds, tick] = useState(0);
+  function lock() {
+    generation.current++;
+    session.current = null;
+    tick(0);
+  }
+  function remaining() {
+    const s = session.current;
+    if (!s) return 0;
+    const ms = Math.min(
+      s.until - Date.now(),
+      idleMs - (performance.now() - s.started),
+    );
+    return ms > 0 && ms <= idleMs ? Math.ceil(ms / 1000) : 0;
+  }
+  function start(wallet: Session["wallet"]) {
+    session.current = {
+      wallet,
+      until: Date.now() + idleMs,
+      started: performance.now(),
+    };
+    tick(remaining());
+  }
+  useEffect(() => {
+    function update() {
+      if (!session.current) return;
+      const left = remaining();
+      if (!left) lock();
+      else tick(left);
+    }
+    function storage(e: StorageEvent) {
+      if (e.key === null || e.key === "qsendra-testnet-v1") lock();
+    }
+    const timer = setInterval(update, 1000);
+    window.addEventListener("pagehide", lock);
+    window.addEventListener("pageshow", update);
+    window.addEventListener("storage", storage);
+    return () => {
+      generation.current++;
+      session.current = null;
+      clearInterval(timer);
+      window.removeEventListener("pagehide", lock);
+      window.removeEventListener("pageshow", update);
+      window.removeEventListener("storage", storage);
+    };
+  }, []);
+  const ready = seconds > 0 && session.current?.wallet.address === account;
+  const quick = page === "sign" && ready;
   function remember(addr: string) {
     expires.current = Date.now() + idleMs;
     try {
@@ -94,6 +149,7 @@ export default function VaultPanel({
       clearTimeout(timer);
       const remaining = expires.current - Date.now();
       if (remaining <= 0 || remaining > idleMs) {
+        lock();
         close();
         login("");
         return;
@@ -171,6 +227,8 @@ export default function VaultPanel({
   }, []);
   function prompt(review: Review) {
     return new Promise<string>((resolve, reject) => {
+      if (waiting.current || ref.current?.open)
+        return reject(Object.assign(Error(), { code: 4001 }));
       const a = { review, resolve, reject };
       waiting.current = a;
       setAsk(a);
@@ -187,6 +245,7 @@ export default function VaultPanel({
   }
   async function submit(device = false) {
     if (busy) return;
+    const epoch = generation.current;
     const pw = password.current?.value || "";
     if (
       page === "new" &&
@@ -216,18 +275,43 @@ export default function VaultPanel({
         open("manage", v);
         return;
       }
-      const wallet = await m.unlock(vault, pw, device);
+      if (quick && !remaining()) {
+        lock();
+        return;
+      }
+      const wallet = quick
+        ? session.current!.wallet
+        : await m.unlock(vault, pw, device);
+      if (epoch !== generation.current || !ref.current?.open) return;
+      if (page === "export") {
+        download();
+        open("manage", vault);
+        return;
+      }
       if (ask) {
         if (
+          waiting.current !== ask ||
+          m.current()?.address !== account ||
           wallet.address !== account ||
           !internal ||
           Date.now() >= expires.current
         )
           throw Error();
+        if (!quick) start(wallet);
         const current = ask;
         waiting.current = null;
         try {
-          current.resolve(await current.review.sign(wallet));
+          current.resolve(
+            await current.review.sign(
+              wallet,
+              () =>
+                session.current?.wallet === wallet &&
+                remaining() > 0 &&
+                !!internal &&
+                Date.now() < expires.current &&
+                m.current()?.address === account,
+            ),
+          );
         } catch (e) {
           current.reject(e);
         }
@@ -239,6 +323,7 @@ export default function VaultPanel({
         if (existing && existing.address !== wallet.address) throw Error();
         if (!existing) localStorage.setItem(m.storeKey, JSON.stringify(vault));
       }
+      start(wallet);
       setInternalProvider(m.provider(wallet.address, prompt));
       close();
       remember(wallet.address);
@@ -436,8 +521,34 @@ export default function VaultPanel({
               )}
             </p>
           )}
+          {(page === "manage" || page === "sign") && (
+            <div className="vaultSession">
+              <span>
+                {ready ? tr("Unlocked") : tr("Locked")}
+                {ready && (
+                  <b>
+                    {" "}
+                    · {String(Math.floor(seconds / 60)).padStart(2, "0")}:
+                    {String(seconds % 60).padStart(2, "0")}
+                  </b>
+                )}
+              </span>
+              {ready && (
+                <button type="button" disabled={busy} onClick={lock}>
+                  <LockKeyhole />
+                  {tr("Lock now")}
+                </button>
+              )}
+            </div>
+          )}
+          {page === "export" && <h2>{tr("Encrypted backup")}</h2>}
           {(page === "manage" || page === "backup") && (
-            <button className="outline" onClick={download}>
+            <button
+              className="outline"
+              onClick={
+                page === "backup" ? download : () => open("export", vault)
+              }
+            >
               <Download />
               {tr("Encrypted backup")}
             </button>
@@ -466,56 +577,59 @@ export default function VaultPanel({
               autoComplete="off"
             >
               <fieldset disabled={busy}>
-                {(page === "new" ? [password, confirm] : [password]).map(
-                  (field, i) => {
-                    const label = tr(i ? "Repeat password" : "Wallet password");
-                    const action = tr(
-                      visible[i] ? "Hide password" : "Show password",
-                    );
-                    return (
-                      <div className="passwordGroup" key={i}>
-                        <label htmlFor={"vault-password-" + i}>{label}</label>
-                        <div className="passwordBox">
-                          <input
-                            id={"vault-password-" + i}
-                            type={visible[i] ? "text" : "password"}
-                            autoComplete={
-                              page === "new"
-                                ? "new-password"
-                                : "current-password"
-                            }
-                            autoCapitalize="none"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            required
-                            ref={field}
-                            maxLength={256}
-                            aria-describedby={
-                              page === "new" && !i ? "vault-min" : undefined
-                            }
-                          />
-                          <button
-                            type="button"
-                            aria-label={action + " · " + label}
-                            title={action}
-                            onClick={() =>
-                              setVisible((prev) =>
-                                prev.map((v, k) => (k === i ? !v : v)),
-                              )
-                            }
-                          >
-                            {visible[i] ? <EyeOff /> : <Eye />}
-                          </button>
+                {!quick &&
+                  (page === "new" ? [password, confirm] : [password]).map(
+                    (field, i) => {
+                      const label = tr(
+                        i ? "Repeat password" : "Wallet password",
+                      );
+                      const action = tr(
+                        visible[i] ? "Hide password" : "Show password",
+                      );
+                      return (
+                        <div className="passwordGroup" key={i}>
+                          <label htmlFor={"vault-password-" + i}>{label}</label>
+                          <div className="passwordBox">
+                            <input
+                              id={"vault-password-" + i}
+                              type={visible[i] ? "text" : "password"}
+                              autoComplete={
+                                page === "new"
+                                  ? "new-password"
+                                  : "current-password"
+                              }
+                              autoCapitalize="none"
+                              autoCorrect="off"
+                              spellCheck={false}
+                              required
+                              ref={field}
+                              maxLength={256}
+                              aria-describedby={
+                                page === "new" && !i ? "vault-min" : undefined
+                              }
+                            />
+                            <button
+                              type="button"
+                              aria-label={action + " · " + label}
+                              title={action}
+                              onClick={() =>
+                                setVisible((prev) =>
+                                  prev.map((v, k) => (k === i ? !v : v)),
+                                )
+                              }
+                            >
+                              {visible[i] ? <EyeOff /> : <Eye />}
+                            </button>
+                          </div>
+                          {page === "new" && !i && (
+                            <small id="vault-min">
+                              {tr("At least 8 characters")}
+                            </small>
+                          )}
                         </div>
-                        {page === "new" && !i && (
-                          <small id="vault-min">
-                            {tr("At least 8 characters")}
-                          </small>
-                        )}
-                      </div>
-                    );
-                  },
-                )}
+                      );
+                    },
+                  )}
                 <button
                   className="primary"
                   disabled={page === "backup" && !saved}
@@ -525,15 +639,17 @@ export default function VaultPanel({
                     : tr(
                         page === "new"
                           ? "Create wallet"
-                          : page === "pass"
-                            ? "Enable passkey"
-                            : page === "sign"
-                              ? "Sign and send"
-                              : "Unlock wallet",
+                          : page === "export"
+                            ? "Encrypted backup"
+                            : page === "pass"
+                              ? "Enable passkey"
+                              : page === "sign"
+                                ? "Sign and send"
+                                : "Unlock wallet",
                       )}{" "}
                   <ArrowRight />
                 </button>
-                {unlock && vault?.device && (
+                {!quick && unlock && vault?.device && (
                   <button
                     type="button"
                     className="outline"

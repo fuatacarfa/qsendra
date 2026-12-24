@@ -157,7 +157,7 @@ export type Review = {
   summary: string;
   permission: boolean;
   fee: string;
-  sign: (w: Wallet) => Promise<string>;
+  sign: (w: Wallet, authorized: () => boolean) => Promise<string>;
 };
 const reject = () => Object.assign(Error("Request cancelled."), { code: 4001 });
 export function provider(
@@ -292,13 +292,14 @@ export function provider(
         summary,
         permission,
         fee: formatEther(gasLimit * gasPrice),
-        sign: async (w) => {
+        sign: async (w, authorized) => {
           if (
             used ||
             w.address !== address ||
             (await call("eth_chainId")) !== chain
           )
             throw reject();
+          if (used || !authorized()) throw reject();
           used = true;
           const signed = await w.signTransaction({
             to,
@@ -310,6 +311,7 @@ export function provider(
             chainId: 19480,
             type: 0,
           });
+          if (!authorized()) throw reject();
           const hash = keccak256(signed);
           try {
             const sent = await call("eth_sendRawTransaction", [signed]);
