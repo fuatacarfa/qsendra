@@ -531,9 +531,13 @@ function Dashboard({
     show("Transaction details");
   }
   const [providers, setProviders] = useState<
-    { name: string; provider: Injected }[]
+    { name: string; provider: Injected; id: string; rank: number }[]
   >([]);
-  const [walletIndex, setWalletIndex] = useState(-1);
+  const [walletId, setWalletId] = useState("");
+  const selectedProvider =
+    providers.length === 1
+      ? providers[0]
+      : providers.find((w) => w.id === walletId);
   const [providerReady, providerDetected] = useState(false);
   useEffect(() => {
     if (demo) return;
@@ -549,7 +553,7 @@ function Dashboard({
     if (modal !== "Connect wallet") return;
     if (demo) return;
     setProviders([]);
-    setWalletIndex(-1);
+    setWalletId("");
     const announce = (event: Event) => {
       const { info, provider } = (event as CustomEvent).detail || {};
       if (
@@ -558,11 +562,29 @@ function Dashboard({
         typeof provider?.request !== "function"
       )
         return;
-      setProviders((old) =>
-        old.some((w) => w.provider === provider) || old.length >= 12
-          ? old
-          : [...old, { name: info.name.trim().slice(0, 48), provider }],
-      );
+      const name = info.name
+        .normalize("NFKC")
+        .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .slice(0, 48);
+      if (!name) return;
+      // A browser extension may announce separate provider wrappers for one wallet.
+      // Keep the original provider and use a stable choice key even after late announcements.
+      const id = name
+        .toLowerCase()
+        .replace(/^(metamask|rabby|backpack) wallet$/, "$1");
+      const rank = id === "metamask" ? 0 : id === "rabby" ? 1 : 2;
+      setProviders((old) => {
+        if (
+          (old.length >= 12 && rank === 2) ||
+          old.some((w) => w.provider === provider || w.id === id)
+        )
+          return old;
+        return [...old, { name, id, provider, rank }].sort(
+          (a, b) => a.rank - b.rank,
+        );
+      });
     };
     window.addEventListener("eip6963:announceProvider", announce);
     window.dispatchEvent(new Event("eip6963:requestProvider"));
@@ -612,8 +634,8 @@ function Dashboard({
   async function authorize() {
     let chosen = candidate;
     if (modal === "Connect wallet") {
-      if (providers.length > 1 && walletIndex < 0) return;
-      selectWallet(providers[Math.max(0, walletIndex)]?.provider);
+      if (providers.length > 1 && !selectedProvider) return;
+      selectWallet(selectedProvider?.provider);
       chosen = await connect();
       setCandidate(chosen);
     } else if (modal === "Switch network") {
@@ -1784,16 +1806,16 @@ function Dashboard({
                 {tr("Connect wallet")}
                 <select
                   disabled={busy}
-                  value={providers.length === 1 ? 0 : walletIndex}
-                  onChange={(e) => setWalletIndex(Number(e.target.value))}
+                  value={selectedProvider?.id ?? ""}
+                  onChange={(e) => setWalletId(e.target.value)}
                 >
                   {providers.length > 1 && (
-                    <option disabled value={-1}>
+                    <option disabled value="">
                       {tr("Choose a wallet")}
                     </option>
                   )}
-                  {providers.map((v, i) => (
-                    <option key={i} value={i}>
+                  {providers.map((v) => (
+                    <option key={v.id} value={v.id}>
                       {v.name}
                     </option>
                   ))}
@@ -1803,7 +1825,7 @@ function Dashboard({
             {providerReady || providers.length ? (
               <button
                 className="primary"
-                disabled={busy || (providers.length > 1 && walletIndex < 0)}
+                disabled={busy || (providers.length > 1 && !selectedProvider)}
                 onClick={() => run(authorize)}
               >
                 {busy

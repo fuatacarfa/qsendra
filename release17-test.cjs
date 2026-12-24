@@ -13,7 +13,13 @@ const { chromium } = require("playwright"),
     await p.addInitScript(() => {
       window.calls = [];
       window.addEventListener("eip6963:requestProvider", () => {
-        for (const name of ["First", "Second"])
+        for (const name of [
+          "Backpack",
+          "Phantom",
+          "Backpack",
+          "Rabby Wallet",
+          "  backpack Wallet  ",
+        ])
           window.dispatchEvent(
             new CustomEvent("eip6963:announceProvider", {
               detail: {
@@ -32,10 +38,29 @@ const { chromium } = require("playwright"),
     await p.goto(base);
     await p.waitForSelector("html[lang=tr]");
     await p.click(".startActions button.demoCTA");
-    await p.selectOption(".providerSelect select", { label: "Second" });
+    const picker = p.locator(".providerSelect select");
+    await picker.selectOption({ label: "Backpack" });
+    await p.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent("eip6963:announceProvider", {
+          detail: {
+            info: { name: "MetaMask" },
+            provider: { request: async () => window.calls.push("MetaMask") },
+          },
+        }),
+      ),
+    );
+    await p.waitForSelector('.providerSelect option[value="metamask"]', {
+      state: "attached",
+    });
+    assert.deepEqual(
+      (await picker.locator("option").allTextContents()).slice(1),
+      ["MetaMask", "Rabby Wallet", "Backpack", "Phantom"],
+    );
+    assert.equal(await picker.inputValue(), "backpack");
     await p.click(".permissions .primary");
     await p.waitForFunction(() => window.calls.length);
-    assert.deepEqual(await p.evaluate(() => window.calls), ["Second"]);
+    assert.deepEqual(await p.evaluate(() => window.calls), ["Backpack"]);
     await p.goto(base + "/demo");
     await p.click("[data-page=Activity]");
     const [d] = await Promise.all([
