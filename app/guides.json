@@ -253,12 +253,12 @@
    "Сеанс и разрешения"
   ],
   [
-   "Qsendra Wallet, 15 dakika işlem yapılmadığında kilitlenir. Cüzdan bağlantısını kesmek token izinlerini iptal etmez.",
-   "Qsendra Wallet se bloquea tras 15 minutos de inactividad. Desconectar no revoca permisos.",
-   "A Qsendra Wallet bloqueia após 15 minutos de inatividade. Desconectar não revoga permissões.",
-   "Qsendra Wallet 闲置15分钟后锁定。断开钱包不会撤销代币授权。",
-   "Qsendra Wallet terkunci setelah 15 menit tidak aktif. Memutus koneksi tidak mencabut izin token.",
-   "После 15 минут бездействия Qsendra Wallet блокируется. Отключение не отменяет разрешений токенов."
+   "Qsendra Wallet 15 dakika sonra veya sayfa yenilendiğinde kilitlenir. Her işlem için ayrı onay gerekir. Bağlantıyı kesmek token izinlerini iptal etmez.",
+   "Qsendra Wallet se bloquea a los 15 minutos o al recargar. Cada transacción requiere confirmación. Desconectar no revoca permisos.",
+   "A Qsendra Wallet bloqueia após 15 minutos ou ao recarregar. Confirme cada transação. Desconectar não revoga permissões.",
+   "Qsendra Wallet 在 15 分钟后或页面刷新时锁定。每笔交易都需要确认。断开钱包不会撤销代币授权。",
+   "Qsendra Wallet terkunci setelah 15 menit atau saat halaman dimuat ulang. Setiap transaksi perlu konfirmasi. Memutus koneksi tidak mencabut izin token.",
+   "Qsendra Wallet блокируется через 15 минут или при перезагрузке страницы. Подтверждайте каждую операцию. Отключение не отменяет разрешений токенов."
   ]
  ],
  "privacy": [

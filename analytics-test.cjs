@@ -11,13 +11,15 @@ const code = require("esbuild").buildSync({
   packages: "external",
   write: false,
 }).outputFiles[0].text;
-let lists = 0;
+let lists = 0,
+  pause = false,
+  resumed = false;
 const cache = new Map();
 const nextCache = {
   unstable_cache:
-    (fn, [tag]) =>
+    (fn, [tag, ...parts]) =>
     async (...args) => {
-      const k = tag + JSON.stringify(args);
+      const k = tag + JSON.stringify([parts, args]);
       if (!cache.has(k)) cache.set(k, await fn(...args));
       return cache.get(k);
     },
@@ -38,26 +40,42 @@ new Function("module", "require", code)(api, (m) =>
         ? {
             del: async (p) => paths.delete(p),
             put: async (p, v, options) => {
+              if (p === "maintenance/recovery.json") {
+                values.set(p, v);
+                return;
+              }
               assert.equal(options.allowOverwrite, false);
               if (paths.has(p)) throw Error();
               paths.add(p);
               values.set(p, v);
             },
-            get: async (p) => ({
-              statusCode: 200,
-              stream: new Response(values.get(p)).body,
-            }),
+            get: async (p) =>
+              !values.has(p)
+                ? null
+                : {
+                    statusCode: 200,
+                    stream: new Response(values.get(p)).body,
+                  },
             head: async (p) => {
               assert(paths.has(p));
             },
-            list: async ({ prefix }) => (
-              lists++,
-              {
-                blobs: [...paths]
-                  .filter((s) => s.startsWith(prefix))
-                  .map((pathname) => ({ pathname })),
+            list: async ({ prefix, cursor }) => {
+              if (pause && prefix === "pending/") {
+                pause = false;
+                const now = Date.now();
+                Date.now = () => now + 35000;
+                return { blobs: [], cursor: "second-page" };
               }
-            ),
+              if (cursor === "second-page") resumed = true;
+              return (
+                lists++,
+                {
+                  blobs: [...paths]
+                    .filter((s) => s.startsWith(prefix))
+                    .map((pathname) => ({ pathname })),
+                }
+              );
+            },
           }
         : require(m),
 );
@@ -168,6 +186,10 @@ const submit = async () => {
   const realNow = Date.now;
   Date.now = () => realNow() + 21 * 60000;
   await recover();
+  assert.equal(
+    JSON.parse(values.get("maintenance/recovery.json")).complete,
+    true,
+  );
   Date.now = realNow;
   assert.equal((await snapshotRead(30)).total, 1);
   assert.equal(await send(), 200);
@@ -236,5 +258,18 @@ const submit = async () => {
       (await GET(new Request(url + "?days=30&page=" + invalid))).status,
       400,
     );
+  pause = true;
+  await recover();
+  Date.now = realNow;
+  assert.equal(
+    JSON.parse(values.get("maintenance/recovery.json")).cursor,
+    "second-page",
+  );
+  await recover();
+  assert(resumed);
+  assert.equal(
+    JSON.parse(values.get("maintenance/recovery.json")).complete,
+    true,
+  );
   console.log("Analytics checks passed");
 })();

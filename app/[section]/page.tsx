@@ -42,7 +42,7 @@ const guides: Record<
       ],
       [
         "Session and permissions",
-        "Qsendra Wallet locks after 15 minutes of inactivity. Signing requires authentication every 15 minutes or after a reload and explicit approval each time. Disconnecting a wallet does not revoke token approvals.",
+        "Qsendra Wallet locks after 15 minutes or when you reload. Unlock to view your account and approve each transaction separately. Disconnecting a wallet does not revoke token approvals.",
       ],
     ],
   },

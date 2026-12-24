@@ -260,6 +260,7 @@ async function verify(
     } catch {
       await blobHead(path);
     }
+    history.clear();
     revalidateTag(statsTag, { expire: 0 });
     return status(200);
   } catch {
@@ -270,69 +271,156 @@ const statsTag = "qs-stats-v17";
 const aliases: Record<string, string> = JSON.parse(
   process.env.QS_LEGACY_ALIASES || "{}",
 );
+// Only the authenticated daily job can write this small, private progress record.
+const progressKey = "maintenance/recovery.json";
+const queues = ["pending/", "claims/"];
 export async function recover() {
-  for (const prefix of ["pending/", "claims/"]) {
+  const started = Date.now();
+  let checked = 0,
+    deferred = 0;
+  const previous = await get(progressKey, {
+    access: "private",
+    useCache: false,
+  });
+  const saved =
+    previous?.statusCode === 200
+      ? await new Response(previous.stream).json().catch(() => null)
+      : null;
+  let queue = saved?.queue === 1 ? 1 : 0;
+  let cursor: string | undefined =
+    typeof saved?.cursor === "string" ? saved.cursor : undefined;
+  const checkpoint = async (complete: boolean) => {
+    const state = {
+      queue: complete ? 0 : queue,
+      cursor: complete ? undefined : cursor,
+      checked,
+      deferred,
+      complete,
+      at: Date.now(),
+      lastComplete: complete ? Date.now() : (saved?.lastComplete ?? null),
+    };
+    await put(progressKey, JSON.stringify(state), {
+      access: "private",
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      cacheControlMaxAge: 60,
+    });
+    console.info("Analytics recovery", { checked, deferred, complete });
+  };
+  for (; queue < queues.length; queue++) {
+    const prefix = queues[queue];
+    do {
+      if (Date.now() - started >= 34000) {
+        await checkpoint(false);
+        return;
+      }
+      const page = await list({ prefix, cursor, limit: 6 }).catch(
+        async (err) => {
+          if (!cursor) throw err;
+          cursor = undefined;
+          return list({ prefix, limit: 6 });
+        },
+      );
+      checked += page.blobs.length;
+      const results = await Promise.allSettled(
+        page.blobs.map(async ({ pathname }) => {
+          const [, at, head, expected, hash] = pathname.split("/");
+          if (Date.now() - Number(at) <= ttl) return;
+          const job =
+            prefix === "claims/"
+              ? await readClaim(pathname)
+              : { hash, expected, at, head };
+          const r = await verify(job.hash, job.expected, job.at, job.head);
+          if (r.status === 200 || r.status === 400) await del(pathname);
+          else deferred++;
+        }),
+      );
+      deferred += results.filter((r) => r.status === "rejected").length;
+      cursor = page.cursor;
+    } while (cursor);
+  }
+  await checkpoint(true);
+}
+// Cache bounded source pages independently. Never cache an entire month as one value.
+const cachePolicy = { tags: [statsTag], revalidate: 21600 };
+const chunk = unstable_cache(
+  async (month: string, cursor: string) => {
+    const page = await list({
+      prefix: "events/" + month + "/",
+      cursor: cursor || undefined,
+      limit: 500,
+    });
+    return {
+      paths: page.blobs.map((b) => b.pathname),
+      cursor: page.cursor || "",
+    };
+  },
+  [statsTag, "chunk-v2"],
+  cachePolicy,
+);
+async function readRows() {
+  const now = Date.now(),
+    rows: Entry[] = [];
+  // Fixed, independently checked historical batch. Never ingest by address on future reads.
+  const archive: (Omit<Entry, "sender"> & { from: string })[] = JSON.parse(
+    process.env.QS_VERIFIED_HISTORY || "[]",
+  );
+  for (const { from, ...item } of archive)
+    rows.push({ ...item, sender: mac("wallet/" + from), historical: true });
+  const months = new Set(
+    Array.from({ length: 30 }, (_, i) =>
+      new Date(now - i * day).toISOString().slice(0, 7),
+    ),
+  );
+  for (const month of months) {
     let cursor: string | undefined;
     do {
-      const page = await list({ prefix, cursor, limit: 100 });
-      for (let i = 0; i < page.blobs.length; i += 6) {
-        const results = await Promise.allSettled(
-          page.blobs.slice(i, i + 6).map(async ({ pathname }) => {
-            const [, at, head, expected, hash] = pathname.split("/");
-            if (Date.now() - Number(at) <= ttl) return;
-            const job =
-              prefix === "claims/"
-                ? await readClaim(pathname)
-                : { hash, expected, at, head };
-            const r = await verify(job.hash, job.expected, job.at, job.head);
-            if (r.status === 200 || r.status === 400) await del(pathname);
-          }),
-        );
-        if (results.some((r) => r.status === "rejected"))
-          console.warn("Analytics recovery deferred a record");
+      const page = await chunk(month, cursor || "");
+      for (const path of page.paths) {
+        const [, , hash, time, kind, sender, wei] = path.split("/");
+        rows.push({
+          hash,
+          time: +time,
+          kind: +kind,
+          sender: aliases[sender] || sender,
+          wei,
+        });
       }
       cursor = page.cursor;
     } while (cursor);
   }
+  return { rows, now };
 }
-// A single read builds both windows. A new UTC date changes the key even on idle days.
+function windowPage(rows: Entry[], days: number, now: number, page: number) {
+  const result = aggregate(rows, days, now);
+  result.recent = result.recent.slice((page - 1) * 15, page * 15);
+  return result;
+}
 const snapshot = unstable_cache(
   async (_utcDate: number) => {
-    const now = Date.now(),
-      rows: Entry[] = [];
-    // Fixed, independently checked historical batch. Never ingest by address on future reads.
-    const archive: (Omit<Entry, "sender"> & { from: string })[] = JSON.parse(
-      process.env.QS_VERIFIED_HISTORY || "[]",
-    );
-    for (const { from, ...item } of archive)
-      rows.push({ ...item, sender: mac("wallet/" + from), historical: true });
-    const months = new Set(
-      Array.from({ length: 30 }, (_, i) =>
-        new Date(now - i * day).toISOString().slice(0, 7),
-      ),
-    );
-    for (const month of months) {
-      let cursor: string | undefined;
-      do {
-        const page = await list({ prefix: "events/" + month + "/", cursor });
-        for (const b of page.blobs) {
-          const [, , hash, time, kind, sender, wei] = b.pathname.split("/");
-          rows.push({
-            hash,
-            time: +time,
-            kind: +kind,
-            sender: aliases[sender] || sender,
-            wei,
-          });
-        }
-        cursor = page.cursor;
-      } while (cursor);
-    }
-    return { week: aggregate(rows, 7, now), month: aggregate(rows, 30, now) };
+    const { rows, now } = await readRows();
+    return {
+      week: windowPage(rows, 7, now, 1),
+      month: windowPage(rows, 30, now, 1),
+    };
   },
-  [statsTag],
-  { tags: [statsTag], revalidate: 21600 },
+  [statsTag, "summary-v2"],
+  cachePolicy,
 );
+// Keep source reads outside nested unstable_cache callbacks on page changes.
+// Next skips cache lookups inside a cached callback. The summary primes the
+// bounded chunks and older pages reuse them without listing Blob again.
+const history = new Map<string, ReturnType<typeof aggregate>["recent"]>();
+async function historyPage(days: number, now: number, page: number) {
+  const key = [days, now, page].join("/");
+  const hit = history.get(key);
+  if (hit) return hit;
+  const { rows } = await readRows();
+  const recent = windowPage(rows, days, now, page).recent;
+  if (history.size >= 64) history.delete(history.keys().next().value!);
+  history.set(key, recent);
+  return recent;
+}
 
 export async function GET(req: Request) {
   try {
@@ -348,7 +436,12 @@ export async function GET(req: Request) {
     return Response.json(
       {
         ...view,
-        recent: view.recent.slice((page - 1) * 15, page * 15),
+        recent:
+          page === 1
+            ? view.recent
+            : (page - 1) * 15 >= view.total
+              ? []
+              : await historyPage(week ? 7 : 30, view.now, page),
         page,
         now: Date.now(),
       },

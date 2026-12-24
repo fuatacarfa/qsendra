@@ -167,9 +167,38 @@ async function call(method, params) {
     assert.equal(broadcasts, 1);
     assert.equal(await p.locator(".vault .passwordBox").count(), 0);
     await click(".vaultSession button");
-    await p.waitForSelector(".vault .passwordBox");
+    async function locked() {
+      await p.waitForSelector(".startActions");
+      assert.equal(
+        await p
+          .locator(
+            ".transfer,.account[aria-label],.card .money,.vault[open],header nav",
+          )
+          .count(),
+        0,
+      );
+      assert(
+        !(await p.evaluate(() => sessionStorage.getItem("qs-vault-view"))),
+      );
+      assert(!(await p.locator("body").innerText()).includes(backup.address));
+    }
+    async function unlockAgain(password = secret) {
+      await click(".startActions .primary");
+      await click(".unlockChoice");
+      await pw(password);
+      await submit();
+      await p.waitForSelector(".transfer");
+    }
+    await locked();
+    await click(".startActions .primary");
+    assert(
+      !(await p.locator(".vaultFace").innerText()).includes(backup.address),
+    );
+    await click('.vault button[aria-label="Close"]');
+    await locked();
     assert.equal(broadcasts, 1);
-    await pw();
+    await unlockAgain();
+    await reviewAgain();
     await submit();
     await p.waitForSelector(".vault", { state: "hidden" });
     assert.equal(broadcasts, 2);
@@ -196,51 +225,35 @@ async function call(method, params) {
       backup.address,
     );
     console.log("restore OK");
-    const expiry = () =>
-      p.evaluate(
-        () => JSON.parse(sessionStorage.getItem("qs-vault-view"))?.until,
-      );
-    const before = await expiry();
-    assert(before);
     await p.clock.install();
     await reviewAgain();
     await p.clock.fastForward(800000);
     await p.keyboard.press("Tab");
-    assert.equal(await p.locator(".vault .passwordBox").count(), 0);
     await p.clock.fastForward(101000);
-    await p.waitForSelector(".vault .passwordBox");
+    await locked();
     assert.equal(broadcasts, 2);
-    await click(".vault button[aria-label]");
-    console.log("fixed signing deadline OK");
-    const restoredUntil = await expiry();
-
+    await unlockAgain();
+    await p.evaluate(
+      (addr) =>
+        sessionStorage.setItem(
+          "qs-vault-view",
+          JSON.stringify({ addr, until: Date.now() + 900000 }),
+        ),
+      backup.address,
+    );
     await p.reload({ waitUntil: "networkidle" });
-    await p.waitForSelector(".transfer");
-    assert.equal(await expiry(), restoredUntil);
-    await reviewAgain();
-    await p.waitForSelector(".vault .passwordBox");
-    await p.reload({ waitUntil: "networkidle" });
-    await p.waitForSelector(".transfer");
-    console.log("reload clears signing key OK");
-    await p.clock.fastForward(200000);
+    await locked();
+    await unlockAgain();
     await click(".account");
     await p.waitForSelector(".fundWallet");
     assert.equal(
       await p.getAttribute(".fundWallet a", "href"),
       "https://faucet.testnet.qms.finance/",
     );
-    assert((await expiry()) > before);
-    await p.clock.fastForward(120000);
-    assert(await p.isVisible(".fundWallet"));
-    await p.clock.fastForward(781000);
-    await p.waitForSelector(".startActions");
-    assert(!(await expiry()));
-    console.log("faucet, reload, idle extension and auto-lock OK");
-    await click(".startActions .primary");
-    await click(".unlockChoice");
-    await pw();
-    await submit();
-    await p.waitForSelector(".transfer");
+    await p.clock.fastForward(901000);
+    await locked();
+    await unlockAgain();
+    console.log("Lock, dismissal, legacy reload and 15 minute deadline OK");
     const replacement = randomUUID();
     const stored = () =>
       p.evaluate(() => localStorage.getItem("qsendra-testnet-v1"));
@@ -277,8 +290,12 @@ async function call(method, params) {
       (await Wallet.fromEncryptedJson(next.json, replacement)).address,
       backup.address,
     );
-    console.log("password change and new backup OK");
+    await click('.vault button[aria-label="Close"]');
+    await locked();
+    console.log("password change, new backup and lock OK");
     await p.reload({ waitUntil: "networkidle" });
+    await locked();
+    await unlockAgain(replacement);
     if (process.env.TEST_PASSKEY) {
       await click(".account");
       await p
@@ -297,10 +314,7 @@ async function call(method, params) {
         () => !!JSON.parse(localStorage.getItem("qsendra-testnet-v1")).device,
       );
       await p.reload({ waitUntil: "networkidle" });
-      await p.waitForSelector(".transfer");
-      await click(".account");
-      await click(".endSession");
-      assert(!(await expiry()));
+      await locked();
       await click(".startActions .primary");
       await click(".unlockChoice");
       await click(".vault .outline");

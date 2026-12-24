@@ -206,6 +206,8 @@ export default function Markets({
   });
   const [highAccepted, confirmImpact] = useState(false);
   const impact = quote?.impact ?? 0;
+  const unknownImpact = !pool && quote?.impact === null;
+  const needsImpactConsent = unknownImpact || impact > 0.1;
   const amounts = [amount, quote?.output ?? estimate];
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
@@ -236,7 +238,7 @@ export default function Markets({
         setValues([values[0], result.output]);
         return;
       }
-      if (!accept || (impact > 0.1 && !highAccepted)) return;
+      if (!accept || (needsImpactConsent && !highAccepted)) return;
       await check(account);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await request("eth_estimateGas", [quote.tx]);
@@ -313,7 +315,7 @@ export default function Markets({
     ref.current?.showModal();
   }
   return (
-    <div className="markets">
+    <div className="markets" data-guest={(!account && !demo) || undefined}>
       <button onClick={() => open(false)}>
         <ArrowDownUp /> {tr("Swap")}
       </button>
@@ -579,19 +581,27 @@ export default function Markets({
                     quote.approval
                   : "Min. " + quote.minimum}
               </p>
-              {impact > 0.03 && (
+              {(unknownImpact || impact > 0.03) && (
                 <p className="impactWarning" role="alert">
-                  {tr("High price impact. You may receive significantly less.")}
+                  {unknownImpact
+                    ? tr(
+                        "Price impact is unavailable. You may receive significantly less.",
+                      )
+                    : tr(
+                        "High price impact. You may receive significantly less.",
+                      )}
                 </p>
               )}
-              {impact > 0.1 && (
+              {needsImpactConsent && (
                 <label className="consent impactConfirm">
                   <input
                     type="checkbox"
                     checked={highAccepted}
                     onChange={(e) => confirmImpact(e.target.checked)}
                   />
-                  {tr("I accept a price impact above 10%.")}
+                  {unknownImpact
+                    ? tr("I accept the risk of an unknown price impact.")
+                    : tr("I accept a price impact above 10%.")}
                 </label>
               )}
               <label className="consent">
@@ -636,7 +646,7 @@ export default function Markets({
               busy ||
               !!missing ||
               (!pending && !!account && !values[0]) ||
-              (!!quote && (!accept || (impact > 0.1 && !highAccepted)))
+              (!!quote && (!accept || (needsImpactConsent && !highAccepted)))
             }
           >
             {tr(

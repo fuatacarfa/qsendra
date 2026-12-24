@@ -3084,3 +3084,17 @@ main:has(> .assetSheet) { padding-top: clamp(22px, 2.5vw, 36px); }
 .providerSelect select {width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .impactWarning {padding:12px;border-radius:12px;background:#de910b22;color:var(--ink);font-weight:650}
 .contactHint {display:block;font-size:11px;color:var(--soft);overflow-wrap:anywhere}
+
+.markets[data-guest] > button:first-child {
+  color: inherit;
+  background: var(--bg);
+  border-color: var(--line);
+}
+.grid .startActions a.demoCTA {
+  min-height: 44px;
+  font-weight: 750;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #ffffff66;
+}

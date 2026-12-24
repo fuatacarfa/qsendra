@@ -1959,14 +1959,6 @@
     "Pengirim dihitung sekali. Pembayaran hanya transfer langsung.",
     "Считаются уникальные отправители и прямые платежи."
   ],
-  "Locks after 15 minutes of inactivity.": [
-    "15 dakika işlem yapılmazsa cüzdan kilitlenir.",
-    "Se bloquea tras 15 minutos de inactividad.",
-    "Bloqueia após 15 minutos de inatividade.",
-    "闲置 15 分钟后锁定。",
-    "Terkunci setelah 15 menit tidak aktif.",
-    "Блокировка через 15 минут бездействия."
-  ],
   "Unlocked": [
     "Kilit açık",
     "Desbloqueada",
@@ -2366,5 +2358,29 @@
     "请通过 X 私信联系我们。切勿发送密码、密钥或备份。",
     "Hubungi kami lewat pesan pribadi di X. Jangan kirim kata sandi, kunci, atau cadangan.",
     "Напишите нам в личные сообщения в X. Никогда не отправляйте пароли, ключи или резервные копии."
+  ],
+  "Locks after 15 minutes or on reload.": [
+    "15 dakika sonra veya sayfa yenilendiğinde kilitlenir.",
+    "Se bloquea a los 15 minutos o al recargar.",
+    "Bloqueia após 15 minutos ou ao recarregar.",
+    "15 分钟后或刷新页面时锁定。",
+    "Terkunci setelah 15 menit atau saat halaman dimuat ulang.",
+    "Блокируется через 15 минут или при перезагрузке страницы."
+  ],
+  "Price impact is unavailable. You may receive significantly less.": [
+    "Fiyat etkisi hesaplanamadı. Eline beklediğinden çok daha az geçebilir.",
+    "No se pudo calcular el impacto en el precio. Podrías recibir mucho menos.",
+    "Não foi possível calcular o impacto no preço. Você pode receber muito menos.",
+    "无法计算价格影响。实际收到的数量可能大幅减少。",
+    "Dampak harga tidak dapat dihitung. Jumlah yang diterima bisa jauh lebih sedikit.",
+    "Не удалось рассчитать влияние на цену. Вы можете получить значительно меньше."
+  ],
+  "I accept the risk of an unknown price impact.": [
+    "Fiyat etkisinin bilinmemesinden doğan riski kabul ediyorum.",
+    "Acepto el riesgo de un impacto desconocido en el precio.",
+    "Aceito o risco de um impacto desconhecido no preço.",
+    "我接受价格影响未知的风险。",
+    "Saya menerima risiko dampak harga yang tidak diketahui.",
+    "Я принимаю риск неизвестного влияния на цену."
   ]
 }

@@ -57,7 +57,7 @@ export default function VaultPanel({
     [saved, save] = useState(false),
     [ask, setAsk] = useState<Ask | null>(null);
   const waiting = useRef<Ask | null>(null);
-  const expires = useRef(0);
+
   type Session = {
     wallet: import("ethers").Wallet;
     until: number;
@@ -70,6 +70,11 @@ export default function VaultPanel({
     generation.current++;
     session.current = null;
     tick(0);
+    if (internal) {
+      close();
+      setInternalProvider(null);
+      login("");
+    }
   }
   function remaining() {
     const s = session.current;
@@ -99,6 +104,10 @@ export default function VaultPanel({
       if (e.key === null || e.key === "qsendra-testnet-v1") lock();
     }
     const timer = setInterval(update, 1000);
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("focus", update);
+    window.addEventListener("pointerdown", update, true);
+    window.addEventListener("keydown", update, true);
     window.addEventListener("pagehide", lock);
     window.addEventListener("pageshow", update);
     window.addEventListener("storage", storage);
@@ -106,6 +115,10 @@ export default function VaultPanel({
       generation.current++;
       session.current = null;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+      window.removeEventListener("focus", update);
+      window.removeEventListener("pointerdown", update, true);
+      window.removeEventListener("keydown", update, true);
       window.removeEventListener("pagehide", lock);
       window.removeEventListener("pageshow", update);
       window.removeEventListener("storage", storage);
@@ -113,97 +126,22 @@ export default function VaultPanel({
   }, []);
   const ready = seconds > 0 && session.current?.wallet.address === account;
   const quick = page === "sign" && ready;
-  function remember(addr: string) {
-    expires.current = Date.now() + idleMs;
+  useEffect(() => {
     try {
-      sessionStorage.setItem(
-        sessionKey,
-        JSON.stringify({ addr, until: expires.current }),
-      );
+      sessionStorage.removeItem(sessionKey);
     } catch {}
-  }
-  useEffect(() => {
-    let active = true;
-    async function resume() {
-      try {
-        if (account || sessionStorage.getItem("qs-active")) return;
-        const saved = sessionStorage.getItem(sessionKey);
-        if (!saved) return;
-        const { addr, until } = JSON.parse(saved);
-        const m = await import("./localWallet");
-        if (
-          !active ||
-          internal ||
-          sessionStorage.getItem(sessionKey) !== saved ||
-          sessionStorage.getItem("qs-active")
-        )
-          return;
-        if (
-          !Number.isSafeInteger(until) ||
-          until <= Date.now() ||
-          until > Date.now() + idleMs ||
-          m.current()?.address !== addr
-        ) {
-          sessionStorage.removeItem(sessionKey);
-          return;
-        }
-        expires.current = until;
-        setInternalProvider(m.provider(addr, prompt));
-        login(addr);
-      } catch {}
-    }
-    resume();
-    return () => {
-      active = false;
-    };
-  }, [account]);
-  useEffect(() => {
-    if (!internal || !account) return;
-    let timer: number;
-    const checkTime = (e?: Event) => {
-      clearTimeout(timer);
-      const remaining = expires.current - Date.now();
-      if (remaining <= 0 || remaining > idleMs) {
-        lock();
-        close();
-        login("");
-        return;
-      }
-      if (
-        e?.isTrusted &&
-        ["pointerdown", "keydown", "wheel", "touchstart"].includes(e.type) &&
-        !document.hidden
-      )
-        remember(account);
-      timer = window.setTimeout(
-        checkTime,
-        Math.max(1, expires.current - Date.now()),
-      );
-    };
-    const events = [
-      "pointerdown",
-      "keydown",
-      "wheel",
-      "touchstart",
-      "focus",
-      "pageshow",
-      "visibilitychange",
-    ];
-    events.forEach((k) =>
-      window.addEventListener(k, checkTime, { capture: true, passive: true }),
-    );
-    checkTime();
-    return () => {
-      clearTimeout(timer);
-      events.forEach((k) => window.removeEventListener(k, checkTime, true));
-    };
-  }, [account]);
+  }, []);
   const [visible, setVisible] = useState([false, false, false]);
   function wipe() {
     setVisible([false, false, false]);
     if (password.current) password.current.value = "";
     if (nextPassword.current) nextPassword.current.value = "";
     if (confirm.current) confirm.current.value = "";
+  }
+  function dismiss() {
+    if (busy) return;
+    if (page === "changed") lock();
+    else close();
   }
   function close() {
     wipe();
@@ -316,7 +254,6 @@ export default function VaultPanel({
         )
           throw Error();
         localStorage.setItem(m.storeKey, JSON.stringify(updated));
-        lock();
         open("changed", updated);
         return;
       }
@@ -328,7 +265,7 @@ export default function VaultPanel({
         open("manage", v);
         return;
       }
-      if (quick && !remaining()) {
+      if (ask && (!quick || !remaining())) {
         lock();
         return;
       }
@@ -351,9 +288,6 @@ export default function VaultPanel({
         localStorage.removeItem(m.storeKey);
         sessionStorage.removeItem(sessionKey);
         lock();
-        close();
-        setInternalProvider(null);
-        login("");
         return;
       }
       if (page === "export") {
@@ -367,10 +301,10 @@ export default function VaultPanel({
           m.current()?.address !== account ||
           wallet.address !== account ||
           !internal ||
-          Date.now() >= expires.current
+          !remaining()
         )
           throw Error();
-        if (!quick) start(wallet);
+
         const current = ask;
         waiting.current = null;
         try {
@@ -381,7 +315,6 @@ export default function VaultPanel({
                 session.current?.wallet === wallet &&
                 remaining() > 0 &&
                 !!internal &&
-                Date.now() < expires.current &&
                 m.current()?.address === account,
             ),
           );
@@ -415,7 +348,7 @@ export default function VaultPanel({
       start(wallet);
       setInternalProvider(m.provider(wallet.address, prompt));
       close();
-      remember(wallet.address);
+
       login(wallet.address);
     } catch (err) {
       say(
@@ -456,9 +389,7 @@ export default function VaultPanel({
       open("invalid", null);
     }
   }
-  const backdrop = useBackdrop(() => {
-    if (!busy) close();
-  });
+  const backdrop = useBackdrop(dismiss);
   const unlock = page === "unlock" || page === "sign";
   return (
     <dialog
@@ -468,7 +399,7 @@ export default function VaultPanel({
       aria-label="Qsendra Wallet"
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) close();
+        dismiss();
       }}
     >
       <div className="line">
@@ -478,7 +409,7 @@ export default function VaultPanel({
           </button>
         )}
         <strong>Qsendra Wallet</strong>
-        <button disabled={busy} aria-label={tr("Close")} onClick={close}>
+        <button disabled={busy} aria-label={tr("Close")} onClick={dismiss}>
           <X />
         </button>
       </div>
@@ -487,7 +418,9 @@ export default function VaultPanel({
         <LockKeyhole />
         <small>QMS TESTNET · 19480</small>
         <code>
-          {vault?.address ||
+          {(vault && !ready && page !== "backup"
+            ? tr("Locked")
+            : vault?.address) ||
             tr(
               page === "menu"
                 ? "Your wallet on this device"
