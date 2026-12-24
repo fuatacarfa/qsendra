@@ -1,0 +1,27 @@
+name: Qsendra checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node validation.cjs && node analytics-test.cjs
+      - run: npm run build
+      - run: |
+          npm start -- -p 3120 &
+          export APP_URL=http://127.0.0.1:3120
+          curl -fsS --retry 20 --retry-connrefused "$APP_URL" -o /dev/null
+          export CHROMIUM="$(command -v google-chrome)"
+          node release17-test.cjs
+          node impact-test.cjs
+          node theme-test.cjs
+          node layout-test.cjs
