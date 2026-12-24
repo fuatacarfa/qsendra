@@ -1159,6 +1159,17 @@ footer {
 .manual section a {
   justify-content: flex-start;
 }
+.manual .reportLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.manual .reportLinks a {
+  min-height: 44px;
+  white-space: nowrap;
+  width: auto;
+}
 .manual h2 {
   font-size: 22px;
 }

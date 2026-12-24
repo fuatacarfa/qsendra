@@ -101,23 +101,24 @@ export default function GuideView({
                     "Contact us privately on X. Never send passwords, keys or backups.",
                   )}
                 </p>
-                <a
-                  className="blue"
-                  href="https://x.com/0xFAlpha"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  @0xFAlpha ↗
-                </a>{" "}
-                ·{" "}
-                <a
-                  className="blue"
-                  href="https://github.com/fuatacarfa/qsendra/security/advisories/new"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub ↗
-                </a>
+                <div className="reportLinks">
+                  <a
+                    className="blue"
+                    href="https://x.com/0xFAlpha"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    @0xFAlpha ↗
+                  </a>
+                  <a
+                    className="blue"
+                    href="https://github.com/fuatacarfa/qsendra/security/advisories/new"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub ↗
+                  </a>
+                </div>
               </div>
             )}
             {guide.sections.map(([title, body], i) => (

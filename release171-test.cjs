@@ -37,7 +37,15 @@ const { chromium } = require("playwright"),
         await p.waitForSelector("html[lang=" + locale + "]", { timeout: 5000 });
         if (route === "/security") {
           await p.waitForSelector("#report a");
-          assert.equal(await p.locator("#report a").count(), 2);
+          const links = p.locator("#report a");
+          assert.equal(await links.count(), 2);
+          await p.evaluate(() => document.fonts.ready);
+          const [x, github] = await links.evaluateAll((nodes) =>
+            nodes.map((node) => node.getBoundingClientRect().toJSON()),
+          );
+          assert.equal(x.top, github.top);
+          assert(x.right < github.left && github.right <= 360);
+          assert(x.height >= 44 && github.height >= 44);
           assert.equal(
             (await p.locator("#report h2").innerText()).trim() ===
               "Report a vulnerability",
