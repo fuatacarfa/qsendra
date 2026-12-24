@@ -70,6 +70,9 @@ async function pass(id: string) {
   return new Uint8Array(raw);
 }
 export async function enroll(v: Vault, password: string) {
+  const wallet = await unlock(v, password).catch(() => {
+    throw Error("invalid-password");
+  });
   const c: any = await navigator.credentials.create({
     publicKey: {
       challenge: challenge(),
@@ -93,7 +96,6 @@ export async function enroll(v: Vault, password: string) {
   if (!c?.getClientExtensionResults().prf?.enabled) throw Error();
   const id = btoa(String.fromCharCode(...new Uint8Array(c.rawId))),
     key = await pass(id);
-  const wallet = await unlock(v, password);
   return { ...v, device: { id, json: await encryptKeystoreJson(wallet, key) } };
 }
 let counter = 0;

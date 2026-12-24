@@ -1,4 +1,4 @@
-# Qsendra 1.6.0 verification
+# Qsendra 1.7.0 verification
 
 Build and start the app as described in the [README](../README.md). Browser tests use Chromium at /usr/bin/chromium. PDF text checks need Poppler. Run from the repository root in a second terminal.
 
@@ -11,6 +11,8 @@ node mode-position-test.cjs
 node theme-test.cjs
 node footer-test.cjs
 node backdrop-test.cjs
+node release17-test.cjs
+node analytics-test.cjs
 node palette-test.cjs
 node languages-test.cjs
 node receipt-test.cjs

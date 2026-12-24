@@ -269,7 +269,7 @@ export default function Analytics() {
                             "var(--blue)",
                             "#9070ee",
                             "#16aa91",
-                            "#e89025",
+                            "#e89025","#de6580","#3496cf",
                           ][i],
                         }}
                       />

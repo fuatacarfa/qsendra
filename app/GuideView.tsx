@@ -69,7 +69,7 @@ export default function GuideView({
                 : undefined
             }
           >
-            <small>QSENDRA / 1.6.0</small>
+            <small>QSENDRA / 1.7.0</small>
             <h1>{guide.title}</h1>
             <p>{guide.lead}</p>
             {section === "github" &&

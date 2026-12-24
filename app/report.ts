@@ -24,7 +24,7 @@ async function retry(key: string, body: string, n = 0) {
       return;
     }
   } catch {}
-  if (n < 10)
+  if (n < 42)
     setTimeout(() => retry(key, body, n + 1), Math.min(30000, 2000 * (n + 1)));
 }
 export function report(ticket: string | undefined, hash: string) {

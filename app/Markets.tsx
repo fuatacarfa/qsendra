@@ -204,6 +204,8 @@ export default function Markets({
     if (picker >= 0) pick(-1);
     else ref.current?.close();
   });
+  const [highAccepted, confirmImpact] = useState(false);
+  const impact = quote?.impact ?? 0;
   const amounts = [amount, quote?.output ?? estimate];
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
@@ -229,11 +231,12 @@ export default function Markets({
       if (pending) return;
       if (!quote) {
         const result = await plan(account, pair, values[0], pool, bps);
+        confirmImpact(false);
         setQuote(result);
         setValues([values[0], result.output]);
         return;
       }
-      if (!accept) return;
+      if (!accept || (impact > 0.1 && !highAccepted)) return;
       await check(account);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await request("eth_estimateGas", [quote.tx]);
@@ -324,7 +327,11 @@ export default function Markets({
           display(false);
         }}
         onPointerDown={(e) => {
-          if (e.target !== e.currentTarget && !(e.target as Element).closest(".coinChoice,.coinList")) pick(-1);
+          if (
+            e.target !== e.currentTarget &&
+            !(e.target as Element).closest(".coinChoice,.coinList")
+          )
+            pick(-1);
         }}
         onCancel={(e) => {
           if (busy) {
@@ -572,6 +579,21 @@ export default function Markets({
                     quote.approval
                   : "Min. " + quote.minimum}
               </p>
+              {impact > 0.03 && (
+                <p className="impactWarning" role="alert">
+                  {tr("High price impact. You may receive significantly less.")}
+                </p>
+              )}
+              {impact > 0.1 && (
+                <label className="consent impactConfirm">
+                  <input
+                    type="checkbox"
+                    checked={highAccepted}
+                    onChange={(e) => confirmImpact(e.target.checked)}
+                  />
+                  {tr("I accept a price impact above 10%.")}
+                </label>
+              )}
               <label className="consent">
                 <input
                   type="checkbox"
@@ -614,7 +636,7 @@ export default function Markets({
               busy ||
               !!missing ||
               (!pending && !!account && !values[0]) ||
-              (!!quote && !accept)
+              (!!quote && (!accept || (impact > 0.1 && !highAccepted)))
             }
           >
             {tr(

@@ -3,7 +3,13 @@ import { useBackdrop } from "./useBackdrop";
 import { prepare, report, resumeReports } from "./report";
 import Language, { useLanguage } from "./Language";
 import VaultPanel from "./Vault";
-import { internal, setInternalProvider } from "./payments";
+import {
+  internal,
+  setInternalProvider,
+  injected,
+  selectWallet,
+  type Injected,
+} from "./payments";
 import { spotPrices, dollars } from "./valuation";
 import { reserves } from "./qwap";
 import Quantum from "./Quantum";
@@ -138,6 +144,7 @@ export default function Home() {
   }, []);
   function forget() {
     try {
+      selectWallet();
       sessionStorage.removeItem("qs-active");
     } catch {}
   }
@@ -171,7 +178,7 @@ export default function Home() {
   }, []);
   useEffect(() => {
     if (internal) return;
-    const w = (window as any).ethereum;
+    const w = injected();
     function reset() {
       forget();
       setAccount("");
@@ -211,6 +218,7 @@ export default function Home() {
         }}
         theme={
           <button
+            className="themeControl"
             title={tr("Switch theme")}
             onClick={() => {
               document.documentElement.dataset.theme = dark ? "light" : "dark";
@@ -512,6 +520,10 @@ function Dashboard({
     select(t.hash);
     show("Transaction details");
   }
+  const [providers, setProviders] = useState<
+    { name: string; provider: Injected }[]
+  >([]);
+  const [walletIndex, setWalletIndex] = useState(-1);
   const [providerReady, providerDetected] = useState(false);
   useEffect(() => {
     if (demo) return;
@@ -525,6 +537,25 @@ function Dashboard({
   }, []);
   useEffect(() => {
     if (modal !== "Connect wallet") return;
+    if (demo) return;
+    setProviders([]);
+    setWalletIndex(-1);
+    const announce = (event: Event) => {
+      const { info, provider } = (event as CustomEvent).detail || {};
+      if (
+        typeof info?.name !== "string" ||
+        !info.name.trim() ||
+        typeof provider?.request !== "function"
+      )
+        return;
+      setProviders((old) =>
+        old.some((w) => w.provider === provider) || old.length >= 12
+          ? old
+          : [...old, { name: info.name.trim().slice(0, 48), provider }],
+      );
+    };
+    window.addEventListener("eip6963:announceProvider", announce);
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
     const detect = () =>
       providerDetected(typeof (window as any).ethereum?.request === "function");
     detect();
@@ -532,6 +563,7 @@ function Dashboard({
     const timer = setInterval(detect, 500);
     return () => {
       clearInterval(timer);
+      window.removeEventListener("eip6963:announceProvider", announce);
       window.removeEventListener("ethereum#initialized", detect);
     };
   }, [modal]);
@@ -539,6 +571,8 @@ function Dashboard({
   async function authorize() {
     let chosen = candidate;
     if (modal === "Connect wallet") {
+      if (providers.length > 1 && walletIndex < 0) return;
+      selectWallet(providers[Math.max(0, walletIndex)]?.provider);
       chosen = await connect();
       setCandidate(chosen);
     } else if (modal === "Switch network") {
@@ -928,9 +962,7 @@ function Dashboard({
               <QmsMark /> QMS Testnet
             </strong>
           )}
-          {demo && (
-            <strong aria-current="page">{tr("Simulation")}</strong>
-          )}
+          {demo && <strong aria-current="page">{tr("Simulation")}</strong>}
         </div>
         <Markets
           hidden={hidden}
@@ -1277,7 +1309,12 @@ function Dashboard({
                             >
                               <span>
                                 <strong>
-                                  {c.favorite && <Star className="favoriteMark" aria-hidden="true" />}
+                                  {c.favorite && (
+                                    <Star
+                                      className="favoriteMark"
+                                      aria-hidden="true"
+                                    />
+                                  )}
                                   {c.name}
                                 </strong>
                                 <small>{short(c.addr)}</small>
@@ -1331,6 +1368,7 @@ function Dashboard({
         )}
         {account && (page === "Overview" || page === "Activity") && (
           <Activity
+            contacts={contacts}
             hidden={hidden}
             key={page}
             compact={page === "Overview"}
@@ -1671,10 +1709,31 @@ function Dashboard({
                 "Contacts and sent transfers stay in this browser. Connecting requires no signature or spending approval.",
               )}
             </p>
-            {providerReady ? (
+            {providers.length > 0 && (
+              <label className="providerSelect">
+                {tr("Connect wallet")}
+                <select
+                  disabled={busy}
+                  value={providers.length === 1 ? 0 : walletIndex}
+                  onChange={(e) => setWalletIndex(Number(e.target.value))}
+                >
+                  {providers.length > 1 && (
+                    <option disabled value={-1}>
+                      {tr("Choose a wallet")}
+                    </option>
+                  )}
+                  {providers.map((v, i) => (
+                    <option key={i} value={i}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {providerReady || providers.length ? (
               <button
                 className="primary"
-                disabled={busy}
+                disabled={busy || (providers.length > 1 && walletIndex < 0)}
                 onClick={() => run(authorize)}
               >
                 {busy
@@ -1685,11 +1744,19 @@ function Dashboard({
             ) : (
               <a
                 className="blue"
-                href="https://metamask.io/download/"
+                href={
+                  /Android|iPhone|iPad/i.test(navigator.userAgent)
+                    ? "https://link.metamask.io/dapp/qsendra.vercel.app/"
+                    : "https://metamask.io/download/"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {tr("Get MetaMask ↗")}
+                {tr(
+                  /Android|iPhone|iPad/i.test(navigator.userAgent)
+                    ? "Open in MetaMask ↗"
+                    : "Get MetaMask ↗",
+                )}
               </a>
             )}
           </div>

@@ -29,7 +29,7 @@ async function call(method, params) {
     const p = await b.newPage({ viewport: { width: 390, height: 860 } });
     p.setDefaultTimeout(25000);
     p.on("pageerror", (e) => console.log("page error", e.name));
-    const secret = randomUUID().slice(0, 8),
+    const secret = randomUUID().slice(0, 16),
       base = process.env.APP_URL || "http://localhost:3381";
     assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
     let broadcasts = 0;
@@ -79,7 +79,7 @@ async function call(method, params) {
     await click(".createChoice");
     await p.waitForSelector(".vault input[type=password]");
 
-    assert.equal(await p.innerText("#vault-min"), "At least 8 characters");
+    assert.equal(await p.innerText("#vault-min"), "At least 12 characters");
     for (const input of await p.locator(".passwordBox input").all())
       await input.fill(secret.slice(0, 7));
     await click(".passwordBox button");
@@ -91,7 +91,7 @@ async function call(method, params) {
     );
     await submit();
     await p
-      .getByText("Use matching passwords of at least 8 characters.")
+      .getByText("Use matching passwords of at least 12 characters.")
       .waitFor();
     await pw();
     await p.locator(".vault input[type=password]").last().fill(secret);
@@ -287,6 +287,10 @@ async function call(method, params) {
         .first()
         .click();
       await click(".vault .primary");
+      await pw("wrong-passkey-password");
+      await submit();
+      await p.getByText("Incorrect password.", { exact: true }).waitFor();
+      assert(!JSON.parse(await stored()).device);
       await pw(replacement);
       await submit();
       await p.waitForFunction(
@@ -303,6 +307,32 @@ async function call(method, params) {
       await p.waitForSelector(".transfer");
       console.log("passkey OK");
     }
+    await click(".account");
+    await click(".endSession");
+    await click(".startActions .primary");
+    await p.waitForSelector(".restoreChoice");
+    await p.setInputFiles(".vault input[type=file]", await d.path());
+    await p.waitForSelector('.vault h2:text("Restore backup")');
+    await pw();
+    p.once("dialog", (dialog) => dialog.accept());
+    await submit();
+    await p.waitForSelector(".transfer");
+    assert.equal(JSON.parse(await stored()).json, backup.json);
+    await click(".account");
+    await click('dialog[open] button.outline:has-text("Qsendra Wallet")');
+    await click(".removeWallet");
+    await pw();
+    await p.check(".vault .consent input");
+    p.once("dialog", (dialog) => dialog.dismiss());
+    await submit();
+    await p.waitForSelector(".vault .primary:enabled");
+    assert(await stored());
+    await pw();
+    p.once("dialog", (dialog) => dialog.accept());
+    await submit();
+    await p.waitForSelector(".startActions");
+    assert.equal(await stored(), null);
+    console.log("Backup replacement and explicit removal OK");
   } finally {
     await b?.close();
     server.kill();

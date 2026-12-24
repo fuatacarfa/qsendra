@@ -24,6 +24,18 @@ type Ask = {
   resolve: (s: string) => void;
   reject: (e: unknown) => void;
 };
+function strong(value: string) {
+  const word = value.normalize("NFKC").trim().toLowerCase();
+  const simple = word.replace(/[^a-z0-9]/g, "");
+  return (
+    Array.from(word).length >= 12 &&
+    !/^(.{1,6})\1+$/u.test(word) &&
+    !/^(?:password|passw0rd|iloveyou|qwerty|letmein|changeme|admin|welcome|qsendra|parola|abcdef|123456|098765|zxcvbn|qazwsx|1234abcd|correcthorsebatterystaple)[0-9a-z]{0,12}$/.test(
+      simple,
+    ) &&
+    !/^(?:0123456789|1234567890|9876543210|123456789|12345678)/.test(word)
+  );
+}
 const sessionKey = "qs-vault-view",
   idleMs = 15 * 60_000;
 export default function VaultPanel({
@@ -251,12 +263,17 @@ export default function VaultPanel({
     const epoch = generation.current;
     const pw = password.current?.value || "";
     const next = nextPassword.current?.value || "";
+    if (
+      (page === "new" || page === "change") &&
+      Array.from((page === "new" ? pw : next).trim()).length >= 12 &&
+      !strong(page === "new" ? pw : next)
+    ) {
+      say("Choose a less predictable password.");
+      return;
+    }
     if (page === "change") {
-      if (
-        Array.from(next.trim()).length < 8 ||
-        next !== confirm.current?.value
-      ) {
-        say("Use matching passwords of at least 8 characters.");
+      if (!strong(next) || next !== confirm.current?.value) {
+        say("Use matching passwords of at least 12 characters.");
         return;
       }
       if (next.normalize("NFKC") === pw.normalize("NFKC")) {
@@ -264,11 +281,8 @@ export default function VaultPanel({
         return;
       }
     }
-    if (
-      page === "new" &&
-      (Array.from(pw.trim()).length < 8 || pw !== confirm.current?.value)
-    ) {
-      say("Use matching passwords of at least 8 characters.");
+    if (page === "new" && (!strong(pw) || pw !== confirm.current?.value)) {
+      say("Use matching passwords of at least 12 characters.");
       return;
     }
     setVisible([false, false, false]);
@@ -323,6 +337,25 @@ export default function VaultPanel({
         : await m.unlock(vault, pw, device);
       if (epoch !== generation.current || !ref.current?.open) return;
       if (page !== "restore" && m.current()?.json !== vault.json) throw Error();
+      if (page === "remove") {
+        if (
+          !saved ||
+          !window.confirm(
+            tr(
+              "Remove this wallet from this browser? You will need your backup and password.",
+            ),
+          )
+        )
+          return;
+        if (m.current()?.json !== vault.json) throw Error();
+        localStorage.removeItem(m.storeKey);
+        sessionStorage.removeItem(sessionKey);
+        lock();
+        close();
+        setInternalProvider(null);
+        login("");
+        return;
+      }
       if (page === "export") {
         download();
         open("manage", vault);
@@ -361,18 +394,36 @@ export default function VaultPanel({
       if (page === "restore") {
         const existing = m.current();
         if (existing && existing.address !== wallet.address) throw Error();
-        if (!existing) localStorage.setItem(m.storeKey, JSON.stringify(vault));
+        if (
+          existing &&
+          existing.json !== vault.json &&
+          !window.confirm(
+            tr(
+              "Replace the wallet on this device with this backup? Its password will become active.",
+            ),
+          )
+        )
+          return;
+        if (!existing || existing.json !== vault.json) {
+          if (m.current()?.json !== existing?.json) throw Error();
+          localStorage.setItem(
+            m.storeKey,
+            JSON.stringify({ ...vault, device: existing?.device }),
+          );
+        }
       }
       start(wallet);
       setInternalProvider(m.provider(wallet.address, prompt));
       close();
       remember(wallet.address);
       login(wallet.address);
-    } catch {
+    } catch (err) {
       say(
-        page === "pass" || device
-          ? "Passkey unavailable. Use your password."
-          : "Check the password, backup and browser storage.",
+        err instanceof Error && err.message === "invalid-password"
+          ? "Incorrect password."
+          : page === "pass" || device
+            ? "Passkey unavailable. Use your password."
+            : "Check the password, backup and browser storage.",
       );
     } finally {
       wipe();
@@ -405,7 +456,9 @@ export default function VaultPanel({
       open("invalid", null);
     }
   }
-  const backdrop = useBackdrop(() => { if (!busy) close(); });
+  const backdrop = useBackdrop(() => {
+    if (!busy) close();
+  });
   const unlock = page === "unlock" || page === "sign";
   return (
     <dialog
@@ -620,6 +673,12 @@ export default function VaultPanel({
                 <LockKeyhole />
                 {tr("Change password")}
               </button>
+              <button
+                className="outline removeWallet"
+                onClick={() => open("remove", vault)}
+              >
+                {tr("Remove from this device")}
+              </button>
               {!vault?.device && (
                 <button className="primary" onClick={() => open("pass", vault)}>
                   <Fingerprint />
@@ -640,6 +699,16 @@ export default function VaultPanel({
                 autoComplete="off"
               >
                 <fieldset disabled={busy}>
+                  {page === "remove" && (
+                    <label className="consent">
+                      <input
+                        type="checkbox"
+                        checked={saved}
+                        onChange={(e) => save(e.target.checked)}
+                      />
+                      {tr("I have saved my encrypted backup.")}
+                    </label>
+                  )}
                   {!quick &&
                     (page === "change"
                       ? [password, nextPassword, confirm]
@@ -702,7 +771,7 @@ export default function VaultPanel({
                           {((page === "new" && !i) ||
                             (page === "change" && i === 1)) && (
                             <small id="vault-min">
-                              {tr("At least 8 characters")}
+                              {tr("At least 12 characters")}
                             </small>
                           )}
                         </div>
@@ -710,22 +779,26 @@ export default function VaultPanel({
                     })}
                   <button
                     className="primary"
-                    disabled={page === "backup" && !saved}
+                    disabled={
+                      (page === "backup" || page === "remove") && !saved
+                    }
                   >
                     {busy
                       ? tr("Please wait…")
                       : tr(
-                          page === "new"
-                            ? "Create wallet"
-                            : page === "change"
-                              ? "Change password"
-                              : page === "export"
-                                ? "Encrypted backup"
-                                : page === "pass"
-                                  ? "Enable passkey"
-                                  : page === "sign"
-                                    ? "Sign and send"
-                                    : "Unlock wallet",
+                          page === "remove"
+                            ? "Remove from this device"
+                            : page === "new"
+                              ? "Create wallet"
+                              : page === "change"
+                                ? "Change password"
+                                : page === "export"
+                                  ? "Encrypted backup"
+                                  : page === "pass"
+                                    ? "Enable passkey"
+                                    : page === "sign"
+                                      ? "Sign and send"
+                                      : "Unlock wallet",
                         )}{" "}
                     <ArrowRight />
                   </button>

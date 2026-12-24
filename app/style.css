@@ -3066,3 +3066,10 @@ main:has(> .assetSheet) { padding-top: clamp(22px, 2.5vw, 36px); }
   .portfolioUSD small b { display: inline; }
   .portfolioUSD small b::after { content: " · "; color: var(--soft); }
 }
+
+.themeControl, .sample, .paTop button { min-width: 32px; min-height: 44px; justify-content: center; }
+@media (pointer:coarse){.themeControl { min-width: 44px; }}
+.providerSelect {display:grid;gap:8px;min-width:0}
+.providerSelect select {width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.impactWarning {padding:12px;border-radius:12px;background:#de910b22;color:var(--ink);font-weight:650}
+.contactHint {display:block;font-size:11px;color:var(--soft);overflow-wrap:anywhere}

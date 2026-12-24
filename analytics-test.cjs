@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const code = require("esbuild").buildSync({
   stdin: {
     contents:
-      'export * from "./app/api/analytics/route";export * from "./app/metrics";export * from "./app/qwap"',
+      'export * from "./app/api/analytics/service";export * from "./app/metrics";export * from "./app/qwap"',
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -25,7 +25,8 @@ const nextCache = {
     for (const k of cache.keys()) if (k.startsWith(tag)) cache.delete(k);
   },
 };
-const jobs = [];
+const jobs = [],
+  values = new Map();
 const paths = new Set(),
   api = {};
 new Function("module", "require", code)(api, (m) =>
@@ -36,7 +37,19 @@ new Function("module", "require", code)(api, (m) =>
       : m === "@vercel/blob"
         ? {
             del: async (p) => paths.delete(p),
-            put: async (p) => paths.add(p),
+            put: async (p, v, options) => {
+              assert.equal(options.allowOverwrite, false);
+              if (paths.has(p)) throw Error();
+              paths.add(p);
+              values.set(p, v);
+            },
+            get: async (p) => ({
+              statusCode: 200,
+              stream: new Response(values.get(p)).body,
+            }),
+            head: async (p) => {
+              assert(paths.has(p));
+            },
             list: async ({ prefix }) => (
               lists++,
               {
@@ -48,9 +61,9 @@ new Function("module", "require", code)(api, (m) =>
           }
         : require(m),
 );
-const { POST, GET, commitment, abi, router, tokens, aggregate, day } =
+const { POST, GET, recover, commitment, abi, router, tokens, aggregate, day } =
   api.exports;
-process.env.BLOB_READ_WRITE_TOKEN = "test";
+process.env.ANALYTICS_HMAC_KEY = "test";
 const tx = {
   from: "0x" + "1".repeat(40),
   to: "0x" + "2".repeat(40),
@@ -65,6 +78,7 @@ const receipt = {
   status: "0x1",
   blockHash: tx.blockHash,
 };
+const minedAt = Math.floor(Date.now() / 1000);
 global.fetch = async (_, opts) =>
   Response.json({
     result: {
@@ -74,7 +88,7 @@ global.fetch = async (_, opts) =>
       eth_getTransactionReceipt: receipt,
       eth_getBlockByNumber: {
         hash: tx.blockHash,
-        timestamp: Math.floor(Date.now() / 1000),
+        timestamp: minedAt,
         transactions: [tx.hash],
       },
     }[JSON.parse(opts.body).method],
@@ -108,13 +122,14 @@ const submit = async () => {
 };
 (async () => {
   assert.equal((await post({ hash: tx.hash })).status, 400);
-  const send = await submit();
+  let send = await submit();
   tx.blockNumber = "0x10";
   assert.equal(await send(), 400);
   tx.blockNumber = "0x11";
   receipt.status = "0x0";
   assert.equal(await send(), 400);
   receipt.status = "0x1";
+  send = await submit();
   tx.value = "0x1";
   assert.equal(await send(), 400);
   tx.value = "0x12";
@@ -125,18 +140,40 @@ const submit = async () => {
   for (let i = 0; i < 100; i++)
     assert.equal((await snapshotRead(i % 2 ? 7 : 30)).total, 0);
   assert.equal(lists, initial);
-  assert(initial >= 2);
-  // Interrupt the background task. The next dashboard read must recover it.
+  assert(initial >= 1);
+  assert.equal((await GET(new Request(url + "?days=7&extra=1"))).status, 400);
+  assert.equal(
+    (
+      await post({
+        digest: commitment({ ...tx, data: tx.input }),
+        extra: "ü".repeat(700),
+      })
+    ).status,
+    400,
+  );
   const { ticket } = await (
     await post({ digest: commitment({ ...tx, data: tx.input }) })
   ).json();
+  const count = paths.size;
+  assert.equal(
+    (await post({ ticket, hash: "0x" + "a".repeat(64) })).status,
+    400,
+  );
+  assert.equal(paths.size, count);
   assert.equal((await post({ ticket, hash: tx.hash })).status, 200);
+  assert.equal((await post({ ticket, hash: tx.hash })).status, 200);
+  assert.equal(jobs.length, 1);
   jobs.shift();
-  assert.equal([...paths].filter((p) => p.startsWith("pending/")).length, 1);
-  assert.equal((await (await GET(new Request(url))).json()).total, 1);
-  assert.equal([...paths].filter((p) => p.startsWith("pending/")).length, 0);
+  assert.equal((await snapshotRead(30)).total, 0);
+  const realNow = Date.now;
+  Date.now = () => realNow() + 21 * 60000;
+  await recover();
+  Date.now = realNow;
+  assert.equal((await snapshotRead(30)).total, 1);
   assert.equal(await send(), 200);
   tx.to = router;
+  tx.input = abi.encodeFunctionData("factory", []);
+  assert.equal(await (await submit())(), 400);
   for (const [i, method, args] of [
     [5, "swapExactETHForTokens", [1, [tokens.tQMS, tokens.USDT], tx.from, 100]],
     [6, "addLiquidityETH", [tokens.USDT, 1, 1, 1, tx.from, 100]],
@@ -162,13 +199,13 @@ const submit = async () => {
     imported,
     { ...imported, hash: "0x" + "8".repeat(64), kind: 0, wei: "2" },
   ]);
-  const a = await (await GET(new Request(url))).json();
+  const a = await (await GET(new Request(url + "?days=30"))).json();
   const before = lists;
   assert.equal((await snapshotRead(7)).total, 5);
   assert.equal(lists, before);
   assert.equal(a.wallets, 1);
   assert.equal(a.volume, "20");
-  assert.deepEqual(a.counts, [2,1,1,1,0,0]);
+  assert.deepEqual(a.counts, [2, 1, 1, 1, 0, 0]);
   assert.equal(a.total, 5);
   assert.equal(a.historical, 1);
   assert(!("sender" in a.recent[0]));

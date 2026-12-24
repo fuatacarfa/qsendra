@@ -1,3 +1,20 @@
+import { createHash } from "node:crypto";
+import { readFileSync, existsSync } from "node:fs";
+function demoCSP() {
+  const html = existsSync("public/simulation.html")
+    ? readFileSync("public/simulation.html", "utf8")
+    : "";
+  const hashes = Array.from(
+    html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),
+    (m) =>
+      "'sha256-" + createHash("sha256").update(m[1]).digest("base64") + "'",
+  );
+  return (
+    "default-src 'none'; script-src 'self' " +
+    hashes.join(" ") +
+    "; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'none'"
+  );
+}
 const security = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -18,6 +35,10 @@ export default {
   },
   async headers() {
     return [
+      ...["/demo", "/simulation.html"].map((source) => ({
+        source,
+        headers: [{ key: "Content-Security-Policy", value: demoCSP() }],
+      })),
       {
         source: "/qs-assets/:file*",
         headers: [

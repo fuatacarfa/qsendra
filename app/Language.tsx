@@ -13,7 +13,11 @@ const names = [
   "Русский",
 ];
 const key = "qs-language";
-let fallback = "en";
+const browser =
+  typeof navigator === "undefined"
+    ? "en"
+    : navigator.language.toLowerCase().split("-")[0];
+let fallback = codes.includes(browser) ? browser : "en";
 function current() {
   try {
     const code = window.localStorage.getItem(key);

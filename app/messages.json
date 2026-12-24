@@ -1775,21 +1775,21 @@
     "· Filter dan ekspor mencakup aktivitas yang dimuat.",
     "· Фильтры и экспорт применяются к загруженным операциям."
   ],
-  "Use matching passwords of at least 8 characters.": [
-    "Birbiriyle eşleşen en az 8 karakterlik bir parola gir.",
-    "Escribe la misma contraseña de al menos 8 caracteres.",
-    "Repita a senha com pelo menos 8 caracteres.",
-    "请两次输入相同的密码，至少8个字符。",
-    "Masukkan kata sandi yang sama minimal 8 karakter.",
-    "Пароли должны совпадать и содержать не менее 8 символов."
+  "Use matching passwords of at least 12 characters.": [
+    "Birbiriyle eşleşen en az 12 karakterlik bir parola gir.",
+    "Escribe la misma contraseña de al menos 12 caracteres.",
+    "Repita a senha com pelo menos 12 caracteres.",
+    "请两次输入相同的密码，至少12个字符。",
+    "Masukkan kata sandi yang sama minimal 12 karakter.",
+    "Пароли должны совпадать и содержать не менее 12 символов."
   ],
-  "At least 8 characters": [
-    "En az 8 karakter",
-    "Mínimo 8 caracteres",
-    "Mínimo de 8 caracteres",
-    "至少 8 个字符",
-    "Minimal 8 karakter",
-    "Минимум 8 символов"
+  "At least 12 characters": [
+    "En az 12 karakter",
+    "Mínimo 12 caracteres",
+    "Mínimo de 12 caracteres",
+    "至少 12 个字符",
+    "Minimal 12 karakter",
+    "Минимум 12 символов"
   ],
   "Show password": [
     "Parolayı göster",
@@ -2254,5 +2254,93 @@
     "工具",
     "Alat",
     "Инструменты"
+  ],
+  "Choose a less predictable password.": [
+    "Tahmin edilmesi daha zor bir parola seç.",
+    "Elige una contraseña menos predecible.",
+    "Escolha uma senha menos previsível.",
+    "请选择更难猜的密码。",
+    "Pilih kata sandi yang lebih sulit ditebak.",
+    "Выберите более сложный пароль."
+  ],
+  "Incorrect password.": [
+    "Parola yanlış.",
+    "Contraseña incorrecta.",
+    "Senha incorreta.",
+    "密码错误。",
+    "Kata sandi salah.",
+    "Неверный пароль."
+  ],
+  "Remove from this device": [
+    "Bu cihazdan kaldır",
+    "Eliminar de este dispositivo",
+    "Remover deste dispositivo",
+    "从此设备移除",
+    "Hapus dari perangkat ini",
+    "Удалить с устройства"
+  ],
+  "Remove this wallet from this browser? You will need your backup and password.": [
+    "Cüzdan bu tarayıcıdan kaldırılsın mı? Yedeğin ve parolan gerekecek.",
+    "¿Eliminar la cartera de este navegador? Necesitarás la copia y la contraseña.",
+    "Remover a carteira deste navegador? Você precisará do backup e da senha.",
+    "从浏览器移除此钱包？你将需要备份和密码。",
+    "Hapus dompet dari browser ini? Anda perlu cadangan dan kata sandi.",
+    "Удалить кошелёк из браузера? Потребуются резервная копия и пароль."
+  ],
+  "I have saved my encrypted backup.": [
+    "Şifreli yedeğimi kaydettim.",
+    "Guardé mi copia cifrada.",
+    "Salvei o backup criptografado.",
+    "我已保存加密备份。",
+    "Saya sudah menyimpan cadangan terenkripsi.",
+    "Я сохранил зашифрованную копию."
+  ],
+  "Replace the wallet on this device with this backup? Its password will become active.": [
+    "Bu cihazdaki kayıt yedekle değiştirilsin mi? Yedeğin parolası geçerli olacak.",
+    "¿Reemplazar la cartera local con esta copia? Se usará la contraseña de la copia.",
+    "Substituir a carteira local por este backup? A senha do backup será usada.",
+    "用备份替换本机钱包？将改用备份密码。",
+    "Ganti dompet lokal dengan cadangan ini? Kata sandi cadangan akan digunakan.",
+    "Заменить локальный кошелёк копией? Будет действовать пароль копии."
+  ],
+  "High price impact. You may receive significantly less.": [
+    "Fiyat etkisi yüksek. Beklediğinden çok daha az alabilirsin.",
+    "Alto impacto en el precio. Podrías recibir mucho menos.",
+    "Alto impacto no preço. Você pode receber bem menos.",
+    "价格影响较大，实际收到的数量可能大幅减少。",
+    "Dampak harga tinggi. Anda mungkin menerima jauh lebih sedikit.",
+    "Сильное влияние на цену. Вы можете получить гораздо меньше."
+  ],
+  "I accept a price impact above 10%.": [
+    "%10 üzerindeki fiyat etkisini kabul ediyorum.",
+    "Acepto un impacto en el precio superior al 10 %.",
+    "Aceito um impacto no preço acima de 10%.",
+    "我接受超过 10% 的价格影响。",
+    "Saya menerima dampak harga di atas 10%.",
+    "Я принимаю влияние на цену выше 10 %."
+  ],
+  "Not in contacts": [
+    "Rehberde yok",
+    "Fuera de contactos",
+    "Fora dos contatos",
+    "不在联系人中",
+    "Di luar kontak",
+    "Нет в контактах"
+  ],
+  "Choose a wallet": [
+    "Cüzdan seç",
+    "Elige una cartera",
+    "Escolha uma carteira",
+    "选择钱包",
+    "Pilih dompet",
+    "Выберите кошелёк"
+  ],
+  "Open in MetaMask ↗": [
+    "MetaMask’ta aç ↗",
+    "Abrir en MetaMask ↗",
+    "Abrir no MetaMask ↗",
+    "在 MetaMask 中打开 ↗",
+    "Buka di MetaMask ↗",
+    "Открыть в MetaMask ↗"
   ]
 }

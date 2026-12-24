@@ -14,7 +14,8 @@ export function middleware(req: NextRequest) {
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "script-src 'self' 'nonce-" + nonce + "'" + (dev ? " 'unsafe-eval'" : ""),
-    "connect-src 'self' https://rpc.testnet.qms.finance https://testnet.qmsscan.io" + (dev ? " ws: wss:" : ""),
+    "connect-src 'self' https://rpc.testnet.qms.finance https://testnet.qmsscan.io" +
+      (dev ? " ws: wss:" : ""),
   ].join("; ");
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
@@ -26,13 +27,6 @@ export function middleware(req: NextRequest) {
 }
 export const config = {
   matcher: [
-    "/",
-    "/security",
-    "/privacy",
-    "/docs",
-    "/about",
-    "/analytics",
-    "/roadmap",
-    "/github",
+    "/((?!api/|_next/|qs-assets/|tokens/|demo$|demo.html$|simulation.html$|manifest.webmanifest$|favicon.ico$|icon.svg$|robots.txt$|sitemap.xml$|social.png$|.well-known/).*)",
   ],
 };

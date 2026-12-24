@@ -1,4 +1,4 @@
-# Qsendra · 1.6.0
+# Qsendra · 1.7.0
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -36,7 +36,7 @@ These mobile screens use sample balances and pools in Simulation.
 
 Tap the dimmed area outside the wallet to dismiss the top panel. Closing the form clears the password fields. You can also use the close button or Escape.
 
-## Version 1.6.0
+## Version 1.7.0
 
 Review a payment link before connecting. Save a QR invoice from Receive, star frequent recipients, and check the seven-day UTC chart in Activity. Swap review includes the route, rate, price impact including pool fees, estimated network fee and minimum output. Choose 0.1%, 0.5% or 1% slippage. Liquidity withdrawals use 0.5%. Install from a supported browser menu. Testnet operations require connectivity.
 
@@ -125,4 +125,12 @@ The password and decrypted key are used locally. Signing requires fresh approval
 
 Run TEST_PASSKEY=1 ANVIL=/path/to/anvil APP_URL=http://localhost:3381 node vault-test.cjs against a local production build to exercise backup, restore, simulated WebAuthn PRF and a signed local transfer. The test redirects all wallet RPC calls to a disposable local chain.
 
-To change your password, open the wallet menu, choose Qsendra Wallet and select Change password. Enter the current password and confirm a different new password of at least eight characters. Download a new encrypted backup. This re-encrypts the same address in this browser, locks signing, and preserves any configured passkey. Other devices and previously exported backups retain their original passwords. If a key or backup was compromised, changing this local password cannot revoke access to it.
+To change your password, open the wallet menu, choose Qsendra Wallet and select Change password. Enter the current password and confirm a different new password of at least 12 characters. Download a new encrypted backup. This re-encrypts the same address in this browser, locks signing, and preserves any configured passkey. Other devices and previously exported backups retain their original passwords. If a key or backup was compromised, changing this local password cannot revoke access to it.
+
+## 1.7.0 changes
+
+New and replacement passwords require at least 12 characters. Older encrypted wallets still open with their original passwords. When restoring the same address, confirm replacement to use the backup password on this device. Keep a separate verified backup before removing the browser copy. Device passkeys may also need removal in the OS credential manager.
+
+The language defaults to the browser language on first use. Select an injected wallet through EIP-6963 or open the site in MetaMask on a phone. Swap review warns above 3% price impact and requires a second checkbox above 10%. The simulation exercises the interface with sample assets and never requests external wallet access or reports analytics.
+
+See [Analytics storage and migration](docs/PRIVACY.md). The API uses a per-instance IP budget, not a global firewall rule. Use the daily Hobby-compatible cron schedule in vercel.json. Monitor hosting quotas and the size of the 30-day response. Before the cached snapshot reaches 2 MB, move transaction history to paged server reads. Evaluate Next.js 16 separately with the CSP and wallet test suites.

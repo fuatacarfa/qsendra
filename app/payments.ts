@@ -75,10 +75,20 @@ export let internal:
 export function setInternalProvider(p: typeof internal) {
   internal = p;
 }
+export type Injected = {
+  request: (args: { method: string; params: unknown[] }) => Promise<any>;
+  on?: any;
+  removeListener?: any;
+};
+let chosen: Injected | undefined;
+export function selectWallet(provider?: Injected) {
+  chosen = provider;
+}
+export function injected(): Injected | undefined {
+  return chosen ?? (window as any).ethereum;
+}
 export const request = (method: string, params: unknown[] = []) =>
-  internal
-    ? internal(method, params)
-    : (window as any).ethereum.request({ method, params });
+  internal ? internal(method, params) : injected()!.request({ method, params });
 export async function connect() {
   const [selected] = await request("eth_requestAccounts");
   return address(selected);

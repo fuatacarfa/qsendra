@@ -39,6 +39,7 @@ export default function Activity({
   more,
   notice,
   hidden,
+  contacts,
   compact,
 }: {
   account: string;
@@ -48,6 +49,7 @@ export default function Activity({
   more?: () => void;
   notice: string;
   hidden: boolean;
+  contacts: { addr: string; name: string }[];
   compact: boolean;
 }) {
   const { tr, lang } = useLanguage();
@@ -86,37 +88,38 @@ export default function Activity({
   function csv() {
     download(
       demo ? "Qsendra-simulation.csv" : "Qsendra.csv",
-      [
-        (demo ? tr("Simulation") + " · " : "") +
-          [
-            tr("Date") + " UTC",
-            tr("From"),
-            tr("To"),
-            tr("Type"),
-            tr("Amount"),
-            "Token",
-            tr("Quoted amounts"),
-            "Token 2",
-            tr("Network fee") + " tQMS",
-            tr("Status"),
-            tr(demo ? "Simulation ID" : "Transaction hash"),
-          ].join(","),
-        ...list.map((t) =>
-          [
-            new Date(t.time).toISOString(),
-            t.from,
-            t.to,
-            tr(kind(t)),
-            t.amount,
-            t.market?.first ?? "tQMS",
-            t.market?.quote ?? "",
-            t.market?.second ?? "",
-            t.fee,
-            tr(t.status),
-            t.hash,
-          ].join(","),
-        ),
-      ].join("\r\n"),
+      "\uFEFF" +
+        [
+          (demo ? tr("Simulation") + " · " : "") +
+            [
+              tr("Date") + " UTC",
+              tr("From"),
+              tr("To"),
+              tr("Type"),
+              tr("Amount"),
+              "Token",
+              tr("Quoted amounts"),
+              "Token 2",
+              tr("Network fee") + " tQMS",
+              tr("Status"),
+              tr(demo ? "Simulation ID" : "Transaction hash"),
+            ].join(","),
+          ...list.map((t) =>
+            [
+              new Date(t.time).toISOString(),
+              t.from,
+              t.to,
+              tr(kind(t)),
+              t.amount,
+              t.market?.first ?? "tQMS",
+              t.market?.quote ?? "",
+              t.market?.second ?? "",
+              t.fee,
+              tr(t.status),
+              t.hash,
+            ].join(","),
+          ),
+        ].join("\r\n"),
       "text/csv;charset=utf-8",
     );
   }
@@ -172,7 +175,9 @@ export default function Activity({
                           background: hidden || !n ? "var(--line)" : undefined,
                         }}
                       >
-                        <b>{hidden ? "–" : n ? n.toLocaleString(lang) : null}</b>
+                        <b>
+                          {hidden ? "–" : n ? n.toLocaleString(lang) : null}
+                        </b>
                       </span>
                     </div>
                     <time dateTime={d.toISOString().slice(0, 10)}>
@@ -255,7 +260,20 @@ export default function Activity({
               ? t.market.first +
                 (t.market.kind === "Swap" ? " → " : " + ") +
                 t.market.second
-              : short(sent(t) ? t.to : t.from)}
+              : (() => {
+                  const addr = sent(t) ? t.to : t.from;
+                  const person = contacts.find(
+                    (c) => c.addr.toLowerCase() === addr.toLowerCase(),
+                  );
+                  return (
+                    <span title={addr}>
+                      {person?.name || short(addr)}
+                      <small className="contactHint">
+                        {person ? short(addr) : tr("Not in contacts")}
+                      </small>
+                    </span>
+                  );
+                })()}
           </span>
           <span>{date(t.time, lang)} UTC</span>
           <span className={t.status}>{tr(t.status)}</span>

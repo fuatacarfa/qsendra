@@ -1,6 +1,6 @@
 {
   "name": "qsendra",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Qsendra · Independent QMS Testnet payment interface and offline demo",
   "main": "index.js",
   "scripts": {
@@ -27,15 +27,18 @@
     "lucide-react": "^1.95.0",
     "next": "^15.5.31",
     "pdf-lib": "^1.17.1",
-    "playwright": "^1.66.1",
-    "prettier": "^3.10.3",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "postcss": "8.5.35"
+  }
 }
