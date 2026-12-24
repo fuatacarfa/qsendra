@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import Language, { useLanguage } from "./Language";
 import Wordmark from "./Wordmark";
 import { ArrowRight } from "lucide-react";
@@ -27,6 +28,9 @@ export default function GuideView({
         ),
       }
     : english;
+  useEffect(() => {
+    document.title = guide.title + " · Qsendra";
+  }, [guide.title]);
   return (
     <div className="app">
       <div className="wrap manual">
@@ -65,7 +69,7 @@ export default function GuideView({
                 : undefined
             }
           >
-            <small>QSENDRA / 1.5.0</small>
+            <small>QSENDRA / 1.6.0</small>
             <h1>{guide.title}</h1>
             <p>{guide.lead}</p>
             {section === "github" &&

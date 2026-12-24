@@ -1,8 +1,9 @@
 "use client";
-import {prepare,report,resumeReports} from "./report"
+import { prepare, report, resumeReports } from "./report";
 import Language, { useLanguage } from "./Language";
 import VaultPanel from "./Vault";
 import { internal, setInternalProvider } from "./payments";
+import Portfolio from "./Portfolio";
 import Markets from "./Markets";
 import Receipt from "./Receipt";
 import QmsMark from "./QmsMark";
@@ -108,7 +109,7 @@ function Scanner({ read }: { read: (s: string) => void }) {
   const { tr } = useLanguage();
   return error ? <p>{tr(error)}</p> : <video muted playsInline ref={video} />;
 }
-type Contact = { name: string; addr: string };
+type Contact = { name: string; addr: string; favorite?: boolean };
 export default function Home() {
   const { tr } = useLanguage();
   useEffect(() => {
@@ -140,7 +141,9 @@ export default function Home() {
     ),
     [dark, setDark] = useState(false),
     [key, restart] = useState(0);
-  useEffect(()=>{if(!demo)resumeReports()},[]);
+  useEffect(() => {
+    if (!demo) resumeReports();
+  }, []);
   useEffect(() => {
     const sync = () => {
       let on = document.documentElement.dataset.theme === "dark";
@@ -304,6 +307,7 @@ function Dashboard({
   const draft = useRef("");
   draft.current = JSON.stringify([to, amount, page, receive, modal]);
   const detail = items.find((t) => t.hash === selected);
+  const [incoming, showLink] = useState<ReturnType<typeof payment>>();
   function decode(s: string) {
     try {
       const p = payment(s.trim());
@@ -320,8 +324,15 @@ function Dashboard({
   }
   useEffect(() => {
     url(location.origin + location.pathname);
-    if (!demo && location.search) decode(location.href);
-    else if (!demo && location.hash === "#wallet") {
+    if (location.search) {
+      const href = demo
+        ? location.origin + location.pathname + location.search
+        : location.href;
+      try {
+        showLink(payment(href));
+      } catch {}
+      decode(href);
+    } else if (!demo && location.hash === "#wallet") {
       history.replaceState(null, "", location.pathname);
       show("Connect wallet");
     }
@@ -340,7 +351,11 @@ function Dashboard({
   }, [msg]);
   useEffect(() => {
     if (!account || blocked) return;
-    setContacts(read(book, []));
+    setContacts(
+      read<Contact[]>(book, []).sort(
+        (a, b) => Number(!!b.favorite) - Number(!!a.favorite),
+      ),
+    );
     const old = read<any[]>("qsendra", [])
       .filter((t) => t.from === account)
       .map((t) => ({ ...t, time: 0, fee: "", status: "Pending" as const }));
@@ -492,25 +507,29 @@ function Dashboard({
     select(t.hash);
     show("Transaction details");
   }
-  const [providerReady,providerDetected]=useState(false)
-  useEffect(()=>{
-    if(demo)return
+  const [providerReady, providerDetected] = useState(false);
+  useEffect(() => {
+    if (demo) return;
     // Only consume pre-hydration menu choices, never a permission or signing action.
-    const root=document.documentElement
-    const entry=root.dataset.walletEntry
-    delete root.dataset.walletEntry
-    window.dispatchEvent(new Event("qs-wallet-ready"))
-    if(entry==="local")openVault()
-    if(entry==="external")show("Connect wallet")
-  },[])
-  useEffect(()=>{
-    if(modal!=="Connect wallet")return
-    const detect=()=>providerDetected(typeof (window as any).ethereum?.request==="function")
-    detect()
-    window.addEventListener("ethereum#initialized",detect)
-    const timer=setInterval(detect,500)
-    return ()=>{clearInterval(timer);window.removeEventListener("ethereum#initialized",detect)}
-  },[modal])
+    const root = document.documentElement;
+    const entry = root.dataset.walletEntry;
+    delete root.dataset.walletEntry;
+    window.dispatchEvent(new Event("qs-wallet-ready"));
+    if (entry === "local") openVault();
+    if (entry === "external") show("Connect wallet");
+  }, []);
+  useEffect(() => {
+    if (modal !== "Connect wallet") return;
+    const detect = () =>
+      providerDetected(typeof (window as any).ethereum?.request === "function");
+    detect();
+    window.addEventListener("ethereum#initialized", detect);
+    const timer = setInterval(detect, 500);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("ethereum#initialized", detect);
+    };
+  }, [modal]);
   const [candidate, setCandidate] = useState("");
   async function authorize() {
     let chosen = candidate;
@@ -601,7 +620,7 @@ function Dashboard({
       hash = await request("eth_sendTransaction", [{ ...tx, chainId: chain }]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash))
         throw Error("Missing transaction hash");
-      report(ticket,hash);
+      report(ticket, hash);
     } catch (e: any) {
       if (
         [4001, 4100, -32002].includes(Number(e?.code)) ||
@@ -651,7 +670,9 @@ function Dashboard({
   }
   function storeContacts(list: Contact[]) {
     if (!save(book, list)) throw Error("Browser storage unavailable.");
-    setContacts(list);
+    setContacts(
+      [...list].sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite)),
+    );
     show("");
   }
   const recipientBox = useRef<HTMLDivElement>(null);
@@ -686,7 +707,23 @@ function Dashboard({
       {" "}
       {contacts.map((c) => (
         <div className="person" key={c.addr}>
-          <strong>{c.name}</strong>
+          <strong>
+            <button
+              className="star"
+              aria-label={tr("Favorite")}
+              aria-pressed={!!c.favorite}
+              onClick={() =>
+                storeContacts(
+                  contacts.map((x) =>
+                    x === c ? { ...x, favorite: !x.favorite } : x,
+                  ),
+                )
+              }
+            >
+              {c.favorite ? "★" : "☆"}
+            </button>
+            {c.name}
+          </strong>
           <button onClick={() => copy(c.addr)}>
             {short(c.addr)}
             <Copy />
@@ -761,20 +798,84 @@ function Dashboard({
             <Download />
             {tr("Save QR")}
           </button>
+          {receiveAmount && (
+            <button
+              onClick={(e) => {
+                const qr = e.currentTarget
+                  .parentElement!.querySelector(".qr")!
+                  .cloneNode(true) as SVGElement;
+                for (const [k, v] of Object.entries({
+                  x: 155,
+                  y: 135,
+                  width: 290,
+                  height: 290,
+                }))
+                  qr.setAttribute(k, String(v));
+                const stamp = new Date().toISOString();
+                download(
+                  "Qsendra-" + Date.now() + ".svg",
+                  `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="510"><rect width="600" height="510" rx="24" fill="#101b39"/><g fill="white" font-family="sans-serif" text-anchor="middle"><text x="300" y="48" font-size="22">Qsendra · ${demo ? tr("Simulation") : "QMS Testnet"} · ${tr("Invoice")}</text><text x="300" y="102" font-size="${Math.min(32, 790 / (receiveAmount.length + 5))}">${display(receiveAmount, lang)} tQMS</text>${new XMLSerializer().serializeToString(qr)}<text x="300" y="455">${account}</text><text x="300" y="485">${stamp}</text></g></svg>`,
+                  "image/svg+xml",
+                );
+              }}
+            >
+              <Download />
+              {tr("Invoice")} · QR
+            </button>
+          )}
         </>
       ) : (
         <p>{tr("Enter a positive tQMS amount.")}</p>
       )}
     </div>
   );
+  const record = (row: Tx) => {
+    const updated = [row, ...local.filter((t) => t.hash !== row.hash)];
+    if (!save(localKey, updated))
+      say("Local storage unavailable. Save the transaction hash.");
+    setLocal(updated);
+    refresh((x) => x + 1);
+  };
+  const [marketHash, notify] = useState("");
+  const confirmed = items.find((t) => t.hash === marketHash);
+  function done(hash: string) {
+    notify(hash);
+    refresh((x) => x + 1);
+    say(demo ? "Simulation complete" : "Confirmed");
+  }
+  useEffect(() => {
+    document.title =
+      tr(page) + " · Qsendra · " + (demo ? tr("Simulation") : "QMS Testnet");
+  }, [page, lang]);
   const message = msg && (
     <div role="status" className="toast">
       {tr(msg)}
+      {(msg === "Confirmed" || msg === "Simulation complete") &&
+        confirmed?.market && (
+          <>
+            {" "}
+            {!hidden && (
+              <span>
+                {confirmed.market.actual ? "" : "≈ "}
+                {display(confirmed.market.quote, lang)}{" "}
+                {confirmed.market.second}
+              </span>
+            )}{" "}
+            {!demo && (
+              <a
+                href={explorer + "/tx/" + marketHash}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {tr("View on explorer")} ↗
+              </a>
+            )}
+          </>
+        )}
     </div>
   );
   return (
     <div className="wrap">
-
       <div className="modeBar">
         <div className="modeTabs" role="group" aria-label={tr("Payment mode")}>
           {demo ? (
@@ -800,20 +901,15 @@ function Dashboard({
           )}
         </div>
         <Markets
-          record={(row) => {
-            const updated = [row, ...local.filter((t) => t.hash !== row.hash)];
-            if (!save(localKey, updated))
-              say("Local storage unavailable. Save the transaction hash.");
-            setLocal(updated);
-            refresh((x) => x + 1);
-          }}
+          hidden={hidden}
+          record={record}
           connecting={!!modal}
           account={account}
           blocked={blocked || busy}
           stop={() => blockWallet(true)}
-          refresh={(completed) => {
-            refresh((x) => x + 1);
-            if (completed) say(demo ? "Simulation complete" : "Confirmed");
+          refresh={(completed, hash) => {
+            if (!completed) refresh((x) => x + 1);
+            if (completed) done(hash);
           }}
           connect={() => show("Connect wallet")}
         />
@@ -843,7 +939,8 @@ function Dashboard({
           <Language />
           {theme}
           <button
-            className="account" data-wallet-entry={account ? undefined : "external"}
+            className="account"
+            data-wallet-entry={account ? undefined : "external"}
             aria-haspopup="dialog"
             aria-expanded={modal === (account ? "Wallet" : "Connect wallet")}
             aria-label={
@@ -864,6 +961,19 @@ function Dashboard({
           </button>
         </div>
       </header>
+      {incoming && incoming.to === to && incoming.amount === amount && (
+        <article className="incoming">
+          <button aria-label={tr("Close")} onClick={() => showLink(undefined)}>
+            ×
+          </button>
+          <b>
+            {tr("Payment link")} · {demo ? tr("Simulation") : "QMS Testnet"}{" "}
+            {incoming.amount && display(incoming.amount, lang) + " tQMS"}
+          </b>
+          <p>{incoming.to}</p>
+          {tr("Check the recipient and amount before sending.")}
+        </article>
+      )}
       <main>
         {blocked && (
           <p role="alert">
@@ -899,8 +1009,8 @@ function Dashboard({
                     {hidden
                       ? "••••"
                       : balance
-                        ? display(balance).replace(
-                            /(\.\d{2}\d{0,5})\d+$/,
+                        ? display(balance, lang).replace(
+                            /([.,]\d{2}\d{0,5})\d+$/,
                             "$1…",
                           )
                         : "—"}{" "}
@@ -931,6 +1041,15 @@ function Dashboard({
                     {tr("Payment link")}
                   </button>
                 </div>
+                <Portfolio
+                  key={account}
+                  account={account}
+                  hidden={hidden}
+                  blocked={blocked || busy}
+                  stop={() => blockWallet(true)}
+                  record={record}
+                  done={done}
+                />
               </section>
             ) : (
               <section className="hero intro">
@@ -949,10 +1068,18 @@ function Dashboard({
                     )}
                   </p>
                   <div className="startActions">
-                    <button className="primary" data-wallet-entry="local" onClick={openVault}>
+                    <button
+                      className="primary"
+                      data-wallet-entry="local"
+                      onClick={openVault}
+                    >
                       Qsendra Wallet <ArrowRight />
                     </button>
-                    <button className="demoCTA" data-wallet-entry="external" onClick={() => run(send)}>
+                    <button
+                      className="demoCTA"
+                      data-wallet-entry="external"
+                      onClick={() => run(send)}
+                    >
                       {tr("Connect wallet")} <ArrowRight />
                     </button>
                     <a className="demoCTA" href="/demo">
@@ -1125,7 +1252,10 @@ function Dashboard({
                               onClick={() => pickRecipient(c.addr)}
                             >
                               <span>
-                                <strong>{c.name}</strong>
+                                <strong>
+                                  {c.favorite ? "★ " : ""}
+                                  {c.name}
+                                </strong>
                                 <small>{short(c.addr)}</small>
                               </span>
                               <ArrowRight />
@@ -1164,6 +1294,7 @@ function Dashboard({
         )}
         {account && page !== "Contacts" && (
           <Activity
+            hidden={hidden}
             key={page}
             compact={page === "Overview"}
             account={account}
@@ -1338,12 +1469,12 @@ function Dashboard({
               </button>
               <div
                 className={
-                  balance && !hidden && display(balance).length > 13
+                  balance && !hidden && display(balance, lang).length > 13
                     ? "money longBalance"
                     : "money"
                 }
               >
-                {hidden ? "••••" : balance ? display(balance) : "—"}{" "}
+                {hidden ? "••••" : balance ? display(balance, lang) : "—"}{" "}
                 <em>tQMS</em>
               </div>
               <button
@@ -1489,7 +1620,8 @@ function Dashboard({
         ) : modal === "Connect wallet" ? (
           <div className="permissions">
             <button
-              className="outline" disabled={busy}
+              className="outline"
+              disabled={busy}
               onClick={() => {
                 show("");
                 openVault();
@@ -1516,7 +1648,10 @@ function Dashboard({
                 disabled={busy}
                 onClick={() => run(authorize)}
               >
-                {busy ? tr("Waiting for wallet…") : tr("Request account access")} <ArrowRight />
+                {busy
+                  ? tr("Waiting for wallet…")
+                  : tr("Request account access")}{" "}
+                <ArrowRight />
               </button>
             ) : (
               <a
@@ -1602,7 +1737,12 @@ function Dashboard({
                   if (page === "Overview" && !editing) pickRecipient(a);
                   storeContacts([
                     ...contacts.filter((c) => c.addr !== editing),
-                    { name: name.trim(), addr: a },
+                    {
+                      name: name.trim(),
+                      addr: a,
+                      favorite: contacts.find((x) => x.addr === editing)
+                        ?.favorite,
+                    },
                   ]);
                 })
               }
@@ -1728,11 +1868,17 @@ function Dashboard({
                 <div className="marketSummary">
                   <strong>{tr(detail.market.kind)}</strong>
                   <p>
-                    {detail.amount} {detail.market.first}{" "}
+                    {display(detail.amount, lang)} {detail.market.first}{" "}
                     {detail.market.kind === "Swap" ? "→" : "+"}{" "}
-                    {detail.market.quote} {detail.market.second}
+                    {display(detail.market.quote, lang)} {detail.market.second}
                   </p>
-                  <small>{tr("Quoted amounts")}</small>
+                  <small>
+                    {tr(
+                      detail.market.actual
+                        ? "Settled amounts"
+                        : "Quoted amounts",
+                    )}
+                  </small>
                 </div>
               ) : (
                 <h1>
@@ -1741,7 +1887,7 @@ function Dashboard({
                     : detail.from === account
                       ? "−"
                       : "+"}
-                  {display(detail.amount)} tQMS
+                  {display(detail.amount, lang)} tQMS
                 </h1>
               )}
               <span className={detail.status}>

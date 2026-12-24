@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 import "@fontsource-variable/manrope";
 import "./style.css";
 export const metadata = {
+  manifest:"/manifest.webmanifest",
   title: "Qsendra · QMS Testnet",
   description: "Send and request test QMS",
 };

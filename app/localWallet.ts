@@ -10,7 +10,7 @@ import {
   keccak256,
 } from "ethers";
 import { rpc, chain } from "./payments";
-import { router, tokens, abi, decimals } from "./qwap";
+import { router, tokens, abi, decimals, pools, poolFor } from "./qwap";
 import { validated, type Vault } from "./vaultStorage";
 export { storeKey, current, parseBackup, type Vault } from "./vaultStorage";
 export async function create(password: string): Promise<Vault> {
@@ -160,7 +160,10 @@ export function provider(
         if (!parsed) throw reject();
         const args = parsed.args;
         if (parsed.name === "approve") {
-          const symbol = Object.keys(tokens).find((t) => tokens[t] === to);
+          const lp = Object.keys(pools).find((k) => pools[k] === to);
+          const symbol = lp
+            ? lp + " LP"
+            : Object.keys(tokens).find((t) => tokens[t] === to);
           if (
             !symbol ||
             args[0] !== router ||
@@ -172,7 +175,7 @@ export function provider(
           permission = true;
           summary =
             "Qwap · " +
-            formatUnits(args[1], decimals(symbol)) +
+            formatUnits(args[1], lp ? 18 : decimals(symbol)) +
             " " +
             symbol +
             " → " +
@@ -182,6 +185,8 @@ export function provider(
             to !== router ||
             args[args.length - 2] !== address ||
             ![
+              "removeLiquidity",
+              "removeLiquidityETH",
               "addLiquidityETH",
               "addLiquidity",
               "swapExactETHForTokens",
@@ -198,7 +203,28 @@ export function provider(
           const units = (n: bigint, a: string) =>
             formatUnits(n, decimals(a)) + " " + a;
           const native = "tQMS";
-          if (parsed.name === "addLiquidityETH") {
+          if (parsed.name.startsWith("removeLiquidity")) {
+            const nativePair = parsed.name === "removeLiquidityETH",
+              i = nativePair ? 1 : 2;
+            const a = token(args[0]),
+              b = nativePair ? native : token(args[1]);
+            if (
+              value ||
+              !poolFor(a, b) ||
+              !args[i] ||
+              !args[i + 1] ||
+              !args[i + 2] ||
+              Number(args[i + 3 + 1]) <= Date.now() / 1000
+            )
+              throw reject();
+            summary =
+              "Qwap · " +
+              formatUnits(args[i], 18) +
+              " LP → Min. " +
+              units(args[i + 1], a) +
+              " + " +
+              units(args[i + 2], b);
+          } else if (parsed.name === "addLiquidityETH") {
             if (!value) throw reject();
             summary =
               "Qwap · LP · " +

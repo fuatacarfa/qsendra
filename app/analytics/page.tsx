@@ -10,6 +10,9 @@ import "./panel.css";
 
 export default function Analytics() {
   const { tr, lang } = useLanguage();
+  useEffect(() => {
+    document.title = tr("Analytics") + " · Qsendra";
+  }, [lang]);
   const [days, range] = useState(30),
     [tick, refresh] = useState(0),
     [data, set] = useState<ReturnType<typeof aggregate> | null>(null),
@@ -49,6 +52,7 @@ export default function Analytics() {
     "Swaps",
     "Liquidity deposits",
     "Token approvals",
+    "Liquidity withdrawals",
   ].map(tr);
   const amount = (wei: string) => {
     const n = Number(formatEther(wei));
@@ -110,11 +114,7 @@ export default function Analytics() {
             <QmsMark /> QMS Testnet
           </div>
           <h1>{tr("Analytics")}</h1>
-          <p>
-            {tr(
-              "Confirmed transactions submitted through Qsendra. Simulation excluded.",
-            )}
-          </p>
+          <p>{tr("Confirmed QMS Testnet activity. Simulation excluded.")}</p>
         </div>
         <div className="paRow">
           <span>
@@ -130,6 +130,10 @@ export default function Analytics() {
         </div>
         {data && (
           <>
+            <p>
+              {tr("App submissions")} · {data.total - data.historical}　{" "}
+              {tr("Verified history")} · {data.historical}
+            </p>
             <div className="paNumbers">
               {[
                 data.wallets,
@@ -188,13 +192,14 @@ export default function Analytics() {
                   <div key={i}>
                     <div className="paRow">
                       {name}
-                      <b>{data.counts[i]}</b>
+                      <b>{data.counts[i] || 0}</b>
                     </div>
                     <div className="paTrack">
                       <div
                         style={{
                           width:
-                            (100 * data.counts[i]) / (data.total || 1) + "%",
+                            (100 * (data.counts[i] || 0)) / (data.total || 1) +
+                            "%",
                           background: [
                             "var(--blue)",
                             "#9070ee",
@@ -213,7 +218,6 @@ export default function Analytics() {
                 {tr("Transactions")} · {data.total}
               </h2>
               <p>
-                {tr("Verified history")} · {data.historical} ·{" "}
                 {tr("The chain confirms transactions, not the interface used.")}
               </p>
               {!data.total && (

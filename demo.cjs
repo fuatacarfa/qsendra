@@ -38,7 +38,7 @@ globalThis.demoFetch=async()=>({ok:true,json:async()=>({items:data})})
 let balance=parseEther('1248.50');const txs={}
 globalThis.demoWallet={request:async({method,params})=>{
  if(method==='eth_call')return marketRead(params[0])
- if(method==='eth_sendTransaction'){const hash='0x'+Date.now().toString(16).padStart(64,'0');balance=params[0].data?.length>2?marketWrite(params[0],balance):balance-BigInt(params[0].value)+21000000000000n;txs[hash]={...params[0],hash};return hash}
+ if(method==='eth_sendTransaction'){const hash='0x'+Date.now().toString(16).padStart(64,'0');balance=params[0].data?.length>2?marketWrite(params[0],balance):balance-BigInt(params[0].value)-21000000000000n;txs[hash]={...params[0],hash};return hash}
  if(method==='eth_getTransactionByHash')return txs[params[0]]
  if(method==='eth_getTransactionReceipt')return {transactionHash:params[0],status:'0x1',blockNumber:'0x99',gasUsed:'0x5208',effectiveGasPrice:'0x3b9aca00'}
  return {eth_requestAccounts:[account],eth_chainId:'0x4c18',eth_accounts:[account],eth_getBalance:'0x'+balance.toString(16),eth_estimateGas:'0x5208',eth_gasPrice:'0x3b9aca00',eth_getBlockByNumber:{timestamp:Date.now()/1000}}[method]

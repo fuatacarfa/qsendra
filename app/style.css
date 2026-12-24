@@ -2823,3 +2823,24 @@ html[data-wallet-entry="external"] button[data-wallet-entry="external"]::after {
   animation: walletWait .7s linear infinite;
 }
 @keyframes walletWait { to { transform:rotate(360deg) } }
+.assetOpen,.assetSheet h2,.assetLine,.assetChoices{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.assetOpen{width:100%;padding:14px 18px;color:var(--ink);border:1px solid var(--line);border-radius:16px;font-weight:700;transition:.2s}
+.assetOpen:hover,.assetChoices button:hover{border-color:var(--blue);color:var(--blue)}
+.assetSheet section,.incoming,.toast{min-width:0;overflow-wrap:anywhere}
+.assetSheet section{width:100%}
+.assetSheet h2{margin:0 0 24px}
+.assetLine{border-bottom:1px solid var(--line);padding:16px 0;font-weight:600;font-size:14px}
+.assetLine b{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.assetLine svg,.assetLine img{width:22px;height:22px;flex:none}
+.assetSheet article,.week,.incoming{background:linear-gradient(120deg,#4167ff0c,transparent);padding:18px;border:1px solid var(--line);border-radius:20px;margin:16px 0;line-height:1.6;font-size:14px}
+.assetChoices{gap:4px}
+.assetChoices button{font-size:12px;flex:1;justify-content:center;border:1px solid var(--line);border-radius:10px;padding:10px 2px}
+.assetSheet small,.week{color:var(--soft)}
+.incoming button{float:right;font-size:24px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;text-align:center;font-size:12px}
+.week strong{grid-column:1/-1;text-align:left;color:var(--ink);margin-bottom:10px}
+.week i{display:block;background:var(--blue);width:35%;margin:5px auto;border-radius:4px}
+.person .star{display:inline-flex;color:var(--blue);font-size:20px;padding-right:6px}
+.desk select{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px;font:inherit}
+.toast a{text-decoration:underline}
+.toast span,.toast a{display:block}

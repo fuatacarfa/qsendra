@@ -2070,5 +2070,125 @@
     "无匹配转账。",
     "Tidak ada transfer yang cocok.",
     "Нет подходящих переводов."
+  ],
+  "Approve": [
+    "İzin ver",
+    "Aprobar",
+    "Aprovar",
+    "授权",
+    "Setujui",
+    "Разрешить"
+  ],
+  "Favorite": [
+    "Favori",
+    "Favorito",
+    "Favorito",
+    "收藏",
+    "Favorit",
+    "Избранное"
+  ],
+  "Remove liquidity": [
+    "Likidite çek",
+    "Retirar liquidez",
+    "Retirar liquidez",
+    "移除流动性",
+    "Tarik likuiditas",
+    "Снять ликвидность"
+  ],
+  "Invoice": [
+    "Fatura",
+    "Factura",
+    "Fatura",
+    "账单",
+    "Tagihan",
+    "Счёт"
+  ],
+  "My assets": [
+    "Varlıklarım",
+    "Mis activos",
+    "Meus ativos",
+    "我的资产",
+    "Aset saya",
+    "Мои активы"
+  ],
+  "Last 7 days": [
+    "Son 7 gün",
+    "Últimos 7 días",
+    "Últimos 7 dias",
+    "最近7天",
+    "7 hari terakhir",
+    "Последние 7 дней"
+  ],
+  "App submissions": [
+    "Uygulamadan bildirilen",
+    "Envíos de la aplicación",
+    "Envios do aplicativo",
+    "应用提交",
+    "Kiriman aplikasi",
+    "Через приложение"
+  ],
+  "Price impact": [
+    "Fiyat etkisi",
+    "Impacto en el precio",
+    "Impacto no preço",
+    "价格影响",
+    "Dampak harga",
+    "Влияние на цену"
+  ],
+  "My positions": [
+    "Pozisyonlarım",
+    "Mis posiciones",
+    "Minhas posições",
+    "我的仓位",
+    "Posisi saya",
+    "Мои позиции"
+  ],
+  "No positions": [
+    "Açık pozisyon yok",
+    "Sin posiciones",
+    "Sem posições",
+    "暂无仓位",
+    "Tidak ada posisi",
+    "Нет позиций"
+  ],
+  "Liquidity withdrawals": [
+    "Likidite çekimleri",
+    "Retiros de liquidez",
+    "Saques de liquidez",
+    "移除流动性",
+    "Penarikan likuiditas",
+    "Снятие ликвидности"
+  ],
+  "Settled amounts": [
+    "Gerçekleşen tutarlar",
+    "Importes finales",
+    "Valores finais",
+    "实际金额",
+    "Jumlah aktual",
+    "Итоговые суммы"
+  ],
+  "Cancelled": [
+    "İptal edildi",
+    "Cancelado",
+    "Cancelado",
+    "已取消",
+    "Dibatalkan",
+    "Отменено"
+  ],
+  "Unable to refresh. Try again.": [
+    "Güncellenemedi. Tekrar dene.",
+    "No se pudo actualizar. Vuelve a intentarlo.",
+    "Não foi possível atualizar. Tente novamente.",
+    "无法刷新，请重试。",
+    "Gagal memperbarui. Coba lagi.",
+    "Не удалось обновить. Повторите попытку."
+  ],
+  "Confirmed QMS Testnet activity. Simulation excluded.": [
+    "Doğrulanmış QMS Testnet işlemleri. Simülasyon hariç.",
+    "Actividad confirmada de QMS Testnet. Sin simulación.",
+    "Atividade confirmada na QMS Testnet. Sem simulação.",
+    "已确认的 QMS 测试网活动，不含模拟。",
+    "Aktivitas QMS Testnet terkonfirmasi. Tanpa simulasi.",
+    "Подтверждённые операции QMS Testnet без симуляции."
   ]
 }

@@ -1,4 +1,4 @@
-# Qsendra · 1.5.0
+# Qsendra · 1.6.0
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -24,11 +24,15 @@ These mobile screens use sample balances and pools in Simulation.
 | --- | --- | --- |
 | ![Wallet with sample address](docs/wallet.png) | ![Simulated tQMS swap](docs/swap.png) | ![Simulated liquidity contribution](docs/liquidity.png) |
 
+## Version 1.6.0
+
+Review a payment link before connecting. Save a QR invoice from Receive, star frequent recipients, and check the seven-day UTC chart in Activity. Swap review includes the route, rate, price impact including pool fees, estimated network fee and minimum output. Choose 0.1%, 0.5% or 1% slippage. Liquidity withdrawals use 0.5%. Install from a supported browser menu. Testnet operations require connectivity.
+
 ## Activity
 
 ![Sample transfer, swap and liquidity history](docs/activity.png)
 
-Activity combines native payments with swaps and liquidity deposits submitted through Qsendra in this browser. Filter by type or search by token symbol. The second amount is the quote at review time. Check the explorer for final execution amounts. Token approvals are separate permissions and do not count as trades. Simulation history resets on reload.
+Activity combines native payments with swaps and liquidity deposits submitted through Qsendra in this browser. Filter by type or search by token symbol. Qwap pool events provide settlement amounts for new trades, deposits and withdrawals. An approximation sign indicates a quote when no matching event is available. Token approvals are separate permissions and do not count as trades. Simulation history resets on reload.
 
 ## Try it in 90 seconds
 
@@ -37,7 +41,8 @@ Activity combines native payments with swaps and liquidity deposits submitted th
 3. Download the PDF receipt. Check the simulation label, then open Activity and filter by Sent.
 4. Select Receive, enter an amount and save the QR. Demo requests use the reserved qsendra.invalid domain. Never send assets to example addresses.
 5. Try Swap or Liquidity. Simulated pools use sample reserves, a constant-product formula and an illustrative 0.3% swap fee. Approval and deposit are separate steps. No real tokens or LP shares are issued.
-6. Reload to discard the simulation. A downloaded file or copied link stays on your device.
+6. Open My assets to see your tokens and pool shares. Select a percentage, approve LP spending if needed, then review and confirm removal separately.
+7. Reload to discard the simulation. A downloaded file or copied link stays on your device.
 
 ## Languages
 

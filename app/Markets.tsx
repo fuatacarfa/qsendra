@@ -1,4 +1,5 @@
-import {prepare,report} from "./report"
+import { display as localized } from "./Activity";
+import { prepare, report } from "./report";
 import { useState, useRef, useEffect } from "react";
 import { ArrowDownUp, ChevronDown, X } from "lucide-react";
 import { useLanguage } from "./Language";
@@ -17,7 +18,7 @@ import {
 } from "./qwap";
 import { type Tx, demo, request, check, explorer, short } from "./payments";
 import { Layers } from "lucide-react";
-function TokenIcon({ symbol }: { symbol: string }) {
+export function TokenIcon({ symbol }: { symbol: string }) {
   return symbol === "tQMS" ? (
     <QmsMark />
   ) : (
@@ -37,6 +38,7 @@ export default function Markets({
   account,
   connect,
   record,
+  hidden,
   connecting,
   blocked,
   stop,
@@ -44,14 +46,16 @@ export default function Markets({
 }: {
   account: string;
   connect: () => void;
+  hidden: boolean;
   record: (tx: Tx) => void;
   connecting: boolean;
   blocked: boolean;
   stop: () => void;
-  refresh: (completed: boolean) => void;
+  refresh: (completed: boolean, hash: string) => void;
 }) {
   const { tr, lang } = useLanguage(),
     ref = useRef<HTMLDialogElement>(null);
+  const [bps, setBps] = useState(50);
   const [picker, pick] = useState(-1);
   const [pool, setPool] = useState(false),
     [pair, setPair] = useState(["tQMS", "USDT"]),
@@ -96,7 +100,7 @@ export default function Markets({
           } catch {}
           track("");
           const completed = result.status === "0x1" && !approvalStep;
-          refresh(completed);
+          refresh(completed, pending);
           if (completed) {
             say("");
             ref.current?.close();
@@ -216,7 +220,7 @@ export default function Markets({
     try {
       if (pending) return;
       if (!quote) {
-        const result = await plan(account, pair, values[0], pool);
+        const result = await plan(account, pair, values[0], pool, bps);
         setQuote(result);
         setValues([values[0], result.output]);
         return;
@@ -225,13 +229,13 @@ export default function Markets({
       await check(account);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await request("eth_estimateGas", [quote.tx]);
-      const ticket=demo ? undefined : await prepare(quote.tx);
+      const ticket = demo ? undefined : await prepare(quote.tx);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await check(account);
       sign(!demo);
       const hash = await request("eth_sendTransaction", [quote.tx]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
-      report(ticket,hash);
+      report(ticket, hash);
       if (!quote.approval)
         record({
           hash,
@@ -411,7 +415,14 @@ export default function Markets({
                       <span>
                         {tr("Available balance")} ·{" "}
                         <b>
-                          {funds ? formatUnits(funds.raw[i], decimals(a)) : "—"}{" "}
+                          {hidden
+                            ? "••••"
+                            : funds
+                              ? localized(
+                                  formatUnits(funds.raw[i], decimals(a)),
+                                  lang,
+                                )
+                              : "—"}{" "}
                           {a}
                         </b>
                       </span>
@@ -428,7 +439,7 @@ export default function Markets({
                                 key={percent}
                                 data-percent={percent}
                                 type="button"
-                                disabled={!raw}
+                                disabled={hidden || !raw}
                                 onClick={() => {
                                   clear();
                                   setValues([formatUnits(raw, precision), ""]);
@@ -485,11 +496,46 @@ export default function Markets({
                 Qwap ↗ {short(router)}
               </a>
             )}
-            <span>{tr("Slippage")} 0.5%</span>
+            <span>
+              {tr("Slippage")}{" "}
+              <select
+                aria-label={tr("Slippage")}
+                value={bps}
+                disabled={busy || !!pending || !!quote}
+                onChange={(e) => setBps(+e.target.value)}
+              >
+                {[10, 50, 100].map((n) => (
+                  <option value={n} key={n}>
+                    {(n / 100).toLocaleString(lang)}%
+                  </option>
+                ))}
+              </select>
+            </span>
           </div>
           {quote && (
             <>
               <p>
+                {tr("Network fee")} ≈ {quote.fee} tQMS
+                <br />
+                {!pool && (
+                  <>
+                    1 {pair[0]} ≈{" "}
+                    {(Number(quote.output) / Number(values[0])).toLocaleString(
+                      lang,
+                      { maximumSignificantDigits: 7 },
+                    )}{" "}
+                    {pair[1]}
+                    <br />
+                    {tr("Price impact")} ·{" "}
+                    {quote.impact === null
+                      ? "—"
+                      : quote.impact.toLocaleString(lang, {
+                          style: "percent",
+                          maximumFractionDigits: 3,
+                        })}
+                    <br />
+                  </>
+                )}
                 {quote.route} ·{" "}
                 {quote.approval
                   ? tr("Token approval") +

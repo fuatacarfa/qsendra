@@ -79,6 +79,16 @@ const { chromium } = require("playwright"),
       await p.waitForTimeout(600);
       await p.screenshot({ path: "docs/activity.png", fullPage: true });
     }
+    await click("header nav button");
+    await click(".assetOpen");
+    await click(".assetChoices button:last-child");
+    await click(".assetSheet .primary");
+    await p.waitForSelector(".assetSheet :text('Approval confirmed')");
+    await click(".assetChoices button:last-child");
+    await click(".assetSheet .primary");
+    await p.waitForSelector(".assetSheet", { state: "hidden" });
+    await click(".assetOpen");
+    await p.waitForSelector(".assetSheet :text('No positions')");
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

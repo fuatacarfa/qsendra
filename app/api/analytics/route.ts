@@ -3,7 +3,7 @@ import { unstable_cache, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { del, list, put } from "@vercel/blob";
 import { aggregate, day, commitment, type Entry } from "../../metrics";
-import { abi, router, tokens } from "../../qwap";
+import { abi, router, pools, tokens } from "../../qwap";
 import { rpc, chain } from "../../payments";
 export const dynamic = "force-dynamic";
 const mac = (data: string) =>
@@ -27,7 +27,9 @@ async function call(method: string, params: unknown[] = []) {
 function classify(tx: any) {
   if (
     tx.input.startsWith("0x095ea7b3") &&
-    Object.values(tokens).some((a) => a.toLowerCase() === tx.to.toLowerCase())
+    Object.values({ ...tokens, ...pools }).some(
+      (a) => a.toLowerCase() === tx.to.toLowerCase(),
+    )
   ) {
     const [spender, limit] = abi.decodeFunctionData("approve", tx.input);
     return spender.toLowerCase() === router.toLowerCase() && limit > BigInt(0)
@@ -45,17 +47,18 @@ function classify(tx: any) {
   const { name, args } = decoded;
   if (args[args.length - 2].toLowerCase() !== tx.from.toLowerCase()) return -1;
   const swap = name.startsWith("swapExact");
-  if (!swap && !name.startsWith("addLiquidity")) return -1;
+  const remove = name.startsWith("removeLiquidity");
+  if (!remove && !swap && !name.startsWith("addLiquidity")) return -1;
   const path: string[] = swap
     ? args[args.length - 3]
-    : args.slice(0, name === "addLiquidity" ? 2 : 1);
+    : args.slice(0, name.endsWith("Liquidity") ? 2 : 1);
   if (
     !path.every((a) =>
       Object.values(tokens).some((b) => a.toLowerCase() === b.toLowerCase()),
     )
   )
     return -1;
-  return swap ? 1 : 2;
+  return swap ? 1 : remove ? 4 : 2;
 }
 const status = (status: number) => new Response(null, { status });
 export async function POST(req: Request) {

@@ -71,3 +71,37 @@ global.window = {
   assert.equal(BigInt("0x" + tx.data.slice(-64)), 1000000n);
   console.log(n, "swap/pool paths and exact allowance passed");
 })();
+
+{
+  const { settled, floorLimit } = mod.exports;
+  assert.equal(floorLimit(10000n, 10), 9990n);
+  assert.throws(() => floorLimit(10000n, 2000));
+  const pair = poolFor("USDT", "tQMS");
+  for (const [kind, event, values] of [
+    [
+      "Swap",
+      "Swap(address indexed sender,uint256,uint256,uint256,uint256,address indexed to)",
+      [acc, 0, 100, 1234567, 0, acc],
+    ],
+    [
+      "Liquidity",
+      "Mint(address indexed sender,uint256,uint256)",
+      [acc, 1234567, 10n ** 18n],
+    ],
+    [
+      "Remove liquidity",
+      "Burn(address indexed sender,uint256,uint256,address indexed to)",
+      [acc, 1234567, 10n ** 18n, acc],
+    ],
+  ]) {
+    const iface = new Interface(["event " + event]);
+    const log = iface.encodeEventLog(iface.fragments[0], values);
+    const m = { kind, first: "tQMS", second: "USDT", quote: "2.0" };
+    const result = settled(m, [{ ...log, address: pair }]);
+    assert.equal(result.market.quote, "1.234567");
+    assert.equal(result.market.actual, true);
+    if (kind !== "Swap") assert.equal(result.amount, "1.0");
+    assert.deepEqual(settled(m, [{ ...log, address: acc }]), {});
+  }
+  console.log("Swap, mint and burn settlement and pool matching passed");
+}

@@ -8,7 +8,7 @@ export const tokens: Record<string, string> = {
   USDT: "0x5D1386fC130143F92511bC2D18124D3E414ed429",
   WBTC: "0x5eBfE302200a5b22E182a5C0D10444Fe44b2A678",
 };
-const pools: Record<string, string> = {
+export const pools: Record<string, string> = {
   "USDC-tQMS": "0x4B27678442acd1C273dbA99E250eFdc6FEEBdB10",
   "USDT-tQMS": "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
   "WBTC-tQMS": "0x88E0b9C54AA4B8C7EF85E4bfCB0A1931ae70BD25",
@@ -20,6 +20,9 @@ export const decimals = (a: string) =>
 export const poolFor = (a: string, b: string) => pools[[a, b].sort().join("-")];
 export const abi = new Interface(
   [
+    "totalSupply() returns(uint256)",
+    "removeLiquidity(address,address,uint256,uint256,uint256,address,uint256)",
+    "removeLiquidityETH(address,uint256,uint256,uint256,address,uint256)",
     "factory() returns(address)",
     "WQMS() returns(address)",
     "getPair(address,address) returns(address)",
@@ -35,7 +38,7 @@ export const abi = new Interface(
     "addLiquidityETH(address,uint256,uint256,uint256,address,uint256)",
   ].map((s) => "function " + s),
 );
-async function read(to: string, name: string, args: unknown[] = []) {
+export async function read(to: string, name: string, args: unknown[] = []) {
   const result = await request("eth_call", [
     { to, data: abi.encodeFunctionData(name, args) },
     "latest",
@@ -138,7 +141,9 @@ export async function plan(
   pair: string[],
   amount: string,
   pool: boolean,
+  bps = 50,
 ) {
+  const min = (n: bigint) => floorLimit(n, bps);
   const { a, b, x, y, input, output, path, symbols } = await preview(
     account,
     pair,
@@ -208,9 +213,14 @@ export async function plan(
     value: toQuantity(value),
     data: abi.encodeFunctionData(method, args),
   };
-  await request("eth_estimateGas", [tx]);
+  const fee = await gasFee(tx);
+  const impact = pool
+    ? null
+    : await priceImpact(symbols, input, output).catch(() => null);
   return {
     tx,
+    fee,
+    impact,
     approval,
     route: symbols.join(" → "),
     end,
@@ -221,4 +231,98 @@ export async function plan(
       " " +
       b,
   };
+}
+
+export function floorLimit(n: bigint, bps: number) {
+  if (![10, 50, 100].includes(bps)) throw Error();
+  return (n * BigInt(10000 - bps) + BigInt(9999)) / BigInt(10000);
+}
+export async function gasFee(tx: object) {
+  const gas = await request("eth_estimateGas", [tx]);
+  const price = await request("eth_gasPrice").catch(() => null);
+  return price && gas ? formatUnits(BigInt(gas) * BigInt(price), 18) : "—";
+}
+async function priceImpact(symbols: string[], input: bigint, output: bigint) {
+  let top = input,
+    bottom = BigInt(1);
+  for (let i = 1; i < symbols.length; i++) {
+    const [a, b] = await reserves(symbols.slice(i - 1, i + 1));
+    top *= b;
+    bottom *= a;
+  }
+  return Number(((top - output * bottom) * BigInt(1000000)) / top) / 1000000;
+}
+export async function position(account: string, key: string) {
+  const pair = key.split("-"),
+    id = pools[key];
+  if (!id) throw Error();
+  const [bal, total, ratio] = await Promise.all([
+    read(id, "balanceOf", [account]),
+    read(id, "totalSupply"),
+    reserves(pair),
+  ]);
+  return { id, pair, balance: BigInt(bal[0]), total: BigInt(total[0]), ratio };
+}
+export type Position = Awaited<ReturnType<typeof position>>;
+export async function withdrawal(
+  account: string,
+  key: string,
+  liquidity: bigint,
+  bps: number,
+) {
+  const { id, pair, total, balance, ratio } = await position(account, key);
+  if (liquidity <= BigInt(0) || liquidity > balance || !total) throw Error();
+  const [a, b] = pair.map((t) => tokens[t]);
+  const [f, w, p, allowed] = await Promise.all([
+    read(router, "factory"),
+    read(router, "WQMS"),
+    read(factory, "getPair", [a, b]),
+    read(id, "allowance", [account, router]),
+  ]);
+  if (f[0].toLowerCase() !== factory || w[0] !== tokens.tQMS || p[0] !== id)
+    throw Error();
+  const outputs = ratio.map((v) => (v * liquidity) / total);
+  const limits = outputs.map((n) => floorLimit(n, bps));
+  if (limits.some((n) => n <= BigInt(0))) throw Error();
+  const end = Math.floor(Date.now() / 1000) + 300;
+  const approval = allowed[0] < liquidity,
+    native = pair[1] === "tQMS";
+  const data = approval
+    ? abi.encodeFunctionData("approve", [router, liquidity])
+    : abi.encodeFunctionData(
+        native ? "removeLiquidityETH" : "removeLiquidity",
+        [...(native ? [a] : [a, b]), liquidity, ...limits, account, end],
+      );
+  const tx = { from: account, to: approval ? id : router, data, value: "0x0" };
+  await check(account);
+  return { tx, end, approval, fee: await gasFee(tx), outputs, limits };
+}
+
+const events = new Interface([
+  "event Swap(address indexed sender,uint256 amount0In,uint256 amount1In,uint256 amount0Out,uint256 amount1Out,address indexed to)",
+  "event Mint(address indexed sender,uint256 amount0,uint256 amount1)",
+  "event Burn(address indexed sender,uint256 amount0,uint256 amount1,address indexed to)",
+]);
+export function settled(
+  m: NonNullable<import("./payments").Tx["market"]>,
+  logs: any[],
+) {
+  const swap = m.kind === "Swap",
+    name = swap ? "Swap" : m.kind === "Liquidity" ? "Mint" : "Burn";
+  const a = poolFor(m.first, m.second) ? m.first : "tQMS",
+    b = m.second,
+    id = poolFor(a, b);
+  const i = BigInt(tokens[a]) < BigInt(tokens[b]) ? 0 : 1;
+  for (const l of logs) {
+    if (!id || l.address.toLowerCase() !== id.toLowerCase()) continue;
+    const event = events.parseLog(l);
+    if (event?.name !== name) continue;
+    const output = event.args[(swap ? 4 : 2) - i];
+    if (!output) continue;
+    return {
+      ...(swap ? {} : { amount: formatUnits(event.args[1 + i], decimals(a)) }),
+      market: { ...m, actual: true, quote: formatUnits(output, decimals(b)) },
+    };
+  }
+  return {};
 }

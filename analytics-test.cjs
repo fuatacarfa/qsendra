@@ -168,7 +168,7 @@ const submit = async () => {
   assert.equal(lists, before);
   assert.equal(a.wallets, 1);
   assert.equal(a.volume, "20");
-  assert.deepEqual(a.counts, [2, 1, 1, 1]);
+  assert.deepEqual(a.counts, [2, 1, 1, 1,0]);
   assert.equal(a.total, 5);
   assert.equal(a.historical, 1);
   assert(!("sender" in a.recent[0]));

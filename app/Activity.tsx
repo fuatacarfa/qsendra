@@ -23,10 +23,12 @@ export const date = (ms: number, lang = "en") =>
     minute: "2-digit",
     timeZone: "UTC",
   });
-export function display(s: string) {
+export function display(s: string, lang = "en") {
   const [whole, fraction = ""] = s.split(".");
   return (
-    whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + fraction.padEnd(2, "0")
+    (/^[0-9]+$/.test(whole) ? BigInt(whole).toLocaleString(lang) : whole) +
+    (1.1).toLocaleString(lang)[1] +
+    fraction.padEnd(2, "0")
   );
 }
 export default function Activity({
@@ -36,6 +38,7 @@ export default function Activity({
   all,
   more,
   notice,
+  hidden,
   compact,
 }: {
   account: string;
@@ -44,6 +47,7 @@ export default function Activity({
   all: () => void;
   more?: () => void;
   notice: string;
+  hidden: boolean;
   compact: boolean;
 }) {
   const { tr, lang } = useLanguage();
@@ -53,9 +57,22 @@ export default function Activity({
     [page, setPage] = useState(0);
   const sent = (t: Tx) => account === t.from;
   const kind = (t: Tx) => t.market?.kind ?? (sent(t) ? "Sent" : "Received");
+  const day = 86400000,
+    today = Math.floor(Date.now() / day);
+  const week = Array.from(
+    { length: 7 },
+    (_, i) =>
+      items.filter(
+        (t) =>
+          t.status === "Confirmed" &&
+          Math.floor(t.time / day) === today - 6 + i,
+      ).length,
+  );
   const list = items.filter(
     (t) =>
-      (filter === "All" || kind(t) === filter) &&
+      (filter === "All" ||
+        kind(t) === filter ||
+        (filter === "Liquidity" && kind(t) === "Remove liquidity")) &&
       (!days || Date.now() - t.time < days * 86400000) &&
       [t.from, t.to, t.hash, tr(kind(t)), t.market?.first, t.market?.second]
         .join(" ")
@@ -125,6 +142,25 @@ export default function Activity({
       </div>
       {!compact && (
         <>
+          <div className="week">
+            <strong>
+              {tr("Confirmed")} · {tr("Last 7 days")} · UTC
+            </strong>
+            {week.map((n, i) => (
+              <span key={i}>
+                {hidden ? "–" : n}
+                <i
+                  style={{
+                    height: hidden ? 2 : 2 + (n * 34) / Math.max(...week, 1),
+                  }}
+                />
+                {new Date((today - 6 + i) * day).toLocaleDateString(lang, {
+                  weekday: "short",
+                  timeZone: "UTC",
+                })}
+              </span>
+            ))}
+          </div>
           <div className="filters">
             <div className="tabs">
               {["All", "Sent", "Received", "Swap", "Liquidity"].map((x) => (
@@ -199,17 +235,20 @@ export default function Activity({
           <span>{date(t.time, lang)} UTC</span>
           <span className={t.status}>{tr(t.status)}</span>
           <span>
-            {t.market ? (
+            {hidden ? (
+              "••••"
+            ) : t.market ? (
               <b className="marketAmounts">
-                {display(t.amount)} {t.market.first}
+                {display(t.amount, lang)} {t.market.first}
                 <small>
-                  ≈ {display(t.market.quote)} {t.market.second}
+                  {!t.market.actual && "≈ "} {display(t.market.quote, lang)}{" "}
+                  {t.market.second}
                 </small>
               </b>
             ) : (
               <>
                 {t.status === "Failed" ? "" : sent(t) ? "−" : "+"}
-                {display(t.amount)} tQMS
+                {display(t.amount, lang)} tQMS
               </>
             )}
           </span>

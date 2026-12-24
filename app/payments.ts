@@ -12,7 +12,8 @@ export type Tx = {
   status: "Confirmed" | "Failed" | "Pending";
   block?: number;
   market?: {
-    kind: "Swap" | "Liquidity";
+    kind: "Swap" | "Liquidity" | "Remove liquidity";
+    actual?: boolean;
     first: string;
     second: string;
     quote: string;
@@ -162,6 +163,11 @@ export async function verify(t: Tx): Promise<Tx> {
       throw Error("Transaction mismatch");
     return {
       ...t,
+      ...(r.status === "0x1" && !demo
+        ? await import("./qwap")
+            .then((m) => m.settled(t.market!, r.logs))
+            .catch(() => ({}))
+        : {}),
       block: Number(r.blockNumber),
       status: r.status === "0x1" ? "Confirmed" : "Failed",
       fee:

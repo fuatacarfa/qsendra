@@ -5,6 +5,7 @@ export function middleware(req: NextRequest) {
   const dev = process.env.NODE_ENV === "development";
   const policy = [
     "default-src 'none'",
+    "manifest-src 'self'",
     "base-uri 'none'",
     "object-src 'none'",
     "frame-ancestors 'none'",

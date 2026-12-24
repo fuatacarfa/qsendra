@@ -2,6 +2,8 @@
 import { abi, tokens, poolFor, decimals, assets, factory } from "./app/qwap";
 import { parseUnits } from "ethers";
 const symbol = (address) => assets.find((a) => tokens[a] === address);
+const shares = {},
+  supply = {};
 const funds = {},
   permissions = {},
   pools = {};
@@ -11,6 +13,8 @@ for (const a of assets) {
     const id = poolFor(a, b);
     if (!id || pools[id]) continue;
     pools[id] = {};
+    shares[id] = 0n;
+    supply[id] = 10n ** 24n;
     for (const t of [a, b])
       pools[id][t] = parseUnits(t === "WBTC" ? "10" : "1000000", decimals(t));
   }
@@ -43,10 +47,13 @@ export function marketRead(tx) {
       result = [factory];
       break;
     case "balanceOf":
-      result = [funds[token]];
+      result = [funds[token] ?? shares[tx.to]];
+      break;
+    case "totalSupply":
+      result = [supply[tx.to]];
       break;
     case "allowance":
-      result = [permissions[token] || 0n];
+      result = [permissions[token || tx.to] || 0n];
       break;
     case "getPair":
       result = [poolFor(symbol(args[0]), symbol(args[1]))];
@@ -74,7 +81,7 @@ export function marketWrite(tx, native) {
   const fee = 21000000000000n;
   if (native < fee + BigInt(tx.value)) throw Error("balance");
   if (name === "approve") {
-    permissions[symbol(tx.to)] = args[1];
+    permissions[symbol(tx.to) || tx.to] = args[1];
     return native - fee;
   }
   const next = { ...funds, tQMS: native - fee };
@@ -83,7 +90,26 @@ export function marketWrite(tx, native) {
       throw Error("balance");
     next[a] -= v;
   }
-  if (name.startsWith("addLiquidity")) {
+  if (name.startsWith("removeLiquidity")) {
+    const eth = name === "removeLiquidityETH",
+      a = symbol(args[0]),
+      b = eth ? "tQMS" : symbol(args[1]),
+      i = eth ? 1 : 2,
+      id = poolFor(a, b),
+      r = pools[id],
+      n = args[i];
+    if (n > shares[id] || n > (permissions[id] || 0n)) throw Error();
+    const x = (r[a] * n) / supply[id],
+      y = (r[b] * n) / supply[id];
+    if (x < args[i + 1] || y < args[i + 2]) throw Error();
+    next[a] += x;
+    next[b] += y;
+    r[a] -= x;
+    r[b] -= y;
+    shares[id] -= n;
+    supply[id] -= n;
+    permissions[id] -= n;
+  } else if (name.startsWith("addLiquidity")) {
     const eth = name === "addLiquidityETH";
     const a = symbol(args[0]),
       b = eth ? "tQMS" : symbol(args[1]);
@@ -92,6 +118,13 @@ export function marketWrite(tx, native) {
     spend(a, x);
     spend(b, y);
     const r = pools[poolFor(a, b)];
+    const id = poolFor(a, b),
+      sx = (x * supply[id]) / r[a],
+      sy = (y * supply[id]) / r[b],
+      minted = sx < sy ? sx : sy;
+    if (!minted) throw Error();
+    shares[id] += minted;
+    supply[id] += minted;
     r[a] += x;
     r[b] += y;
   } else {
