@@ -2238,16 +2238,11 @@ dialog.vault {
   gap: 19px;
 }
 /* Leave a tappable backdrop even when the wallet fills the phone width. */
-dialog.vault:where(:has(.walletOptions, .passwordGroup):not(:has(.vaultSummary))) {
-  height: fit-content;
-  max-height: 100dvh;
-  border-bottom-left-radius: 24px;
-}
 @media (max-width: 560px) {
   dialog.vault[open],
   dialog[open]:has(.permissions) {
     width: 100%;
-    height: fit-content;
+    height: 100dvh;
     max-height: calc(100dvh - max(56px, env(safe-area-inset-top)));
     margin: auto 0 0;
     border-radius: 24px 24px 0 0;

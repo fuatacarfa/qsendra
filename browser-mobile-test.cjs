@@ -36,7 +36,18 @@ const pw = require("playwright"),
     for (const width of [320, 390, 540, 1024]) {
       await p.setViewportSize({ width, height: 720 });
       await p.tap(".startActions .primary");
+      const checkPanel = async () => {
+        const panel = p.locator(".vault[open]");
+        await panel.evaluate((el) =>
+          Promise.all(el.getAnimations().map((animation) => animation.finished)),
+        );
+        const box = await panel.boundingBox();
+        assert.equal(box.y, width > 560 ? 0 : 56);
+        assert.equal(box.y + box.height, 720);
+      };
+      await checkPanel();
       await p.tap(".createChoice");
+      await checkPanel();
       const password = p.locator(".vault input[type=password]").first();
       await password.fill("temporary-test-value");
       await p.touchscreen.tap(100, 28);
