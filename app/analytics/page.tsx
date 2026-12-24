@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { RefreshCw, SunMoon, ArrowLeft } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  SunMoon,
+  ArrowLeft,
+} from "lucide-react";
 import { formatEther } from "ethers";
 import Language, { useLanguage } from "../Language";
 import Wordmark from "../Wordmark";
@@ -47,6 +53,49 @@ export default function Analytics() {
       month: "short",
       ...(full ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
     });
+  const [requested, go] = useState(1);
+  const size = 15,
+    pages = Math.ceil((data?.recent.length || 0) / size);
+  const page = Math.min(requested, pages || 1);
+  const start = Math.max(1, Math.min(page - 1, pages - 2));
+  function pager(bottom = false) {
+    function select(n: number) {
+      go(n);
+      if (bottom)
+        document.querySelector(".paRecent")?.scrollIntoView({ block: "start" });
+    }
+    return (
+      pages > 1 && (
+        <div className="txPages">
+          <button
+            aria-label={tr("Previous page")}
+            disabled={page === 1}
+            onClick={() => select(page - 1)}
+          >
+            <ChevronLeft size={16} />
+          </button>
+          {Array.from({ length: Math.min(3, pages) }, (_, i) => i + start).map(
+            (n) => (
+              <button
+                key={n}
+                aria-current={page === n ? "page" : undefined}
+                onClick={() => select(n)}
+              >
+                {n}
+              </button>
+            ),
+          )}
+          <button
+            aria-label={tr("Next page")}
+            disabled={page === pages}
+            onClick={() => select(page + 1)}
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      )
+    );
+  }
   const kinds = [
     "Transfers",
     "Swaps",
@@ -91,7 +140,10 @@ export default function Analytics() {
               <button
                 key={n}
                 aria-pressed={days === n}
-                onClick={() => range(n)}
+                onClick={() => {
+                  go(1);
+                  range(n);
+                }}
               >
                 {n} {tr("days")}
               </button>
@@ -214,16 +266,19 @@ export default function Analytics() {
               </div>
             </div>
             <div className="paRecent">
-              <h2>
-                {tr("Transactions")} · {data.total}
-              </h2>
+              <div className="txTitle">
+                <h2>
+                  {tr("Transactions")} · {data.total}
+                </h2>
+                {pager()}
+              </div>
               <p>
                 {tr("The chain confirms transactions, not the interface used.")}
               </p>
               {!data.total && (
                 <p>{tr("No confirmed transactions in this period.")}</p>
               )}
-              {data.recent.map((r) => (
+              {data.recent.slice((page - 1) * size, page * size).map((r) => (
                 <a
                   key={r.hash}
                   href={"https://testnet.qmsscan.io/tx/" + r.hash}
@@ -245,6 +300,7 @@ export default function Analytics() {
                   </code>
                 </a>
               ))}
+              {pager(true)}
             </div>
           </>
         )}

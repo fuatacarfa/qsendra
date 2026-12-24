@@ -2844,3 +2844,20 @@ html[data-wallet-entry="external"] button[data-wallet-entry="external"]::after {
 .desk select{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px;font:inherit}
 .toast a{text-decoration:underline}
 .toast span,.toast a{display:block}
+
+/* Keep the card, lettering and logo still while the orbital mesh drifts. */
+@media (prefers-reduced-motion: no-preference) {
+  .card > svg[viewBox="0 0 400 400"] {
+    transform-origin: 56% 50%;
+    animation: orbitalDrift 16s ease-in-out infinite;
+  }
+  .showcase .card > svg[viewBox="0 0 400 400"] {
+    animation-duration: 19s;
+    animation-delay: -3s;
+  }
+}
+@keyframes orbitalDrift {
+  0%, 100% { rotate: -5deg; scale: 1 1; }
+  34% { rotate: 4deg; scale: 1.035 .975; }
+  66% { rotate: 8deg; scale: .985 1.04; }
+}

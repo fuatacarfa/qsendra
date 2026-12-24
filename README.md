@@ -31,6 +31,7 @@ Review a payment link before connecting. Save a QR invoice from Receive, star fr
 ## Activity
 
 ![Sample transfer, swap and liquidity history](docs/activity.png)
+[Analytics screenshot](docs/analytics.png) · Browse confirmed transactions in groups of 15.
 
 Activity combines native payments with swaps and liquidity deposits submitted through Qsendra in this browser. Filter by type or search by token symbol. Qwap pool events provide settlement amounts for new trades, deposits and withdrawals. An approximation sign indicates a quote when no matching event is available. Token approvals are separate permissions and do not count as trades. Simulation history resets on reload.
 

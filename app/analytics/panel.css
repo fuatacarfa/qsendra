@@ -228,3 +228,52 @@ html:not([data-theme="dark"])
     font-size: 8px;
   }
 }
+.paRecent {
+  scroll-margin-top: 16px;
+}
+.txTitle,
+.txPages,
+.txPages button {
+  display: flex;
+  align-items: center;
+}
+.txTitle {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.txTitle h2 {
+  margin: 0;
+}
+.txPages {
+  gap: 3px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  width: fit-content;
+}
+.txPages button {
+  justify-content: center;
+  min-width: 34px;
+  min-height: 36px;
+  padding: 0 5px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.txPages button:hover:not(:disabled) {
+  background: #4576ff21;
+}
+.txPages button[aria-current="page"],
+.txPages button[aria-current="page"]:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.txPages button:disabled {
+  opacity: 0.35;
+}
+.paRecent > .txPages {
+  margin: 18px auto 0;
+}
