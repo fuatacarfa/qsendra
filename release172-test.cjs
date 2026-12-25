@@ -43,7 +43,9 @@ const base = process.env.APP_URL || "http://127.0.0.1:3120";
     await p.route("https://testnet.qmsscan.io/**", r => r.abort());
     await p.goto(base);
     await p.waitForSelector(".syncNotice");
-    await p.evaluate(() => { window.onlineAgain = true; });
+    await p.locator(".syncNotice button").evaluate(button => {
+      button.addEventListener("click", () => { window.onlineAgain = true; }, { once: true, capture: true });
+    });
     await p.click(".syncNotice button");
     await p.waitForSelector(".syncNotice", { state: "detached" });
     assert.equal(await p.evaluate(() => window.writes), 0);

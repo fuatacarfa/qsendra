@@ -3,7 +3,7 @@ const assert = require("node:assert/strict"),
   enc = (t, v) => AbiCoder.defaultAbiCoder().encode([t], [v]);
 (async () => {
   const b = await require("playwright").chromium.launch({
-    executablePath: "/usr/bin/chromium",
+    executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
     args: ["--no-sandbox"],
   });
   try {

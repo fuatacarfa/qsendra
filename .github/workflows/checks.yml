@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -21,8 +21,20 @@ jobs:
           export APP_URL=http://127.0.0.1:3120
           curl -fsS --retry 20 --retry-connrefused "$APP_URL" -o /dev/null
           export CHROMIUM="$(command -v google-chrome)"
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          export NODE_OPTIONS="--require=./ci-capture.cjs"
           node release17-test.cjs
           node release172-test.cjs
           node impact-test.cjs
           node theme-test.cjs
           node layout-test.cjs
+          node market-demo-test.cjs
+          node receipt-test.cjs
+          node release194-test.cjs
+          node approval-test.cjs
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: failed-browser-tests
+          path: ci-shots/
+          retention-days: 3
