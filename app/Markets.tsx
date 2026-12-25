@@ -504,7 +504,11 @@ export default function Markets({
       )
         return;
       sign(!demo);
-      const hash = await request("eth_sendTransaction", [quote.tx]);
+      const hash = await request(
+        "eth_sendTransaction",
+        [quote.tx],
+        pool ? (ref.current ?? undefined) : undefined,
+      );
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
       report(ticket, hash);
       if (!demo || !quote.approval)
@@ -603,6 +607,7 @@ export default function Markets({
       </button>
       <dialog
         className="desk"
+        data-liquidity={pool || undefined}
         onClose={() => {
           continuation.current = null;
           nextSignature.current = undefined;
@@ -630,6 +635,39 @@ export default function Markets({
         aria-label={pool ? tr("Liquidity") : tr("Swap")}
         {...backdrop}
       >
+        {pool && !demo && pending && approvalStep && (
+          <div className="lpWait">
+            <div className="line">
+              <b>QMS Testnet</b>
+              <button
+                aria-label={tr("Close")}
+                onClick={() => ref.current?.close()}
+              >
+                <X />
+              </button>
+            </div>
+            <div role="status">
+              <b>{pair.join(" / ")}</b>
+              <h2>
+                {tr("Token approval")} · {approvedAsset}
+              </h2>
+              <p>
+                {tr(
+                  approved
+                    ? "Approval confirmed. Review the transaction again."
+                    : "Waiting for network confirmation",
+                )}
+              </p>
+              <a
+                href={explorer + "/tx/" + pending}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {tr("View on explorer")} ↗
+              </a>
+            </div>
+          </div>
+        )}
         <section>
           <div className="line">
             <div className="chainBadge">

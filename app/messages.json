@@ -3118,5 +3118,29 @@
     "预计收到",
     "Anda menerima",
     "Вы получите"
+  ],
+  "Add liquidity": [
+    "Likidite ekle",
+    "Añadir liquidez",
+    "Adicionar liquidez",
+    "添加流动性",
+    "Tambah likuiditas",
+    "Добавить ликвидность"
+  ],
+  "Sign approval": [
+    "İzni imzala",
+    "Firmar permiso",
+    "Assinar permissão",
+    "签署授权",
+    "Tandatangani izin",
+    "Подписать разрешение"
+  ],
+  "Sign deposit": [
+    "Likidite eklemeyi imzala",
+    "Firmar depósito",
+    "Assinar depósito",
+    "签署添加流动性交易",
+    "Tandatangani setoran",
+    "Подписать внесение"
   ]
 }

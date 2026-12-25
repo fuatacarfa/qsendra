@@ -33,6 +33,7 @@ jobs:
           node release194-test.cjs
           node approval-test.cjs
           node withdrawal-test.cjs
+          node inline-lp-test.cjs
           LEGACY_ONLY=1 node approval-test.cjs
           node release197-test.cjs
       - uses: actions/upload-artifact@v6

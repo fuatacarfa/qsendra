@@ -1,8 +1,9 @@
+import { createPortal } from "react-dom";
 import ReviewCard from "./ReviewCard";
 import { decide } from "./decision";
 import { shared, endShared, type Signer } from "./sharedSession";
 import { useBackdrop } from "./useBackdrop";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   X,
   Eye,
@@ -62,6 +63,32 @@ export default function VaultPanel({
     [saved, save] = useState(false),
     [ask, setAsk] = useState<Ask | null>(null);
   const waiting = useRef<Ask | null>(null);
+  const host = useRef<HTMLDialogElement | null>(null);
+  const isOpen = () =>
+    host.current
+      ? host.current.open && host.current.isConnected
+      : ref.current?.open;
+  const inline = ask && page === "sign" ? host.current : null;
+  useLayoutEffect(() => {
+    if (!inline) return;
+    const cancel = (event: Event) => {
+      event.preventDefault();
+      if (!busy) dismiss();
+    };
+    const leave = () => close();
+    inline.addEventListener("cancel", cancel);
+    inline.addEventListener("close", leave);
+    if (!busy) {
+      inline.scrollTop = 0;
+      inline
+        .querySelector<HTMLElement>(".lpSign")
+        ?.focus({ preventScroll: true });
+    }
+    return () => {
+      inline.removeEventListener("cancel", cancel);
+      inline.removeEventListener("close", leave);
+    };
+  }, [inline, busy]);
 
   type Session = {
     wallet: Signer;
@@ -147,14 +174,14 @@ export default function VaultPanel({
       const epoch = generation.current;
       void (async () => {
         const m = await import("./localWallet");
-        if (!live || internal || ref.current?.open) return;
+        if (!live || internal || isOpen()) return;
         const info = await shared(v);
         if (
           !info ||
           !live ||
           generation.current !== epoch ||
           internal ||
-          ref.current?.open ||
+          isOpen() ||
           m.current()?.json !== v.json ||
           sessionStorage.getItem("qs-active")
         )
@@ -188,6 +215,7 @@ export default function VaultPanel({
   }
   function close() {
     wipe();
+    host.current = null;
     ref.current?.close();
     setPage("");
     say("");
@@ -203,11 +231,11 @@ export default function VaultPanel({
     setPage(next);
     save(false);
     say("");
-    ref.current?.showModal();
+    if (!host.current) ref.current?.showModal();
   }
   useEffect(() => {
     function show() {
-      if (ref.current?.open || waiting.current) return;
+      if (isOpen() || waiting.current) return;
       try {
         const v = readVault();
         open(v && internal ? "manage" : "menu", v);
@@ -223,10 +251,18 @@ export default function VaultPanel({
       waiting.current?.reject(Object.assign(Error(), { code: 4001 }));
     };
   }, []);
-  function prompt(review: Review) {
+  function prompt(review: Review, desk?: HTMLDialogElement) {
     return new Promise<string>((resolve, reject) => {
-      if (waiting.current || ref.current?.open)
+      if (waiting.current || isOpen())
         return reject(Object.assign(Error(), { code: 4001 }));
+      if (
+        desk &&
+        (!desk.open ||
+          !desk.isConnected ||
+          !desk.matches(".desk[data-liquidity]"))
+      )
+        return reject(Object.assign(Error(), { code: 4001 }));
+      host.current = desk ?? null;
       const a = { review, resolve, reject };
       waiting.current = a;
       setAsk(a);
@@ -292,7 +328,7 @@ export default function VaultPanel({
         const updated = await m.changePassword(vault, pw, next);
         if (
           generation.current !== epoch ||
-          !ref.current?.open ||
+          !isOpen() ||
           localStorage.getItem(m.storeKey) !== original
         )
           throw Error();
@@ -316,7 +352,7 @@ export default function VaultPanel({
       const wallet = quick
         ? session.current!.wallet
         : await m.unlock(vault, pw, device);
-      if (epoch !== generation.current || !ref.current?.open) return;
+      if (epoch !== generation.current || !isOpen()) return;
       if (page !== "restore" && m.current()?.json !== vault.json) throw Error();
       if (page === "remove") {
         if (
@@ -328,7 +364,7 @@ export default function VaultPanel({
             tr,
           )) ||
           epoch !== generation.current ||
-          !ref.current?.open
+          !isOpen()
         )
           return;
         if (m.current()?.json !== vault.json) throw Error();
@@ -359,6 +395,7 @@ export default function VaultPanel({
             await current.review.sign(
               wallet,
               () =>
+                !!isOpen() &&
                 session.current?.wallet === wallet &&
                 remaining() > 0 &&
                 !!internal &&
@@ -384,7 +421,7 @@ export default function VaultPanel({
               tr,
             ))) ||
           epoch !== generation.current ||
-          !ref.current?.open
+          !isOpen()
         )
           return;
         if (!existing || existing.json !== vault.json) {
@@ -401,7 +438,7 @@ export default function VaultPanel({
       );
       if (
         epoch !== generation.current ||
-        !ref.current?.open ||
+        !isOpen() ||
         m.current()?.json !== vault.json
       ) {
         endShared();
@@ -453,17 +490,8 @@ export default function VaultPanel({
   }
   const backdrop = useBackdrop(dismiss);
   const unlock = page === "unlock" || page === "sign";
-  return (
-    <dialog
-      {...backdrop}
-      className="vault"
-      ref={ref}
-      aria-label="Qsendra Wallet"
-      onCancel={(e) => {
-        e.preventDefault();
-        dismiss();
-      }}
-    >
+  const content = (
+    <>
       <div className="line">
         {["new", "unlock", "restore"].includes(page) && (
           <button aria-label={tr("Back")} disabled={busy} onClick={menu}>
@@ -475,21 +503,29 @@ export default function VaultPanel({
           <X />
         </button>
       </div>
-      <div className="vaultFace">
-        <Wordmark />
-        <LockKeyhole />
-        <small>QMS TESTNET · 19480</small>
-        <code>
-          {(vault && !ready && page !== "backup"
-            ? tr("Locked")
-            : vault?.address) ||
-            tr(
-              page === "menu"
-                ? "Your wallet on this device"
-                : "New testnet address",
-            )}
-        </code>
-      </div>
+      {inline && ask ? (
+        <div className="lpIdentity">
+          <LockKeyhole size={16} />
+          <strong>QMS Testnet · 19480</strong>
+          <code>{vault?.address}</code>
+        </div>
+      ) : (
+        <div className="vaultFace">
+          <Wordmark />
+          <LockKeyhole />
+          <small>QMS TESTNET · 19480</small>
+          <code>
+            {(vault && !ready && page !== "backup"
+              ? tr("Locked")
+              : vault?.address) ||
+              tr(
+                page === "menu"
+                  ? "Your wallet on this device"
+                  : "New testnet address",
+              )}
+          </code>
+        </div>
+      )}
       {page === "invalid" ? (
         <p role="alert">
           {tr("Check the password, backup and browser storage.")}
@@ -552,7 +588,7 @@ export default function VaultPanel({
                     if (f.size > 8192) throw Error();
                     const m = await import("./localWallet"),
                       next = m.parseBackup(await f.text());
-                    if (!ref.current?.open || !file.current) return;
+                    if (!isOpen() || !file.current) return;
                     if (vault && next.address !== vault.address) {
                       say("Use a new browser profile for a different wallet.");
                       return;
@@ -589,7 +625,20 @@ export default function VaultPanel({
           {page === "restore" && <h2>{tr("Restore backup")}</h2>}
           {page === "sign" && ask && (
             <>
-              <h2>{tr("Confirm in wallet")}</h2>
+              <h2>
+                {tr(
+                  inline
+                    ? ask.review.permission
+                      ? "Token approval"
+                      : "Add liquidity"
+                    : "Confirm in wallet",
+                )}
+              </h2>
+              {inline && ask.review.permission && (
+                <small>
+                  {tr("Approval only. Confirm the transaction separately.")}
+                </small>
+              )}
               <ReviewCard fields={ask.review.fields} fee={ask.review.fee} />
             </>
           )}
@@ -783,7 +832,11 @@ export default function VaultPanel({
                                   : page === "pass"
                                     ? "Enable passkey"
                                     : page === "sign"
-                                      ? "Sign and send"
+                                      ? inline && ask
+                                        ? ask.review.permission
+                                          ? "Sign approval"
+                                          : "Sign deposit"
+                                        : "Sign and send"
                                       : "Unlock wallet",
                         )}{" "}
                     <ArrowRight />
@@ -804,6 +857,27 @@ export default function VaultPanel({
         </>
       )}
       {error && <p role="alert">{tr(error)}</p>}
+    </>
+  );
+  if (inline)
+    return createPortal(
+      <div className="vault lpSign" tabIndex={-1}>
+        {content}
+      </div>,
+      inline,
+    );
+  return (
+    <dialog
+      {...backdrop}
+      className="vault"
+      ref={ref}
+      aria-label="Qsendra Wallet"
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
+    >
+      {content}
     </dialog>
   );
 }

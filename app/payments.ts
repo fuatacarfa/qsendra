@@ -82,7 +82,12 @@ export function save(key: string, data: unknown) {
   }
 }
 export let internal:
-  ((method: string, params: unknown[]) => Promise<any>) | null = null;
+  | ((
+      method: string,
+      params: unknown[],
+      host?: HTMLDialogElement,
+    ) => Promise<any>)
+  | null = null;
 export function setInternalProvider(p: typeof internal) {
   internal = p;
 }
@@ -98,12 +103,16 @@ export function selectWallet(provider?: Injected) {
 export function injected(): Injected | undefined {
   return chosen ?? (window as any).ethereum;
 }
-export async function request(method: string, params: unknown[] = []) {
+export async function request(
+  method: string,
+  params: unknown[] = [],
+  host?: HTMLDialogElement,
+) {
   const wallet = injected();
   if (!internal && !wallet)
     throw Error("Wallet changed. Reconnect to QMS Testnet.");
   const operation = internal
-    ? internal(method, params)
+    ? internal(method, params, host)
     : wallet!.request({ method, params });
   // Only bound read requests. A signing prompt must never be retried on timeout.
   if (

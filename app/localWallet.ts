@@ -129,10 +129,14 @@ export type Review = {
 const reject = () => Object.assign(Error("Request cancelled."), { code: 4001 });
 export function provider(
   address: string,
-  approve: (r: Review) => Promise<string>,
+  approve: (r: Review, host?: HTMLDialogElement) => Promise<string>,
 ) {
   let pending = false;
-  return async (method: string, params: unknown[]) => {
+  return async (
+    method: string,
+    params: unknown[],
+    host?: HTMLDialogElement,
+  ) => {
     if (method === "eth_accounts") return [address];
     if (
       [
@@ -211,53 +215,59 @@ export function provider(
       )
         throw reject();
       let used = false;
-      return await approve({
-        to,
-        fields: replacing
-          ? [[req.cancel ? "Cancel" : "Speed up", "Nonce " + nonce], ...fields]
-          : fields,
-        summary: replacing
-          ? (req.cancel ? "Cancel" : "Speed up") +
-            " · Nonce " +
-            nonce +
-            " · " +
-            summary
-          : summary,
-        permission,
-        fee: formatEther(gasLimit * gasPrice),
-        sign: async (w, authorized) => {
-          if (
-            used ||
-            w.address !== address ||
-            (await call("eth_chainId")) !== chain
-          )
-            throw reject();
-          if (replacing || data !== "0x") await guard();
-          await validateReplacement();
-          checkIntent(address, to, data, value);
-          if (used || !authorized()) throw reject();
-          used = true;
-          const signed = await w.signTransaction({
-            to,
-            data,
-            value,
-            nonce,
-            gasPrice,
-            gasLimit,
-            chainId: 19480,
-            type: 0,
-          });
-          if (!authorized()) throw reject();
-          const hash = keccak256(signed);
-          try {
-            const sent = await call("eth_sendRawTransaction", [signed]);
-            if (sent?.toLowerCase() !== hash) throw Error();
-          } catch {
-            throw Error("Check wallet activity");
-          }
-          return hash;
+      return await approve(
+        {
+          to,
+          fields: replacing
+            ? [
+                [req.cancel ? "Cancel" : "Speed up", "Nonce " + nonce],
+                ...fields,
+              ]
+            : fields,
+          summary: replacing
+            ? (req.cancel ? "Cancel" : "Speed up") +
+              " · Nonce " +
+              nonce +
+              " · " +
+              summary
+            : summary,
+          permission,
+          fee: formatEther(gasLimit * gasPrice),
+          sign: async (w, authorized) => {
+            if (
+              used ||
+              w.address !== address ||
+              (await call("eth_chainId")) !== chain
+            )
+              throw reject();
+            if (replacing || data !== "0x") await guard();
+            await validateReplacement();
+            checkIntent(address, to, data, value);
+            if (used || !authorized()) throw reject();
+            used = true;
+            const signed = await w.signTransaction({
+              to,
+              data,
+              value,
+              nonce,
+              gasPrice,
+              gasLimit,
+              chainId: 19480,
+              type: 0,
+            });
+            if (!authorized()) throw reject();
+            const hash = keccak256(signed);
+            try {
+              const sent = await call("eth_sendRawTransaction", [signed]);
+              if (sent?.toLowerCase() !== hash) throw Error();
+            } catch {
+              throw Error("Check wallet activity");
+            }
+            return hash;
+          },
         },
-      });
+        host,
+      );
     } finally {
       pending = false;
     }

@@ -8,7 +8,11 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
-## 1.9.11 · Withdraw liquidity without starting over
+## 1.9.11 · One liquidity window
+
+When adding liquidity with **Qsendra Wallet**, [review and sign inside the liquidity window](docs/lp-sign1911.webp). If token access is required, the same window shows the permission, network confirmation and deposit in sequence. Each transaction needs your signature. Closing the second prompt leaves the deposit unsigned. External wallets control their own prompts.
+
+### Withdraw liquidity without starting over
 
 Open **Portfolio → Remove liquidity**, choose a share and review both token amounts. The minimums show the least the transaction will accept. The first wallet prompt may grant Qwap permission to spend the selected LP amount. That permission alone does not withdraw tokens.
 
