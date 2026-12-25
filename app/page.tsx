@@ -1,4 +1,5 @@
 "use client";
+import Queue from "./Queue";
 import Requests from "./Requests";
 import { endShared } from "./sharedSession";
 import { useBackdrop } from "./useBackdrop";
@@ -268,6 +269,8 @@ function Dashboard({
     [choosing, chooseContact] = useState(false),
     [receive, setReceive] = useState(false),
     [fee, setFee] = useState("");
+  const requestedHash = useRef("");
+  const [retryTrade, retryMarket] = useState<Tx>();
   const [local, setLocal] = useState<Tx[]>([]),
     [remote, setRemote] = useState<Tx[]>([]),
     [cursor, next] = useState(""),
@@ -390,6 +393,26 @@ function Dashboard({
       .filter((t) => t.from === account)
       .map((t) => ({ ...t, time: 0, fee: "", status: "Pending" as const }));
     const saved = read<Tx[]>(localKey, old);
+    if (!demo)
+      try {
+        const key = "qs-market-pending-" + account;
+        const s = JSON.parse(sessionStorage.getItem(key) || "null");
+        if (s && /^0x[0-9a-f]{64}$/i.test(s.hash)) {
+          if (!saved.some((r) => r.hash === s.hash))
+            saved.unshift({
+              hash: s.hash,
+              from: account,
+              to: "",
+              amount: "0",
+              time: Date.now(),
+              status: "Pending",
+              fee: "",
+              legacy: true,
+              approval: !!s.approval,
+            });
+          if (save(localKey, saved)) sessionStorage.removeItem(key);
+        }
+      } catch {}
     setLocal((prev) => (prev.length > saved.length ? prev : saved));
     let alive = true,
       running = false;
@@ -404,20 +427,48 @@ function Dashboard({
           localKey,
           local.length > saved.length ? local : saved,
         );
-        const queue = rows.filter((t) => t.status === "Pending").slice(0, 6);
+        const queue = rows.filter((t) => t.status === "Pending");
+        if (queue.length > 6)
+          queue.push(
+            ...queue.splice(
+              0,
+              (Math.floor(Date.now() / 12000) * 5) % queue.length,
+            ),
+          );
+        const manual = requestedHash.current;
+        const index = queue.findIndex((t) => t.hash === manual);
+        if (index > 0) queue.unshift(...queue.splice(index, 1));
         let incomplete = false;
-        for (const t of queue) {
-          const verified = await verify(t).catch(() => { incomplete = true; return t; });
+        for (const t of queue.slice(0, 6)) {
+          const verified = await verify(t, t.hash === manual).catch(() => {
+            incomplete = true;
+            return t;
+          });
           if (!alive) return;
-          if (verified.status !== "Pending")
+          if (verified.status !== "Pending") {
+            if (!demo && (t.market || t.legacy)) {
+              say(
+                verified.cancelled
+                  ? "Cancelled"
+                  : verified.status === "Failed"
+                    ? "Failed"
+                    : t.approval
+                      ? "Approval confirmed. Review the transaction again."
+                      : "Confirmed",
+              );
+              if (!t.approval) notify(verified.hash);
+            }
             setLocal((prev) => {
               const updated = prev.map((r) =>
-                r.hash === verified.hash ? verified : r,
+                r.hash === t.hash ? verified : r,
               );
               save(localKey, updated);
               return updated;
             });
+          }
         }
+        if (alive && requestedHash.current === manual)
+          requestedHash.current = "";
         if (alive) setSyncError(incomplete);
       } catch (e: any) {
         if (alive) setSyncError(true);
@@ -428,7 +479,10 @@ function Dashboard({
       }
     }
     sync();
-    const id = setInterval(sync, 12000);
+    const id = setInterval(
+      sync,
+      local.some((t) => t.status === "Pending") ? 5000 : 12000,
+    );
     window.addEventListener("online", sync);
     let older = false,
       fetching = false;
@@ -635,13 +689,26 @@ function Dashboard({
       if (!module) return;
       if (c.signal.aborted) return;
       remote = await Promise.race([
-        module.pair(wcId, (uri) => {
-          if (!c.signal.aborted && /^wc:[a-f0-9]+@2[?]/i.test(uri)) displayUri(uri);
-        }, c.signal),
-        new Promise<never>((_, reject) => c.signal.addEventListener("abort",
-          () => reject(Error("Request cancelled.")), { once: true })),
+        module.pair(
+          wcId,
+          (uri) => {
+            if (!c.signal.aborted && /^wc:[a-f0-9]+@2[?]/i.test(uri))
+              displayUri(uri);
+          },
+          c.signal,
+        ),
+        new Promise<never>((_, reject) =>
+          c.signal.addEventListener(
+            "abort",
+            () => reject(Error("Request cancelled.")),
+            { once: true },
+          ),
+        ),
       ]);
-      if (c.signal.aborted) { remote.end(); return; }
+      if (c.signal.aborted) {
+        remote.end();
+        return;
+      }
       selectWallet(remote);
       const chosen = await connect();
       await check(chosen);
@@ -719,6 +786,8 @@ function Dashboard({
       items.some(
         (t) =>
           t.status === "Pending" &&
+          !t.archived &&
+          !t.market &&
           t.from === account &&
           t.to === recipient &&
           units(t.amount) === value,
@@ -776,8 +845,13 @@ function Dashboard({
     if (!save(localKey, updated))
       say("Local storage unavailable. Save the transaction hash.");
     setLocal(updated);
-    watch(hash);
-    open(row);
+    if (demo) {
+      watch(hash);
+      open(row);
+    } else {
+      show("");
+      say("Pending");
+    }
     setAmount("");
     setTo("");
     setFee("");
@@ -960,11 +1034,24 @@ function Dashboard({
       ) : (
         <p>{tr("Enter a positive tQMS amount.")}</p>
       )}
-      {account && <Requests key={account} account={account} link={link} amount={valid ? receiveAmount : ""} choose={setReceiveAmount} />}
+      {account && (
+        <Requests
+          key={account}
+          account={account}
+          link={link}
+          amount={valid ? receiveAmount : ""}
+          choose={setReceiveAmount}
+        />
+      )}
     </div>
   );
   const record = (row: Tx) => {
-    const updated = [row, ...local.filter((t) => t.hash !== row.hash)];
+    if (!demo) say("Pending");
+    const existing = read<Tx[]>(localKey, local);
+    const updated = [
+      row,
+      ...existing.filter((t) => t.hash !== row.hash && t.hash !== row.previous),
+    ];
     if (!save(localKey, updated))
       say("Local storage unavailable. Save the transaction hash.");
     setLocal(updated);
@@ -1060,6 +1147,8 @@ function Dashboard({
           {demo && <strong aria-current="page">{tr("Simulation")}</strong>}
         </div>
         <Markets
+          rows={local}
+          retryTrade={retryTrade}
           hidden={hidden}
           record={record}
           connecting={!!modal}
@@ -1125,6 +1214,35 @@ function Dashboard({
           </button>
         </div>
       </header>
+      {!demo && (
+        <Queue
+          account={account}
+          rows={local}
+          hidden={hidden}
+          blocked={blocked || busy}
+          refresh={(hash) => {
+            requestedHash.current = hash;
+            refresh((x) => x + 1);
+          }}
+          record={record}
+          archive={(row) => {
+            const next = local.map((t) =>
+              t.hash === row.hash ? { ...t, archived: true } : t,
+            );
+            save(localKey, next);
+            setLocal(next);
+          }}
+          retry={(t) => {
+            if (t.market?.kind === "Remove liquidity") go("Portfolio");
+            else if (t.market) retryMarket({ ...t });
+            else {
+              tab(false);
+              setTo(t.to);
+              setAmount(t.amount);
+            }
+          }}
+        />
+      )}
       {incoming && incoming.to === to && incoming.amount === amount && (
         <article className="incoming">
           <button aria-label={tr("Close")} onClick={() => showLink(undefined)}>
@@ -1142,7 +1260,11 @@ function Dashboard({
         {account && syncError && !blocked && (
           <div className="syncNotice" role="status">
             {tr("Unable to refresh. Try again.")}
-            <button className="blue" disabled={busy} onClick={() => refresh((x) => x + 1)}>
+            <button
+              className="blue"
+              disabled={busy}
+              onClick={() => refresh((x) => x + 1)}
+            >
               {tr("Refresh")}
             </button>
           </div>
@@ -1458,6 +1580,7 @@ function Dashboard({
         )}
         {account && page === "Portfolio" && (
           <Portfolio
+            rows={local}
             lastMarket={marketHash}
             key={account}
             account={account}
@@ -1476,7 +1599,9 @@ function Dashboard({
             key={page}
             compact={page === "Overview"}
             account={account}
-            items={items}
+            items={items.filter(
+              (t) => !t.legacy && !t.approval && !t.cancelled && !t.cancelling,
+            )}
             open={open}
             all={() => go("Activity")}
             notice={demo ? tr("Saved until reload") : notice}
@@ -1818,7 +1943,12 @@ function Dashboard({
               wcId &&
               (pairUri ? (
                 <div style={{ textAlign: "center" }}>
-                  <QRCodeSVG value={pairUri} marginSize={4} size={220} style={{ maxWidth: "100%", height: "auto" }} />
+                  <QRCodeSVG
+                    value={pairUri}
+                    marginSize={4}
+                    size={220}
+                    style={{ maxWidth: "100%", height: "auto" }}
+                  />
                   <a className="outline" href={pairUri} rel="noreferrer">
                     {tr("Connect wallet")} ↗
                   </a>
@@ -1826,8 +1956,10 @@ function Dashboard({
                     <button
                       className="blue"
                       onClick={() =>
-                        (navigator.clipboard?.writeText(pairUri) ?? Promise.reject())
-                          .catch(() => say("Please try again."))
+                        (
+                          navigator.clipboard?.writeText(pairUri) ??
+                          Promise.reject()
+                        ).catch(() => say("Please try again."))
                       }
                     >
                       WalletConnect · {tr("Copy")}

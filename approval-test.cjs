@@ -13,6 +13,11 @@ const assert = require("node:assert/strict"),
     await p.route("https://testnet.qmsscan.io/**", (r) =>
       r.fulfill({ json: { items: [] } }),
     );
+    let delayed=false;
+    await p.route("https://rpc.testnet.qms.finance/**", r=>{
+      const {id,method}=r.request().postDataJSON();
+      return r.fulfill({json:{id,jsonrpc:"2.0",result:method==="eth_chainId"?"0x4c18":{number:"0x123",timestamp:Math.floor(Date.now()/1000)-(delayed?300:0)}}});
+    });
     let changed = false, sent = [],
       receipt = 0;
     await p.exposeFunction("ro", async ({ method, params }) => {
@@ -28,7 +33,8 @@ const assert = require("node:assert/strict"),
         return "0x" + String(sent.length).repeat(64);
       }
       if (method === "eth_getTransactionReceipt")
-        return receipt++ ? { transactionHash: params[0], status: "0x1" } : null;
+        return { transactionHash: params[0], status:"0x1",from:"0x"+"1".repeat(40),
+          to:params[0].startsWith("0x1")?"0x5D1386fC130143F92511bC2D18124D3E414ed429":"0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1" };
       assert.equal(method, "eth_call");
       const data = params[0].data,
         d = data.slice(0, 10);
@@ -89,6 +95,11 @@ const assert = require("node:assert/strict"),
       if (i === 2) {
         await p.click(".markets>button");
         await input.fill("1");
+        delayed=true;
+        await p.click(".desk .primary");
+        await p.waitForSelector(".desk [role=status]:has-text('Ağ güncel değil')");
+        assert.equal(sent.length,2);
+        delayed=false;
       }
       await p.click(".desk .primary");
       await p.waitForSelector(".desk .consent");
@@ -110,11 +121,12 @@ const assert = require("node:assert/strict"),
       }
       await p.check(".desk .consent input");
       await p.click(".desk .primary");
-      if (i === 0)
-        await p.waitForSelector(
-          ".desk[open] [role=status]:has-text('onaylandı')",
-        );
-      else await p.waitForSelector(".desk", { state: "hidden" });
+      await p.waitForSelector(".desk", { state: "hidden" });
+      if(i===0){
+        await p.waitForFunction(()=>document.querySelector(".queueToggle").textContent.includes("(0)") && JSON.parse(localStorage.getItem("qs-tx-0x"+"1".repeat(40))||"[]")[0]?.status==="Confirmed");
+        await p.locator(".markets > button").nth(1).click();
+        await input.fill("4");
+      }
     }
     await p.waitForFunction(
       () =>

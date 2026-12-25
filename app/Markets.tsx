@@ -18,7 +18,8 @@ import {
   poolFor,
   decimals,
 } from "./qwap";
-import { lookupMarket, type Tx, demo, request, check, explorer, short } from "./payments";
+import { guard, pause } from "./network";
+import { type Tx, demo, request, check, explorer, short } from "./payments";
 import { Layers } from "lucide-react";
 export function TokenIcon({ symbol }: { symbol: string }) {
   return (
@@ -38,6 +39,8 @@ export default function Markets({
   account,
   connect,
   record,
+  rows,
+  retryTrade,
   hidden,
   connecting,
   blocked,
@@ -48,6 +51,8 @@ export default function Markets({
   connect: () => void;
   hidden: boolean;
   record: (tx: Tx) => void;
+  rows: Tx[];
+  retryTrade?: Tx;
   connecting: boolean;
   blocked: boolean;
   stop: () => void;
@@ -70,90 +75,24 @@ export default function Markets({
   const [signing, sign] = useState(false);
   const [approvalStep, setApprovalStep] = useState(false);
   const [denied, deny] = useState(false);
-  const [retry, recheck] = useState(0);
-  const [notFound, markMissing] = useState("");
-  const [checking, setChecking] = useState(false);
-  const receiptKey = "qs-market-pending-" + account;
   useEffect(() => {
-    if (demo || !account) return;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(receiptKey) || "null");
-      if (saved && /^0x[0-9a-f]{64}$/i.test(saved.hash)) {
-        track(saved.hash);
-        setApprovalStep(!!saved.approval);
-        say("Pending");
-      }
-    } catch {}
-  }, [account, receiptKey]);
+    if (!retryTrade?.market) return;
+    const m = retryTrade.market;
+    setPool(m.kind === "Liquidity");
+    reset([m.first, m.second]);
+    setValues([retryTrade.amount, ""]);
+    display(true);
+    ref.current?.showModal();
+  }, [retryTrade]);
   useEffect(() => {
-    if (!pending || blocked || !account) return;
-    let live = true,
-      timer: number | undefined;
-    let attempts = 0;
-    async function poll() {
-      attempts++;
-      setChecking(true);
-      try {
-        await check(account);
-        let result = await request("eth_getTransactionReceipt", [pending]).catch((e) => {
-          if (demo || Number(e?.code) === 4100) throw e;
-          return null;
-        });
-        if (!live) return;
-        if (!result && !demo && (attempts >= 3 || retry)) {
-          const lookup = await lookupMarket(pending, account);
-          if (!live) return;
-          result = lookup.receipt;
-          markMissing(lookup.missing ? pending : "");
-          say(lookup.missing ? "Transaction not found on QMS yet." : "Pending");
-        }
-        if (!live) return;
-        if (
-          result?.transactionHash?.toLowerCase() === pending.toLowerCase() &&
-          (!result.from || result.from.toLowerCase() === account.toLowerCase()) &&
-          ["0x1", "0x0"].includes(result.status)
-        ) {
-          try {
-            if (!demo) sessionStorage.removeItem(receiptKey);
-          } catch {}
-          track("");
-          markMissing("");
-          recheck(0);
-          const completed = result.status === "0x1" && !approvalStep;
-          refresh(completed, pending);
-          if (completed) {
-            say("");
-            ref.current?.close();
-          } else {
-            say(
-              result.status === "0x0"
-                ? "Failed"
-                : "Approval confirmed. Review the transaction again.",
-            );
-          }
-          return;
-        }
-      } catch (e: any) {
-        if (live && Number(e.code) === 4100) {
-          deny(true);
-          stop();
-          return;
-        }
-        if (live) {
-          markMissing("");
-          say("Unable to refresh. Try again.");
-        }
-      } finally {
-        if (live) setChecking(false);
-      }
-      if (live) timer = window.setTimeout(poll, attempts < 3 ? 3500 : 20000);
+    if (!demo || !pending) return;
+    track("");
+    if (approvalStep) say("Approval confirmed. Review the transaction again.");
+    else {
+      refresh(true, pending);
+      ref.current?.close();
     }
-    poll();
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [pending, blocked, account, approvalStep, receiptKey, retry]);
+  }, [pending, approvalStep]);
   const wrapping = !pool && tokens[pair[0]] === tokens[pair[1]],
     target = wrapping ? tokens.WQMS : router;
   const missing = pool && !poolFor(pair[0], pair[1]);
@@ -257,7 +196,25 @@ export default function Markets({
     say("");
     try {
       if (pending) return;
+      if (
+        rows.some(
+          (t) =>
+            t.status === "Pending" &&
+            !t.archived &&
+            t.market?.kind === (pool ? "Liquidity" : "Swap") &&
+            t.market.first === pair[0] &&
+            t.market.second === pair[1] &&
+            parseUnits(t.amount, decimals(pair[0])) ===
+              parseUnits(values[0], decimals(pair[0])),
+        )
+      ) {
+        say(
+          "An identical transfer is pending. Check Activity before sending again.",
+        );
+        return;
+      }
       if (!quote) {
+        await guard();
         const result = await plan(account, pair, values[0], pool, bps);
         confirmImpact(false);
         setQuote(result);
@@ -269,8 +226,12 @@ export default function Markets({
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       if (!pool && !wrapping && !quote.approval) {
         const fresh = await plan(account, pair, values[0], false, bps);
-        if (fresh.approval || fresh.output !== quote.output ||
-            fresh.route !== quote.route || fresh.impact !== quote.impact) {
+        if (
+          fresh.approval ||
+          fresh.output !== quote.output ||
+          fresh.route !== quote.route ||
+          fresh.impact !== quote.impact
+        ) {
           clear();
           say("Quote changed. Review again.");
           return;
@@ -280,12 +241,18 @@ export default function Markets({
       const ticket = demo ? undefined : await prepare(quote.tx);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
       await check(account);
+      await guard();
+      await check(account);
       sign(!demo);
       const hash = await request("eth_sendTransaction", [quote.tx]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
       report(ticket, hash);
-      if (!quote.approval)
+      if (!demo || !quote.approval)
         record({
+          approval: !!quote.approval,
+          data: quote.tx.data,
+          value: quote.tx.value,
+          expires: !quote.approval && !wrapping ? quote.end : undefined,
           hash,
           from: account,
           to: quote.tx.to,
@@ -300,16 +267,13 @@ export default function Markets({
             quote: quote.output,
           },
         });
-      setApprovalStep(!!quote.approval);
-      try {
-        if (!demo)
-          sessionStorage.setItem(
-            receiptKey,
-            JSON.stringify({ hash, approval: !!quote.approval }),
-          );
-      } catch {}
-      track(hash);
-      say("Pending");
+      if (demo) {
+        setApprovalStep(!!quote.approval);
+        track(hash);
+      } else {
+        ref.current?.close();
+        say("");
+      }
       if (!quote.approval) setValues(["", ""]);
       setQuote(undefined);
       agree(false);
@@ -322,9 +286,11 @@ export default function Markets({
       agree(false);
       setValues([values[0], ""]);
       say(
-        +e.code === 4001
-          ? "Request cancelled."
-          : "Please check the balance, network and amount.",
+        e.message === pause
+          ? pause
+          : +e.code === 4001
+            ? "Request cancelled."
+            : "Please check the balance, network and amount.",
       );
     } finally {
       sign(false);
@@ -586,14 +552,20 @@ export default function Markets({
           {quote && (
             <>
               <p>
-                {tr(quote.approval ? "Approval fee only" : "Network fee")} ≈ {quote.fee} tQMS
+                {tr(quote.approval ? "Approval fee only" : "Network fee")} ≈{" "}
+                {quote.fee} tQMS
                 {!hidden && "projection" in quote && quote.projection && (
                   <span className="lpEstimate">
                     <small>{tr("Estimated share after transaction")}</small>
-                    <strong>{quote.projection.share.toLocaleString(lang, {
-                      style: "percent", maximumSignificantDigits: 5,
-                    })}</strong>
-                    <span>≈ +{formatUnits(quote.projection.minted, 18)} LP</span>
+                    <strong>
+                      {quote.projection.share.toLocaleString(lang, {
+                        style: "percent",
+                        maximumSignificantDigits: 5,
+                      })}
+                    </strong>
+                    <span>
+                      ≈ +{formatUnits(quote.projection.minted, 18)} LP
+                    </span>
                   </span>
                 )}
                 <br />
@@ -622,7 +594,9 @@ export default function Markets({
                     " " +
                     (quote.approval === pair[0] ? values[0] : quote.output) +
                     " " +
-                    quote.approval + " · Min. " + quote.minimum
+                    quote.approval +
+                    " · Min. " +
+                    quote.minimum
                   : "Min. " + quote.minimum}
               </p>
               {(unknownImpact || impact > 0.03) && (
@@ -659,16 +633,6 @@ export default function Markets({
               </label>
             </>
           )}
-          {pending && !demo && (
-            <a
-              className="blue"
-              href={explorer + "/tx/" + pending}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {tr("View on explorer ↗")}
-            </a>
-          )}
           <p role="status">
             {denied
               ? tr(
@@ -680,58 +644,35 @@ export default function Markets({
                   ? tr("No verified pool on this network.")
                   : tr(msg || (error ? "Unavailable" : ""))}
           </p>
-          {pending && !demo && (
-            <div className="pendingTools">
-              <code>{short(pending)}</code>
-              <button className="outline" disabled={checking || blocked}
-                onClick={() => recheck((n) => n + 1)}>
-                {tr(checking ? "Please wait…" : "Check again")}
-              </button>
-              {notFound === pending && (
-                <>
-                  <small>{tr("No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.")}</small>
-                  <button className="outline" disabled={checking || blocked} onClick={() => {
-                    if (!window.confirm(tr("Stop tracking here? This does not cancel the transaction. Do not send it again."))) return;
-                    try { sessionStorage.removeItem(receiptKey); } catch {}
-                    markMissing("");
-                    recheck(0);
-                    track("");
-                    setValues(["", ""]);
-                    refresh(false, pending);
-                    say("Check wallet activity");
-                    ref.current?.close();
-                  }}>{tr("Stop tracking here")}</button>
-                </>
+          {(!pending || demo) && (
+            <button
+              type="button"
+              className="primary"
+              onClick={action}
+              disabled={
+                !!pending ||
+                blocked ||
+                busy ||
+                !!missing ||
+                (!pending && !!account && !values[0]) ||
+                (!!quote && (!accept || (needsImpactConsent && !highAccepted)))
+              }
+            >
+              {tr(
+                busy
+                  ? "Please wait…"
+                  : pending
+                    ? "Pending"
+                    : !account
+                      ? "Connect wallet"
+                      : quote
+                        ? demo
+                          ? "Simulate"
+                          : "Confirm in wallet"
+                        : "Review details",
               )}
-            </div>
+            </button>
           )}
-          {(!pending || demo) && <button
-            type="button"
-            className="primary"
-            onClick={action}
-            disabled={
-              !!pending ||
-              blocked ||
-              busy ||
-              !!missing ||
-              (!pending && !!account && !values[0]) ||
-              (!!quote && (!accept || (needsImpactConsent && !highAccepted)))
-            }
-          >
-            {tr(
-              busy
-                ? "Please wait…"
-                : pending
-                  ? "Pending"
-                  : !account
-                    ? "Connect wallet"
-                    : quote
-                      ? demo
-                        ? "Simulate"
-                        : "Confirm in wallet"
-                      : "Review details",
-            )}
-          </button>}
         </section>
       </dialog>
     </div>

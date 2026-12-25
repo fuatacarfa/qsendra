@@ -1,4 +1,100 @@
 {
+  "Active": [
+    "Ağ aktif",
+    "Red activa",
+    "Rede ativa",
+    "网络正常",
+    "Jaringan aktif",
+    "Сеть активна"
+  ],
+  "Slow": [
+    "Ağ yavaş",
+    "Red lenta",
+    "Rede lenta",
+    "网络缓慢",
+    "Jaringan lambat",
+    "Сеть замедлена"
+  ],
+  "Stalled": [
+    "Blok gecikti",
+    "Bloque retrasado",
+    "Bloco atrasado",
+    "区块延迟",
+    "Blok terlambat",
+    "Блок задерживается"
+  ],
+  "Network unavailable or stale. Try again later.": [
+    "Ağ güncel değil veya erişilemiyor. Daha sonra tekrar dene.",
+    "Red no disponible o desactualizada. Inténtalo más tarde.",
+    "Rede indisponível ou atrasada. Tente mais tarde.",
+    "网络不可用或区块过旧，请稍后重试。",
+    "Jaringan tidak tersedia atau tertinggal. Coba lagi nanti.",
+    "Сеть недоступна или отстаёт. Повторите позже."
+  ],
+  "Pending transactions": [
+    "Bekleyen işlemler",
+    "Transacciones pendientes",
+    "Transações pendentes",
+    "待处理交易",
+    "Transaksi tertunda",
+    "Ожидающие транзакции"
+  ],
+  "No pending transactions": [
+    "Bekleyen işlem yok",
+    "No hay pendientes",
+    "Sem transações pendentes",
+    "暂无待处理交易",
+    "Tidak ada transaksi tertunda",
+    "Нет ожидающих транзакций"
+  ],
+  "Cancel": [
+    "İptal et",
+    "Cancelar",
+    "Cancelar",
+    "取消",
+    "Batalkan",
+    "Отменить"
+  ],
+  "Speed up": [
+    "Hızlandır",
+    "Acelerar",
+    "Acelerar",
+    "加速",
+    "Percepat",
+    "Ускорить"
+  ],
+  "Retry": [
+    "Tekrar gönder",
+    "Reintentar",
+    "Tentar novamente",
+    "重试",
+    "Coba lagi",
+    "Повторить"
+  ],
+  "Only one transaction can confirm. Cancellation is not guaranteed.": [
+    "Yalnızca bir işlem onaylanabilir. İptal garantisi yoktur.",
+    "Solo se confirma una transacción. No se garantiza la cancelación.",
+    "Só uma transação será confirmada. O cancelamento não é garantido.",
+    "只能确认一笔交易，无法保证取消成功。",
+    "Hanya satu transaksi dapat dikonfirmasi. Pembatalan tidak dijamin.",
+    "Подтвердится только одна транзакция. Отмена не гарантирована."
+  ],
+  "Transaction unavailable or already processed.": [
+    "İşlem bulunamadı, süresi doldu veya zaten işlendi.",
+    "Operación no disponible o ya procesada.",
+    "Transação indisponível ou já processada.",
+    "交易不可用或已处理。",
+    "Transaksi tidak tersedia atau sudah diproses.",
+    "Транзакция недоступна или обработана."
+  ],
+  "Use your wallet’s activity screen to speed up or cancel.": [
+    "Hızlandırma veya iptal için cüzdanının işlem geçmişini kullan.",
+    "Usa el historial de tu cartera para acelerar o cancelar.",
+    "Use o histórico da carteira para acelerar ou cancelar.",
+    "请在钱包活动中加速或取消。",
+    "Gunakan riwayat dompet untuk mempercepat atau membatalkan.",
+    "Для ускорения или отмены используйте историю кошелька."
+  ],
   "Description": [
     "Açıklama",
     "Descripción",

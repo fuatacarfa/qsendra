@@ -9,6 +9,7 @@ import {
   formatUnits,
   keccak256,
 } from "ethers";
+import { guard } from "./network";
 import { rpc, chain } from "./payments";
 import { router, tokens, abi, decimals, pools, poolFor } from "./qwap";
 import { validated, type Vault } from "./vaultStorage";
@@ -158,15 +159,42 @@ export function provider(
         (await call("eth_chainId")) !== chain
       )
         throw reject();
+      const replacing = !!req.replaceHash;
+      const validateReplacement = async () => {
+        if (!replacing) return;
+        const old = await call("eth_getTransactionByHash", [req.replaceHash]);
+        if (
+          !old ||
+          old.hash !== req.replaceHash ||
+          old.blockNumber !== null ||
+          getAddress(old.from) !== address ||
+          BigInt(old.nonce) !== BigInt(req.nonce) ||
+          BigInt(req.gasPrice) <= BigInt(old.gasPrice) ||
+          BigInt(await call("eth_getTransactionCount", [address, "latest"])) >
+            BigInt(req.nonce) ||
+          (req.cancel
+            ? to !== address || value !== BigInt(0) || data !== "0x"
+            : getAddress(old.to) !== to ||
+              old.input !== data ||
+              BigInt(old.value) !== value)
+        )
+          throw reject();
+      };
+      if (!replacing && value === BigInt(0) && data === "0x") throw reject();
+      await validateReplacement();
       const { permission, summary } = checkIntent(address, to, data, value);
       const [price, gas, n] = await Promise.all([
         call("eth_gasPrice"),
-        call("eth_estimateGas", [req]),
+        call("eth_estimateGas", [
+          { from: address, to, data, value: req.value },
+        ]),
         call("eth_getTransactionCount", [address, "pending"]),
       ]);
-      const gasPrice = BigInt(price),
-        gasLimit = (BigInt(gas) * BigInt(12)) / BigInt(10),
-        nonce = Number(BigInt(n));
+      const gasPrice = BigInt(replacing ? req.gasPrice : price),
+        gasLimit = replacing
+          ? BigInt(req.gas)
+          : (BigInt(gas) * BigInt(12)) / BigInt(10),
+        nonce = Number(BigInt(replacing ? req.nonce : n));
       if (
         !gasPrice ||
         gasLimit > BigInt(3000000) ||
@@ -179,7 +207,13 @@ export function provider(
       let used = false;
       return await approve({
         to,
-        summary,
+        summary: replacing
+          ? (req.cancel ? "Cancel" : "Speed up") +
+            " · Nonce " +
+            nonce +
+            " · " +
+            summary
+          : summary,
         permission,
         fee: formatEther(gasLimit * gasPrice),
         sign: async (w, authorized) => {
@@ -189,6 +223,8 @@ export function provider(
             (await call("eth_chainId")) !== chain
           )
             throw reject();
+          if (replacing || data !== "0x") await guard();
+          await validateReplacement();
           if (used || !authorized()) throw reject();
           used = true;
           const signed = await w.signTransaction({
@@ -341,6 +377,7 @@ export function checkIntent(
           units(args[args.length - 4], path[path.length - 1]);
       }
     }
-  } else if (value <= BigInt(0)) throw reject();
+  } else if (value < BigInt(0) || (value === BigInt(0) && to !== address))
+    throw reject();
   return { permission, summary };
 }

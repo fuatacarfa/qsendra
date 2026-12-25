@@ -11,6 +11,15 @@ export type Tx = {
   fee: string;
   status: "Confirmed" | "Failed" | "Pending";
   block?: number;
+  data?: string;
+  value?: string;
+  expires?: number;
+  approval?: boolean;
+  archived?: boolean;
+  previous?: string;
+  cancelling?: boolean;
+  cancelled?: boolean;
+  legacy?: boolean;
   market?: {
     kind: "Swap" | "Liquidity" | "Remove liquidity";
     actual?: boolean;
@@ -89,17 +98,27 @@ export function injected(): Injected | undefined {
 }
 export async function request(method: string, params: unknown[] = []) {
   const wallet = injected();
-  if (!internal && !wallet) throw Error("Wallet changed. Reconnect to QMS Testnet.");
-  const operation = internal ? internal(method, params) : wallet!.request({ method, params });
+  if (!internal && !wallet)
+    throw Error("Wallet changed. Reconnect to QMS Testnet.");
+  const operation = internal
+    ? internal(method, params)
+    : wallet!.request({ method, params });
   // Only bound read requests. A signing prompt must never be retried on timeout.
-  if (!/^eth_(get|call$|accounts$|chainId$|estimateGas$|gasPrice$|blockNumber$)/.test(method))
+  if (
+    !/^eth_(get|call$|accounts$|chainId$|estimateGas$|gasPrice$|blockNumber$)/.test(
+      method,
+    )
+  )
     return operation;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       operation,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(Error("Unable to refresh. Try again.")), 12000);
+        timer = setTimeout(
+          () => reject(Error("Unable to refresh. Try again.")),
+          12000,
+        );
       }),
     ]);
   } finally {
@@ -176,15 +195,54 @@ export async function historyPage(account: string, cursor: string) {
     cursor: next_page_params ? "?" + new URLSearchParams(next_page_params) : "",
   };
 }
-export async function verify(t: Tx): Promise<Tx> {
+export async function verify(t: Tx, forceLookup = false): Promise<Tx> {
   await check(t.from);
+  if (t.previous) {
+    const original = {
+      ...t,
+      hash: t.previous,
+      previous: undefined,
+      cancelling: false,
+    };
+    const prior = await verify(original, forceLookup);
+    if (prior.status !== "Pending") return prior;
+  }
   let r = await request("eth_getTransactionReceipt", [t.hash]).catch((e) => {
-    if (!t.market || demo || Number(e?.code) === 4100) throw e;
+    if (
+      !(t.market || t.approval || t.cancelling || t.legacy) ||
+      demo ||
+      Number(e?.code) === 4100
+    )
+      throw e;
     return null;
   });
-  if (!r && t.market && !demo && Date.now() - t.time > 15000)
+  if (
+    !r &&
+    (t.market || t.approval || t.cancelling || t.legacy) &&
+    !demo &&
+    (forceLookup || t.legacy || Date.now() - t.time > 15000)
+  )
     r = (await lookupMarket(t.hash, t.from)).receipt;
   if (!r) return t;
+  if (t.cancelling || t.approval || t.legacy) {
+    if (
+      r.transactionHash?.toLowerCase() !== t.hash.toLowerCase() ||
+      address(r.from) !== t.from ||
+      (!t.legacy && address(r.to) !== (t.cancelling ? t.from : t.to)) ||
+      !["0x0", "0x1"].includes(r.status)
+    )
+      throw Error("Transaction mismatch");
+    return {
+      ...t,
+      status: r.status === "0x1" ? "Confirmed" : "Failed",
+      cancelled: t.cancelling && r.status === "0x1",
+      block: Number(r.blockNumber),
+      fee:
+        r.gasUsed && r.effectiveGasPrice
+          ? formatEther(BigInt(r.gasUsed) * BigInt(r.effectiveGasPrice))
+          : "",
+    };
+  }
   if (t.market) {
     if (
       r.transactionHash?.toLowerCase() !== t.hash.toLowerCase() ||
@@ -282,25 +340,33 @@ export async function lookupMarket(hash: string, owner: string) {
   if (demo || !/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
   async function query(method: string, params: string[], id: number) {
     const response = await fetch(rpc, {
-      method: "POST", credentials: "omit", redirect: "error",
+      method: "POST",
+      credentials: "omit",
+      redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
       signal: AbortSignal.timeout(8000),
     });
     const data = await response.json();
-    if (!response.ok || data.id !== id || data.error || !("result" in data)) throw Error();
+    if (!response.ok || data.id !== id || data.error || !("result" in data))
+      throw Error();
     return data.result;
   }
   const [network, receipt] = await Promise.all([
-    query("eth_chainId", [], 1), query("eth_getTransactionReceipt", [hash], 2),
+    query("eth_chainId", [], 1),
+    query("eth_getTransactionReceipt", [hash], 2),
   ]);
   if (network !== chain) throw Error();
   if (receipt === null) {
     const tx = await query("eth_getTransactionByHash", [hash], 3);
     return { receipt: null, missing: tx === null };
   }
-  if (receipt.transactionHash?.toLowerCase() !== hash.toLowerCase() ||
-      address(receipt.from) !== address(owner) || !receipt.blockHash ||
-      !["0x0", "0x1"].includes(receipt.status)) throw Error();
+  if (
+    receipt.transactionHash?.toLowerCase() !== hash.toLowerCase() ||
+    address(receipt.from) !== address(owner) ||
+    !receipt.blockHash ||
+    !["0x0", "0x1"].includes(receipt.status)
+  )
+    throw Error();
   return { receipt, missing: false };
 }

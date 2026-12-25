@@ -36,6 +36,7 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
     await p.addInitScript(({account,hash})=>{
       sessionStorage.setItem("qs-active",account);
       sessionStorage.setItem("qs-market-pending-"+account,JSON.stringify({hash,approval:false}));
+      localStorage.removeItem("qs-tx-"+account);
       window.writes=0;
       window.ethereum={request:async({method})=>{
         if(method==="eth_accounts") return [account];
@@ -57,17 +58,17 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
     for (const resolved of [false,true]) {
       await p.goto(base);
       await p.waitForSelector(".account");
-      await p.click(".markets > button");
-      await p.click(".pendingTools button");
-      await p.waitForSelector(".pendingTools small");
+      await p.click(".queueToggle");
+      await p.click(".queueButtons button");
+      await p.waitForSelector(".queuePanel [role=status] p");
       if (resolved) {
         found=true;
-        await p.click(".pendingTools button");
+        await p.click(".queueButtons button");
       } else {
         p.once("dialog",d=>d.accept());
-        await p.locator(".pendingTools button").last().click();
+        await p.locator(".queuePanel [role=status] button").click();
       }
-      await p.waitForSelector(".desk",{state:"hidden"});
+      await p.waitForFunction(()=>document.querySelector(".queueToggle").textContent.includes("(0)"));
       assert.equal(await p.evaluate(()=>window.writes),0);
       assert.equal(await p.evaluate(a=>sessionStorage.getItem("qs-market-pending-"+a),account),null);
     }

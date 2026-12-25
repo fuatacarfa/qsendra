@@ -1,4 +1,4 @@
-# Qsendra · 1.9.0
+# Qsendra · 1.9.1
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -132,6 +132,10 @@ To change your password, open the wallet menu, choose Qsendra Wallet and select 
 New and replacement passwords require at least 12 characters. Older encrypted wallets still open with their original passwords. When restoring the same address, confirm replacement to use the backup password on this device. Keep a separate verified backup before removing the browser copy. Device passkeys may also need removal in the OS credential manager.
 
 The language defaults to the browser language on first use. Select an injected wallet through EIP-6963 or open the site in MetaMask on a phone. Swap review warns above 3% price impact and requires a second checkbox above 10%. The simulation exercises the interface with sample assets and never requests external wallet access or reports analytics.
+
+## 1.9.1
+
+The pending panel follows outgoing payments, approvals, swaps and liquidity operations. Missing hashes can be hidden without cancellation. Retry opens a new review after a failed receipt. Replacement requests use the same nonce and a higher fee cap. A cancellation sends zero to the sender and may lose the race. External wallets must support signing without broadcast, otherwise use native wallet controls. Market submissions pause if the QMS head is unavailable or at least 120 seconds old. A 45-second delay shows a warning.
 
 ## 1.9.0
 

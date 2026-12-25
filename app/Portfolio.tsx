@@ -16,6 +16,7 @@ import {
   type Position,
 } from "./qwap";
 import { check, request, demo, explorer, type Tx } from "./payments";
+import { guard, pause } from "./network";
 import { prepare, report } from "./report";
 
 export default function Portfolio({
@@ -25,6 +26,7 @@ export default function Portfolio({
   toggle,
   blocked,
   record,
+  rows,
   stop,
   done,
 }: {
@@ -34,6 +36,7 @@ export default function Portfolio({
   toggle: () => void;
   blocked: boolean;
   record: (t: Tx) => void;
+  rows: Tx[];
   stop: () => void;
   done: (hash: string) => void;
 }) {
@@ -58,7 +61,13 @@ export default function Portfolio({
     hidden ? "••••" : display(formatUnits(n, decimals(s)), lang);
   function error(e: any) {
     if (e.code === 4100) stop();
-    msg(e.code === 4001 ? "Cancelled" : "Unable to refresh. Try again.");
+    msg(
+      e.message === pause
+        ? pause
+        : e.code === 4001
+          ? "Cancelled"
+          : "Unable to refresh. Try again.",
+    );
   }
   useEffect(() => {
     if (!blocked && !pending && !busy && !review) void open();
@@ -125,6 +134,21 @@ export default function Portfolio({
   async function confirm() {
     if (!review || busy || blocked || hidden || pending) return;
     const { p, q } = review;
+    if (
+      rows.some(
+        (t) =>
+          !t.archived &&
+          t.status === "Pending" &&
+          t.market?.kind === "Remove liquidity" &&
+          t.market.first === p.pair[0] &&
+          t.market.second === p.pair[1],
+      )
+    ) {
+      msg(
+        "An identical transfer is pending. Check Activity before sending again.",
+      );
+      return;
+    }
     setBusy(true);
     msg("");
     try {
@@ -132,16 +156,22 @@ export default function Portfolio({
       await check(account);
       await request("eth_estimateGas", [q.tx]);
       if (q.end < Date.now() / 1000 + 20) throw Error();
+      await guard();
+      await check(account);
       const hash = await request("eth_sendTransaction", [q.tx]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
-      track(hash);
+      if (demo) track(hash);
       set(undefined);
       report(ticket, hash);
-      if (!q.approval)
+      if (!demo || !q.approval)
         record({
+          approval: !!q.approval,
+          data: q.tx.data,
+          value: q.tx.value,
+          expires: q.approval ? undefined : q.end,
           hash,
           from: account,
-          to: router,
+          to: q.tx.to,
           amount: formatUnits(q.outputs[0], decimals(p.pair[0])),
           time: Date.now(),
           status: "Pending",
@@ -153,7 +183,7 @@ export default function Portfolio({
             quote: formatUnits(q.outputs[1], decimals(p.pair[1])),
           },
         });
-      await poll(hash, q.approval);
+      if (demo) await poll(hash, q.approval);
     } catch (e) {
       set(undefined);
       error(e);
@@ -290,21 +320,36 @@ export default function Portfolio({
                   {!hidden && expanded === p.id && (
                     <>
                       <div className="lpSettings">
-                        <label>{tr("Slippage")}
-                          <select value={bps} disabled={busy || !!pending || blocked}
-                            onChange={(e) => setBps(Number(e.target.value))}>
-                            {[10, 50, 100].map((v) => <option key={v} value={v}>
-                              {(v / 100).toLocaleString(lang)}%
-                            </option>)}
+                        <label>
+                          {tr("Slippage")}
+                          <select
+                            value={bps}
+                            disabled={busy || !!pending || blocked}
+                            onChange={(e) => setBps(Number(e.target.value))}
+                          >
+                            {[10, 50, 100].map((v) => (
+                              <option key={v} value={v}>
+                                {(v / 100).toLocaleString(lang)}%
+                              </option>
+                            ))}
                           </select>
                         </label>
-                        <label>{tr("Withdrawal amount")} · {percent}%
-                          <input type="range" min="1" max="100" value={percent}
+                        <label>
+                          {tr("Withdrawal amount")} · {percent}%
+                          <input
+                            type="range"
+                            min="1"
+                            max="100"
+                            value={percent}
                             disabled={busy || blocked || !!pending}
-                            onChange={(e) => setPercent(Number(e.target.value))} />
+                            onChange={(e) => setPercent(Number(e.target.value))}
+                          />
                         </label>
-                        <button className="outline" disabled={busy || blocked || !!pending}
-                          onClick={() => preview(p, percent)}>
+                        <button
+                          className="outline"
+                          disabled={busy || blocked || !!pending}
+                          onClick={() => preview(p, percent)}
+                        >
                           {tr("Review details")} · {percent}%
                         </button>
                       </div>
@@ -313,7 +358,10 @@ export default function Portfolio({
                           <button
                             key={x}
                             disabled={busy || blocked || !!pending}
-                            onClick={() => { setPercent(x); void preview(p, x); }}
+                            onClick={() => {
+                              setPercent(x);
+                              void preview(p, x);
+                            }}
                           >
                             {x === 100 ? "MAX" : x + "%"}
                           </button>
@@ -363,15 +411,26 @@ export default function Portfolio({
             ))}
             <div className="lpEstimate">
               <small>{tr("Estimated share after transaction")}</small>
-              <strong>{hidden ? "••••" : review.q.share.toLocaleString(lang, {
-                style: "percent", maximumSignificantDigits: 5,
-              })}</strong>
-              <span>{tr("Remaining LP")} · {fmt(review.q.remaining, "tQMS")}</span>
+              <strong>
+                {hidden
+                  ? "••••"
+                  : review.q.share.toLocaleString(lang, {
+                      style: "percent",
+                      maximumSignificantDigits: 5,
+                    })}
+              </strong>
+              <span>
+                {tr("Remaining LP")} · {fmt(review.q.remaining, "tQMS")}
+              </span>
             </div>
-            <p>Qwap · {tr("Slippage")} {(review.q.bps / 100).toLocaleString(lang)}%</p>
+            <p>
+              Qwap · {tr("Slippage")}{" "}
+              {(review.q.bps / 100).toLocaleString(lang)}%
+            </p>
             <small>{router}</small>
             <p>
-              {tr(review.q.approval ? "Approval fee only" : "Network fee")} ≈ {review.q.fee} tQMS
+              {tr(review.q.approval ? "Approval fee only" : "Network fee")} ≈{" "}
+              {review.q.fee} tQMS
             </p>
             <button
               className="primary"
