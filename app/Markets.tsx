@@ -30,10 +30,11 @@ import {
   explorer,
   short,
 } from "./payments";
-import { Layers } from "lucide-react";
+import { Layers, ArrowRight, Plus, Timer, ChevronLeft, Route } from "lucide-react";
 export function TokenIcon({ symbol }: { symbol: string }) {
   return (
     <img
+      className="coinGlyph"
       src={
         demo
           ? (globalThis as any).simIcons[symbol]
@@ -720,7 +721,11 @@ export default function Markets({
           </div>
         )}
         <section>
-          <div className="line">
+          <div className={quote ? "line tradeHead" : "line"}>
+            {quote && <>
+              <button type="button" aria-label={tr("Back")} disabled={busy} onClick={clear}><ChevronLeft size={18}/></button>
+              <strong>{tr(pool ? "Review liquidity" : "Swap")}</strong>
+            </>}
             <div className="chainBadge">
               <QmsMark /> {demo ? tr("Simulation") : "QMS Testnet"}
             </div>
@@ -734,24 +739,17 @@ export default function Markets({
           </div>
           {quote && (
             <div className="lpReview">
-              <div>
-                <button type="button" disabled={busy} onClick={clear}>
-                  ← {tr("Back")}
-                </button>
-                <strong>{tr(pool ? "Review liquidity" : "Swap")}</strong>
+              <div className="tradePair">
+                {pair.map((s, i) => (
+                  <div key={s}>
+                    <span><TokenIcon symbol={s} />{s}</span>
+                    <b>{hidden ? "••••" : localized(i ? quote.output : values[0], lang)}</b>
+                  </div>
+                ))}
+                <span className="tradeDirection" aria-hidden="true">
+                  {pool ? <Plus size={16} /> : <ArrowRight size={16} />}
+                </span>
               </div>
-              {pair.map((s, i) => (
-                <div key={s}>
-                  <b>
-                    {!pool && <small>{i ? "↓" : "↑"} </small>}
-                    {hidden
-                      ? "••••"
-                      : localized(i ? quote.output : values[0], lang)}{" "}
-                    {s}
-                  </b>
-                  <TokenIcon symbol={s} />
-                </div>
-              ))}
               <small>
                 1 {pair[0]} ≈{" "}
                 {(Number(quote.output) / Number(values[0])).toLocaleString(
@@ -982,7 +980,7 @@ export default function Markets({
           {quote && (
             <>
               <div className="reviewTimer">
-                ⏱ {tr("Review window")} ·{" "}
+                <Timer size={14}/> {tr("Review window")} ·{" "}
                 {Math.max(0, quote.end - 15 - Math.floor(time / 1000))} s{" "}
                 {change && " · Δ " + change}
               </div>
@@ -1051,7 +1049,7 @@ export default function Markets({
                     </b>
                   </div>
                 )}
-                {!pool && <div>{quote.route}</div>}
+                {!pool && <div className="tradeRoute"><Route size={14}/>{quote.route}</div>}
                 <div>
                   {tr("Min.")} <b>{quote.minimum}</b>
                 </div>

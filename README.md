@@ -14,13 +14,13 @@ Open Portfolio to see balances first. Select Value history to compare 7 or 30 UT
 
 Token weights include underlying LP assets once. Costs cover loaded outgoing receipts with known fees, including mined failures. Liquidity totals and swap rates use settled amounts where available. The loaded records can be incomplete. Pool spot prices and the assumed USDT and USDC pegs are indicative testnet values.
 
-Review liquidity shows both amounts, rate and outstanding approvals. Each required approval is a separate wallet decision. Only a confirmed deposit displays the completed pair. Select Done to dismiss it.
+Side-by-side token amounts use an arrow for swaps and a plus sign for deposits. Review the rate, minimum amounts and outstanding approvals before signing. Each required approval is a separate wallet decision. Only a confirmed deposit displays the completed pair. Select Done to dismiss it.
 
 [Daily chart](docs/chart1280.webp) · [Mobile chart](docs/chart320.webp) · [Breakdown](docs/mix1280.webp) · [Mobile breakdown](docs/mix320.webp)
 
 Each UTC day is selectable by pointer, keyboard or touch. A dash means no saved observation. On testnet, open Breakdown and choose Pool comparison to request a separate rolling 7 or 30 day model. QMS Explorer resolves the starting block. QMS RPC supplies Qwap reserves and LP supply at both blocks. Missing, stale or inconsistent data suppresses results. For constant-product pools with relative price ratio r, fee-free impermanent loss is 2√r/(1+r) − 1. LP vs holding compares one LP unit with its starting token quantities valued at the final pool price. It includes changes in reserves per LP and cannot isolate trading fees, personal returns or compounded yield. No wallet address is needed for this comparison.
 
-[Compact deposit](docs/compact-lp.webp) · [Swap with duplicate warning](docs/compact-swap.webp)
+[Compact deposit](docs/compact-lp.webp) · [Swap review](docs/compact-swap.webp)
 
 Open LP history on an active position to load up to 50 LP transfers for that wallet and pool. We reconcile supported Qwap router deposits and withdrawals with receipts and LP balances. Estimated USD uses end-of-block reserve prices at each movement, assumed dollar pegs and current portfolio prices for remaining assets. Each withdrawal realizes its proceeds less the proportional average cost. Unrealized P/L equals current value less remaining cost. Gas is excluded. Pagination, external LP transfers or unavailable historical state suppress the estimate. Simulation tracks session activity only.
 

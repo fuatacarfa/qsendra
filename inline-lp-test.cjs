@@ -111,6 +111,8 @@ function rpc(method, params) {
     await p.click(".desk .primary");
     await p.waitForSelector(".lpReview");
     assert.equal(await p.locator(".lpReview img").count(), 2);
+    assert(await p.locator(".tradePair img").evaluateAll(imgs => imgs.length === 2 && imgs.every(img => getComputedStyle(img).clipPath.startsWith("circle("))));
+    assert(await p.locator(".desk").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     assert.equal(await p.locator(".desk fieldset:visible").count(), 0);
     if (process.env.SNAP)
       await require("sharp")(await p.locator(".desk").screenshot())

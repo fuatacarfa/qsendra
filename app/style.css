@@ -3608,3 +3608,33 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .desk[data-review] section>p[role=status]:empty{display:none}
 .desk[data-review] section>p[role=status]{margin:5px 0;font-size:13px}
 .desk[data-review] section>.primary{margin-top:4px;min-height:44px;padding:11px}
+
+/* Shared token masks also cover embedded demo images. */
+img.coinGlyph{clip-path:circle(49.8%);object-fit:cover;flex-shrink:0}
+.desk[data-review]{border:1px solid color-mix(in srgb,var(--blue) 15%,var(--line));box-shadow:0 24px 80px #0004}
+.desk .tradeHead{gap:8px;margin-bottom:10px}
+.desk .tradeHead strong{font-size:16px;flex:1;letter-spacing:-.025em}
+.desk .tradeHead .chainBadge{font-size:11px;font-weight:600;color:var(--soft);gap:4px}
+.desk .tradeHead button{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.desk .tradeHead button:hover{color:var(--blue)}
+.desk[data-review] .lpReview{grid-template-columns:minmax(0,1fr);gap:8px;text-align:center}
+.desk[data-review] .lpReview .tradePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;position:relative;padding:0;border:none}
+.tradePair>div{padding:13px 8px;border:1px solid color-mix(in srgb,var(--blue) 19%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--blue) 11%,var(--bg)),color-mix(in srgb,var(--blue) 3%,var(--bg)));border-radius:16px;display:grid;gap:6px;align-self:stretch;grid-template-rows:auto 1fr}
+.tradePair>div span,.tradeDirection,.desk .reviewTimer,.quoteData .tradeRoute{display:flex;align-items:center;justify-content:center;gap:6px}
+.tradePair>div span{font-size:13px;font-weight:700}
+.tradePair img.coinGlyph{width:26px;height:26px}
+.desk[data-review] .tradePair b{font-size:clamp(17px,5vw,21px);line-height:1.25;letter-spacing:-.025em;font-variant-numeric:tabular-nums;direction:ltr}
+.tradeDirection{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);border:1px solid var(--line);color:var(--blue);width:30px;height:30px;border-radius:50%}
+.lpReview>small{font-size:12px;color:var(--soft)}
+.desk .reviewTimer{justify-content:flex-start;font-variant-numeric:tabular-nums}
+.desk .quoteData{margin:7px 0 10px;padding:11px 13px;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:14px;gap:7px;color:var(--soft);font-weight:500}
+.quoteData b,.quoteData strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.quoteData>div:last-child{border-top:1px solid var(--line);padding-top:8px}
+.quoteData>div.tradeRoute{justify-content:flex-start;align-items:center;font-size:12px}
+.desk[data-review] .consent input{accent-color:var(--blue)}
+@media(max-width:420px){
+.desk[data-review]>section{padding:12px 14px 14px}
+.desk .tradeHead{flex-wrap:wrap}
+.desk .tradeHead strong{font-size:14px}
+.desk .tradeHead .chainBadge{font-size:10px}
+}
