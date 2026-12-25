@@ -3153,17 +3153,90 @@ main:has(> .assetSheet) { padding-top: clamp(22px, 2.5vw, 36px); }
 .historyRange > div { grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); align-items:center }
 .pendingTools { margin-top:12px; text-align:center }
 
-.queueBar,.queueButtons {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.queueBar {justify-content:flex-end;margin:4px 0 12px;font-size:13px}
-.queueBar button {min-height:44px;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;justify-content:center}
-.queueToggle,.queuePanel a{color:var(--blue)}
-.networkState i{height:9px;width:9px;border-radius:50%;background:#8992a6}
-.networkState[data-state=Active] i{background:#149e70}
-.networkState[data-state=Slow] i{background:#df920c}
-.networkState[data-state=Stalled] i{background:#df4545}
-.queuePanel{width:min(94vw,510px);max-height:86dvh;overflow:auto;overflow-wrap:anywhere;padding:20px;border-radius:22px;background:var(--bg);color:inherit}
-.queuePanel article{display:grid;gap:9px;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
-.queuePanel h2{font-size:20px}
-.queuePanel article a{padding-block:6px}
-.queuePanel button{white-space:normal}
-@media(max-width:500px){.queueBar{justify-content:space-between;font-size:12px}.queueBar button{padding:6px 9px}.queuePanel{padding:16px}}
+.queueBar,.historyRange{
+  --surface:color-mix(in srgb,var(--bg) 36%,white);
+  --edge:color-mix(in srgb,var(--ink) 11%,transparent);
+  --tint:color-mix(in srgb,var(--blue) 8%,var(--surface));
+  --lift:0 2px 4px #10214706,0 6px 18px #10214706;
+}
+html[data-theme=dark] :is(.queueBar,.historyRange),.dark :is(.queueBar,.historyRange){
+  --surface:color-mix(in srgb,var(--bg) 94%,white)
+}
+.queueBar,.statusDock,.statusDock summary,.queuePanel h2,.queueItem,.queueButtons,.queueItem+div.queueAmount,.queuePanel article>a,.queuePanel a span,.chainNote strong,.chainNote p,.historyRange summary,.rangeCount,.networkInfo strong{
+  display:flex;align-items:center;gap:8px
+}
+.queueBar{justify-content:flex-end;margin:10px 0 16px;font-size:13px}
+.queueBar button,.queueBar summary,.historyRange summary{cursor:pointer;min-height:44px;justify-content:center;gap:7px;font-weight:650}
+.statusDock,.networkInfo,.app .historyRange,.queuePanel article{
+  background:var(--surface);border:1px solid var(--edge);box-shadow:var(--lift)
+}
+.statusDock{position:relative;padding:3px;gap:2px;border-radius:30px}
+.statusDock summary,.queueToggle{border-radius:24px;padding:0 14px;list-style:none}
+.statusDock summary:hover,.networkState[open] summary{background:var(--bg)}
+.statusDock summary::-webkit-details-marker,.historyRange summary::-webkit-details-marker{display:none}
+.statusDock summary svg,.historyRange summary>svg{color:var(--soft);transition:transform .18s}
+.networkState[open] summary svg,.historyRange[open] summary>svg{transform:rotate(180deg)}
+.queueToggle,.networkInfo button,.queuePanel .line h2 svg,.queueIcon,.rangeIcon{color:var(--blue);background:var(--tint)}
+.queueToggle b,.queuePanel h2 b,.rangeCount b{
+ display:inline-grid;place-items:center;font-variant-numeric:tabular-nums;
+ min-width:23px;height:23px;padding:0 6px;border-radius:16px;font-size:12px;background:#194ee5;color:white
+}
+.queueToggle b{font-size:0}
+.queueToggle b::before{content:attr(data-count);font-size:12px}
+.queueToggle:hover,.queueButtons button:first-child:hover{filter:brightness(.95)}
+.networkInfo{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:min(263px,88vw);display:grid;gap:9px;border-radius:18px;padding:16px;box-shadow:0 14px 45px #0c214329}
+.networkInfo span{display:flex;justify-content:space-between}
+.networkInfo time,.queueItem small,.chainNote small,.rangeTitle small{color:var(--soft);font-size:12px;font-weight:500}
+.networkInfo button{border-radius:12px}
+[data-state=Active]{--dot:#079a71}
+[data-state=Slow]{--dot:#df8b13}
+[data-state=Stalled]{--dot:#e35154}
+.networkState i,.chainNote i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot,#8493a7);box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#8493a7) 13%,transparent);margin:0 5px 0 3px}
+dialog.queuePanel[open]{
+ inset:0 0 0 auto;margin:0;width:min(504px,calc(100vw - 22px));height:100dvh;max-height:100dvh;
+ padding:0 clamp(14px,3vw,24px) max(24px,env(safe-area-inset-bottom));gap:16px;
+ background:var(--bg);border-radius:24px 0 0 24px;overflow-y:auto;font-size:14px
+}
+.queuePanel[open]>*{flex:none}
+dialog.queuePanel>.line:first-child{position:sticky;top:0;z-index:2;background:var(--bg);padding:16px 0;border-color:var(--edge)}
+.queuePanel h2{font-size:clamp(16px,3vw,20px);letter-spacing:-.03em;margin:0}
+.queuePanel .line h2 svg,.queueIcon,.rangeIcon{box-sizing:content-box;padding:9px;border-radius:13px;flex:none}
+.queuePanel .line button{width:44px;flex:none;background:var(--surface);border:1px solid var(--edge);border-radius:50%}
+.chainNote{display:grid;gap:6px;padding:3px 6px}
+.chainNote small{margin-left:24px}
+.chainNote p{margin:6px 0 0;font-size:13px;color:var(--soft);line-height:1.55}
+.chainNote p svg{flex:none;color:var(--dot,#8493a7)}
+.queuePanel article{display:grid;gap:13px;min-width:0;overflow-wrap:anywhere;border-radius:21px;padding:18px}
+.queueItem{gap:11px;flex-wrap:wrap}
+.queueItem>div{display:grid;gap:3px;flex:1;min-width:105px}
+.queueItem strong{font-size:16px}
+.queueLabel{background:var(--tint);color:var(--blue);font-size:12px;border-radius:20px;padding:5px 10px;font-weight:700}
+.queueLabel[data-state=Pending]{color:#895000;background:#fff1cf}
+.queueAmount{font-weight:700;font-size:18px;letter-spacing:-.025em;flex-wrap:wrap}
+.queueAmount span{color:var(--soft)}
+.queuePanel article>a{justify-content:space-between;color:var(--blue);font-size:13px;text-decoration:none;flex-wrap:wrap;padding:6px 0}
+.queuePanel code{font:13px monospace;color:var(--soft)}
+.queueButtons{flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:14px}
+.queuePanel article button:not(.primary){padding:8px 12px;border-radius:13px;border:1px solid var(--edge);white-space:normal;font-size:13px}
+.queueButtons button{flex:1 0 auto;max-width:100%}
+.queuePanel .queueButtons button:first-child{background:var(--tint);color:var(--blue);border-color:transparent}
+.queuePanel [role=status]:empty{display:none}
+.app .historyRange{margin:14px 0;padding:0;border-radius:17px;overflow:hidden}
+.app .historyRange summary{padding:10px 16px;justify-content:flex-start;gap:12px;list-style:none}
+.historyRange summary:hover{background:var(--tint)}
+.rangeTitle{display:grid;gap:2px}
+.rangeZone{font-size:10px;letter-spacing:.06em;background:var(--bg);padding:4px 7px;border-radius:7px;color:var(--soft)}
+.rangeCount{margin-left:auto;color:var(--soft);font-size:13px}
+.rangeCount b{color:var(--blue);background:var(--tint);min-width:30px}
+.historyRange>div{padding:15px 18px;border-top:1px solid var(--edge)}
+.historyRange button,.historyRange label:has([type=checkbox]){display:flex;gap:6px;align-items:center;justify-content:center}
+.historyRange input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+@media(max-width:540px){
+ .queueBar{font-size:12px}.statusDock{max-width:100%;flex-wrap:wrap;justify-content:center;border-radius:22px}
+ .statusDock summary,.queueToggle{padding:0 9px}
+ .queuePanel article{padding:14px;gap:10px}
+ .queuePanel .line h2 svg{display:none}
+ .app .historyRange summary{padding:9px 10px;gap:7px;font-size:12px}
+ .rangeCount{font-size:11px;gap:4px}.rangeIcon{padding:6px}.rangeZone{display:none}
+ .rangeTitle small{font-size:10px}.rangeCount b{min-width:22px}
+}

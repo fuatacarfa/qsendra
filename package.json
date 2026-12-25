@@ -1,6 +1,6 @@
 {
   "name": "qsendra",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "description": "Qsendra · Independent QMS Testnet payment interface and offline demo",
   "main": "index.js",
   "scripts": {

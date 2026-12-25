@@ -107,6 +107,17 @@ const original = {
       await p.goto(base);
       await p.click(".queueToggle");
       const panel = p.locator(".queuePanel");
+      if (mode === "Cancel") {
+        await panel.locator("h2").click();
+        assert(await panel.isVisible());
+        assert.equal((await panel.boundingBox()).height, p.viewportSize().height);
+        await p.mouse.click(5, 300);
+        await panel.waitFor({ state: "hidden" });
+        assert(!(await p.innerText(".networkState summary")).includes("#"));
+        await p.click(".networkState summary");
+        await p.waitForSelector(".networkInfo b");
+        await p.click(".queueToggle");
+      }
       if (mode === "retry") {
         await panel.getByText("Retry", { exact: true }).click();
         await p.waitForFunction(

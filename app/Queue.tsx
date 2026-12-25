@@ -3,7 +3,19 @@ import { useLanguage } from "./Language";
 import { explorer, lookupMarket, short, type Tx } from "./payments";
 import { head, health, pause } from "./network";
 import { proposal, replace, type Proposal } from "./replace";
-import { Clock3, X } from "lucide-react";
+import { useBackdrop } from "./useBackdrop";
+import {
+  Clock3,
+  X,
+  ChevronDown,
+  Activity,
+  ArrowUpRight,
+  RefreshCw,
+  ArrowLeftRight,
+  Layers,
+  Send,
+  AlertCircle,
+} from "lucide-react";
 
 export default function Queue({
   account,
@@ -122,28 +134,70 @@ export default function Queue({
       wait(false);
     }
   }
+  const backdrop = useBackdrop(close);
+  const info = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismiss = (e: Event) => {
+      if (info.current && !info.current.contains(e.target as Node))
+        info.current.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, []);
   return (
     <div className="queueBar">
-      <button
-        className="networkState"
-        data-state={status}
-        onClick={() => update((n) => n + 1)}
-      >
-        <i />
-        {tr(status)} {block && <small>#{block.height}</small>}
-      </button>
-      {account && (
-        <button
-          className="queueToggle"
-          onClick={() => dialog.current?.showModal()}
+      <div className="statusDock">
+        <details
+          ref={info}
+          className="networkState"
+          data-state={status}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") e.currentTarget.open = false;
+          }}
         >
-          <Clock3 size={16} />
-          {tr("Pending")} ({pending.length})
-        </button>
-      )}
+          <summary>
+            <i />
+            {tr(status)}
+            <ChevronDown size={14} />
+          </summary>
+          <div className="networkInfo">
+            <strong>
+              <Activity size={16} /> QMS Testnet
+            </strong>
+            <span>
+              {tr(status)} {block && <b>#{block.height}</b>}
+            </span>
+            {block && <time>{new Date(block.time).toLocaleString(lang)}</time>}
+            <button onClick={() => update((n) => n + 1)}>
+              <RefreshCw size={14} />
+              {tr("Refresh")}
+            </button>
+          </div>
+        </details>
+        {account && (
+          <button
+            className="queueToggle"
+            aria-haspopup="dialog"
+            onClick={() => {
+              dialog.current?.showModal();
+              dialog.current?.scrollTo(0, 0);
+            }}
+          >
+            <Clock3 size={16} />
+            {tr("Pending")}{" "}
+            <b data-count={pending.length}>({pending.length})</b>
+          </button>
+        )}
+      </div>
       <dialog
         className="queuePanel"
         ref={dialog}
+        {...backdrop}
+        aria-labelledby="queueTitle"
         onCancel={(e) => {
           if (working) e.preventDefault();
         }}
@@ -154,38 +208,68 @@ export default function Queue({
         }}
       >
         <div className="line">
-          <h2>{tr("Pending transactions")}</h2>
+          <h2 id="queueTitle">
+            <Clock3 size={21} />
+            {tr("Pending transactions")} <b>{pending.length}</b>
+          </h2>
           <button aria-label={tr("Close")} disabled={working} onClick={close}>
-            <X />
+            <X size={19} />
           </button>
         </div>
-        <small>
-          QMS Testnet · {tr(status)}{" "}
-          {block && " · " + new Date(block.time).toLocaleString(lang)}
-        </small>
-        {(!block || status === "Stalled") && <p role="alert">{tr(pause)}</p>}
+        <div className="chainNote" data-state={status}>
+          <strong>
+            <i />
+            QMS Testnet · {tr(status)}
+          </strong>
+          {block && (
+            <small>
+              #{block.height} · {new Date(block.time).toLocaleString(lang)}
+            </small>
+          )}
+          {(!block || status === "Stalled") && (
+            <p role="alert">
+              <AlertCircle size={16} />
+              {tr(pause)}
+            </p>
+          )}
+        </div>
         {!pending.length && <p>{tr("No pending transactions")}</p>}
         {[...pending, ...recent].map((t, i) => (
           <article key={t.hash}>
             {i === pending.length && <h3>{tr("Activity")}</h3>}
-            <strong>
-              {tr(
-                t.cancelling
-                  ? "Cancel"
-                  : t.approval
-                    ? "Token approval"
-                    : t.market?.kind ||
-                      (t.legacy ? "Transaction details" : "Send"),
-              )}{" "}
-              · {tr(t.cancelled ? "Cancelled" : t.status)}
-            </strong>
-            {!hidden && !t.legacy && !t.cancelling && !t.approval && (
+            <div className="queueItem">
+              <span className="queueIcon">
+                {t.market?.kind === "Swap" ? (
+                  <ArrowLeftRight size={19} />
+                ) : t.market ? (
+                  <Layers size={19} />
+                ) : (
+                  <Send size={18} />
+                )}
+              </span>
               <div>
-                {t.amount} {t.market?.first || "tQMS"} →{" "}
+                <strong>
+                  {tr(
+                    t.cancelling
+                      ? "Cancel"
+                      : t.approval
+                        ? "Token approval"
+                        : t.market?.kind ||
+                          (t.legacy ? "Transaction details" : "Send"),
+                  )}
+                </strong>
+                <small>{new Date(t.time).toLocaleString(lang)}</small>
+              </div>
+              <span className="queueLabel" data-state={t.status}>
+                {tr(t.cancelled ? "Cancelled" : t.status)}
+              </span>
+            </div>
+            {!hidden && !t.legacy && !t.cancelling && !t.approval && (
+              <div className="queueAmount">
+                {t.amount} {t.market?.first || "tQMS"} <span>→</span>{" "}
                 {t.market?.second || short(t.to)}
               </div>
             )}
-            <small>{new Date(t.time).toLocaleString(lang)}</small>
             {[t.hash, t.previous].map(
               (h) =>
                 h && (
@@ -195,7 +279,11 @@ export default function Queue({
                     target="_blank"
                     rel="noreferrer"
                   >
-                    {short(h)} · {tr("View on explorer ↗")}
+                    <code>{short(h)}</code>
+                    <span>
+                      {tr("View on explorer ↗").replace(/↗/g, "")}{" "}
+                      <ArrowUpRight size={14} />
+                    </span>
                   </a>
                 ),
             )}
@@ -205,6 +293,7 @@ export default function Queue({
                   disabled={working || blocked}
                   onClick={() => act(t, "check")}
                 >
+                  <RefreshCw size={14} />
                   {tr("Check again")}
                 </button>
                 {!t.previous && (
