@@ -3295,5 +3295,69 @@
     "核对流动性",
     "Tinjau likuiditas",
     "Проверка ликвидности"
+  ],
+  "Breakdown": [
+    "Özet",
+    "Resumen",
+    "Resumo",
+    "概览",
+    "Ringkasan",
+    "Обзор"
+  ],
+  "No record": [
+    "Kayıt yok",
+    "Sin registro",
+    "Sem registro",
+    "无记录",
+    "Tidak ada data",
+    "Нет записи"
+  ],
+  "Active pairs": [
+    "Likidite çiftleri",
+    "Pares de liquidez",
+    "Pares de liquidez",
+    "流动性池",
+    "Pasangan likuiditas",
+    "Пары ликвидности"
+  ],
+  "Pool comparison": [
+    "Havuz karşılaştırması",
+    "Comparar pool",
+    "Comparar pool",
+    "池表现对比",
+    "Perbandingan pool",
+    "Сравнение пула"
+  ],
+  "Pool model only. Excludes your deposits and gas.": [
+    "Havuz genelini gösterir. Kişisel yatırımlar ve ağ ücretleri hariçtir.",
+    "Modelo del pool sin depósitos personales ni gas.",
+    "Modelo do pool sem depósitos pessoais nem gás.",
+    "仅为池模型，不含个人存款和网络费。",
+    "Model pool tanpa setoran pribadi atau gas.",
+    "Модель пула без личных вкладов и газа."
+  ],
+  "Compare": [
+    "Karşılaştır",
+    "Comparar",
+    "Comparar",
+    "比较",
+    "Bandingkan",
+    "Сравнить"
+  ],
+  "Impermanent loss (excl. fees)": [
+    "Geçici kayıp (ücretler hariç)",
+    "Pérdida impermanente sin comisiones",
+    "Perda impermanente sem taxas",
+    "无常损失（不含费用）",
+    "Kerugian tidak permanen tanpa biaya",
+    "Непостоянные потери без комиссий"
+  ],
+  "LP vs holding": [
+    "LP ile elde tutma farkı",
+    "LP frente a mantener",
+    "LP vs. manter",
+    "LP 相对持有",
+    "LP vs menyimpan",
+    "LP относительно хранения"
   ]
 }

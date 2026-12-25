@@ -27,6 +27,15 @@ const assert = require("node:assert/strict");
       "none",
     );
     assert.equal(await p.locator(".insGraph button").count(), 7);
+    const firstDay = p.locator(".insGraph button").first();
+    await firstDay.hover();
+    assert.equal(await firstDay.getAttribute("aria-pressed"), "true");
+    await firstDay.focus();
+    await p.keyboard.press("Tab");
+    assert.equal(
+      await p.locator(".insGraph button").nth(1).getAttribute("aria-pressed"),
+      "true",
+    );
     await p.locator(".insTop button").last().click();
     assert.equal(await p.locator(".insGraph button").count(), 30);
     for (const lang of ["tr", "en", "ru", "pt", "zh", "id", "es"]) {
@@ -46,7 +55,16 @@ const assert = require("node:assert/strict");
             lang + " " + width,
           );
           if (process.env.SNAP && lang === "tr" && theme === "dark") {
-            await nav.first().click();
+            await p.locator(".insTop button").first().click();
+            await p.locator(".insGraph button").nth(3).hover();
+            const snap = async (name) =>
+              require("sharp")(await p.locator(".insights").screenshot())
+                .webp({ quality: 92 })
+                .toFile("docs/" + name + width + ".webp");
+            await snap("chart");
+            await nav.last().click();
+            await snap("mix");
+            await nav.last().click();
             await require("sharp")(await p.locator(".assetSheet").screenshot())
               .webp({ quality: 90 })
               .toFile(

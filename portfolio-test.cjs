@@ -121,3 +121,10 @@ receiptChecks().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+const { benchmark } = load("app/poolHistory.ts");
+const baseline = [100n, 100n, 10n];
+assert.equal(benchmark(baseline, [200n, 200n, 20n]).vsHold, 0);
+assert.equal(benchmark(baseline, [200n, 50n, 10n]).il, -0.2);
+assert(Math.abs(benchmark(baseline, [200n, 50n, 10n]).vsHold + 0.2) < 1e-10);
+assert(benchmark(baseline, [101n, 101n, 10n]).vsHold > 0);
+assert.throws(() => benchmark(baseline, [0n, 1n, 1n]));

@@ -10,11 +10,15 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 ## Beta 2 · Portfolio and liquidity
 
-Open Portfolio to see balances first. Select Value history to compare 7 or 30 UTC days, or Analytics to inspect the token mix, liquidity flows, swaps and fees. The panels open one at a time. The optional chart saves one complete estimate per observed day in this browser. Missing days remain blank. Changes include transfers and deposits. They do not measure investment returns. Demo history is simulated.
+Open Portfolio to see balances first. Select Value history to compare 7 or 30 UTC days, or Breakdown to inspect the token mix, liquidity flows, swaps and fees. The panels open one at a time. The optional chart saves one complete estimate per observed day in this browser. Missing days remain blank. Changes include transfers and deposits. They do not measure investment returns. Demo history is simulated.
 
 Token weights include underlying LP assets once. Costs cover loaded outgoing receipts with known fees, including mined failures. Liquidity totals and swap rates use settled amounts where available. The loaded records can be incomplete. Pool spot prices and the assumed USDT and USDC pegs are indicative testnet values.
 
 Review liquidity shows both amounts, rate and outstanding approvals. Each required approval is a separate wallet decision. Only a confirmed deposit displays the completed pair. Select Done to dismiss it.
+
+[Daily chart](docs/chart1280.webp) · [Mobile chart](docs/chart320.webp) · [Breakdown](docs/mix1280.webp) · [Mobile breakdown](docs/mix320.webp)
+
+Each UTC day is selectable by pointer, keyboard or touch. A dash means no saved observation. On testnet, open Breakdown and choose Pool comparison to request a separate rolling 7 or 30 day model. QMS Explorer resolves the starting block. QMS RPC supplies Qwap reserves and LP supply at both blocks. Missing, stale or inconsistent data suppresses results. For constant-product pools with relative price ratio r, fee-free impermanent loss is 2√r/(1+r) − 1. LP vs holding compares one LP unit with its starting token quantities valued at the final pool price. It includes changes in reserves per LP and cannot isolate trading fees, personal returns or compounded yield. No wallet address is needed for this comparison.
 
 [Mobile portfolio](docs/beta2-mobile.webp) · [Desktop portfolio](docs/beta2-portfolio.webp) · [Deposit review](docs/beta2-review.webp)
 
@@ -162,6 +166,10 @@ These screens use sample balances and pools in Simulation.
 | ![Wallet with sample address](docs/wallet.webp) | ![Simulated tQMS swap](docs/swap.webp) | ![Simulated liquidity contribution](docs/liquidity.webp) |
 
 ![Portfolio with simulated USD estimate](docs/portfolio.webp)
+
+[Daily chart](docs/chart1280.webp) · [Mobile chart](docs/chart320.webp) · [Breakdown](docs/mix1280.webp) · [Mobile breakdown](docs/mix320.webp)
+
+Each UTC day is selectable by pointer, keyboard or touch. A dash means no saved observation. On testnet, open Breakdown and choose Pool comparison to request a separate rolling 7 or 30 day model. QMS Explorer resolves the starting block. QMS RPC supplies Qwap reserves and LP supply at both blocks. Missing, stale or inconsistent data suppresses results. For constant-product pools with relative price ratio r, fee-free impermanent loss is 2√r/(1+r) − 1. LP vs holding compares one LP unit with its starting token quantities valued at the final pool price. It includes changes in reserves per LP and cannot isolate trading fees, personal returns or compounded yield. No wallet address is needed for this comparison.
 
 [Mobile portfolio](docs/portfolio390.png) · [Dark portfolio](docs/portfolio-dark.png) · [Mobile dark portfolio](docs/portfolio390-dark.png) · [Remove liquidity in Simulation](docs/withdrawal.webp)
 

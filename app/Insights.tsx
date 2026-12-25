@@ -1,10 +1,94 @@
 import { ChartPie, ChartNoAxesCombined, ChevronDown } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "./Language";
 import { allocation, dollars } from "./valuation";
 import { day, history, summarize } from "./portfolioMetrics";
 import type { Position } from "./qwap";
 import type { Tx } from "./payments";
+import { comparePool } from "./poolHistory";
+import { pools } from "./qwap";
+import { TokenIcon } from "./Markets";
+
+function PoolComparison({
+  period,
+  positions,
+}: {
+  period: number;
+  positions: Position[];
+}) {
+  const { tr, lang } = useLanguage();
+  const [id, choose] = useState(positions[0]?.id || pools["USDT-tQMS"]);
+  const [result, show] = useState<Awaited<
+    ReturnType<typeof comparePool>
+  > | null>();
+  const [busy, wait] = useState(false);
+  const fmt = (n: number) =>
+    n.toLocaleString(lang, {
+      style: "percent",
+      maximumFractionDigits: 5,
+      signDisplay: "exceptZero",
+    });
+  return (
+    <details className="poolBenchmark">
+      <summary>{tr("Pool comparison")}</summary>
+      <small>{tr("Pool model only. Excludes your deposits and gas.")}</small>
+      <div className="insRow">
+        <select
+          aria-label={tr("Liquidity")}
+          value={id}
+          disabled={busy}
+          onChange={(e) => {
+            choose(e.target.value);
+            show(undefined);
+          }}
+        >
+          {Object.entries(pools).map(([pair, address]) => (
+            <option key={address} value={address}>
+              {pair.replace("-", " / ")}
+            </option>
+          ))}
+        </select>
+        <button
+          disabled={busy}
+          onClick={async () => {
+            wait(true);
+            show(undefined);
+            try {
+              show(await comparePool(id, period));
+            } catch {
+              show(null);
+            } finally {
+              wait(false);
+            }
+          }}
+        >
+          {busy ? tr("Please wait…") : tr("Compare")} · {period} {tr("days")}
+        </button>
+      </div>
+      <div role="status">
+        {result === null ? (
+          <small>{tr("Unavailable")}</small>
+        ) : (
+          result && (
+            <>
+              <div className="insRow">
+                {tr("Impermanent loss (excl. fees)")}
+                <b>{fmt(result.il)}</b>
+              </div>
+              <div className="insRow">
+                {tr("LP vs holding")}
+                <b>{fmt(result.vsHold)}</b>
+              </div>
+              <small>
+                QMS Testnet · #{result.start} → #{result.end}
+              </small>
+            </>
+          )
+        )}
+      </div>
+    </details>
+  );
+}
 
 function read(key: string) {
   try {
@@ -78,6 +162,11 @@ export default function Insights({
       fail(true);
     }
   }, [enabled, updated, usd, partial, key, hidden, demo, today]);
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = scroller.current;
+    if (node) node.scrollLeft = node.scrollWidth;
+  }, [panel, period, hidden, enabled, demo]);
   if (hidden) return null;
   const start = today - period + 1;
   const points = history(
@@ -89,8 +178,13 @@ export default function Insights({
       : saved,
     today,
   ).filter(([d]) => d >= start);
-  const point = points.find(([d]) => d === selected) || points.at(-1);
-  const max = Math.max(1, ...points.map(([, v]) => v));
+  const focusDay =
+    selected !== undefined && selected >= start && selected <= today
+      ? selected
+      : (points.at(-1)?.[0] ?? today);
+  const valueFor = (d: number) => points.find(([x]) => x === d)?.[1];
+  const focusValue = valueFor(focusDay);
+  const max = Math.max(0, ...points.map(([, v]) => v)) || 1;
   const date = (d: number) =>
     new Date(d * day).toLocaleDateString(lang, {
       day: "numeric",
@@ -113,14 +207,17 @@ export default function Insights({
             key={id}
             type="button"
             aria-expanded={panel === id}
-            onClick={() => open(panel === id ? "" : id)}
+            onClick={() => {
+              select(undefined);
+              open(panel === id ? "" : id);
+            }}
           >
             {id === "history" ? (
               <ChartNoAxesCombined size={17} />
             ) : (
               <ChartPie size={17} />
             )}
-            {tr(id === "history" ? "Value history" : "Analytics")}
+            {tr(id === "history" ? "Value history" : "Breakdown")}
             <ChevronDown size={14} />
           </button>
         ))}
@@ -172,159 +269,223 @@ export default function Insights({
                 </label>
               )}
               {error && <small role="alert">{tr("Unavailable")}</small>}
-              {point && (
+              {(enabled || demo) && (
                 <>
-                  <div className="insRow">
-                    <small>
-                      {date(point[0])} · UTC ·{" "}
-                      {tr(demo ? "Simulation" : "Estimated total")}
-                    </small>
-                    <b>{dollars(point[1], lang)}</b>
+                  <div className="dayReading" aria-live="polite">
+                    <span>
+                      {new Date(focusDay * day).toLocaleDateString(lang, {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "long",
+                        timeZone: "UTC",
+                      })}
+                    </span>
+                    <strong>
+                      {focusValue === undefined
+                        ? tr("No record")
+                        : dollars(focusValue, lang)}
+                    </strong>
+                    {focusValue !== undefined &&
+                      points[0]?.[1] > 0 &&
+                      focusDay > points[0][0] && (
+                        <small>
+                          {date(points[0][0])} → {date(focusDay)} ·{" "}
+                          {(focusValue / points[0][1] - 1).toLocaleString(
+                            lang,
+                            {
+                              style: "percent",
+                              maximumFractionDigits: 2,
+                              signDisplay: "exceptZero",
+                            },
+                          )}
+                        </small>
+                      )}
                   </div>
-                  {points.length > 1 &&
-                    points[0][1] > 0 &&
-                    point[0] > points[0][0] && (
-                      <small>
-                        {date(points[0][0])} → {date(point[0])} ·{" "}
-                        {(point[1] / points[0][1] - 1).toLocaleString(lang, {
-                          style: "percent",
-                          signDisplay: "exceptZero",
-                          maximumFractionDigits: 2,
-                        })}
-                      </small>
-                    )}
-                  <div className="insGraph">
-                    {Array.from({ length: period }, (_, i) => {
-                      const d = start + i,
-                        v = points.find(([x]) => x === d)?.[1];
-                      return v === undefined ? (
-                        <span key={d} />
-                      ) : (
-                        <button
-                          key={d}
-                          aria-label={date(d) + " " + dollars(v, lang)}
-                          aria-pressed={d === point[0]}
-                          onFocus={() => select(d)}
-                          onClick={() => select(d)}
-                        >
-                          <span
-                            className="valueBar"
-                            style={{
-                              height: Math.max(2, (100 * v) / max) + "%",
-                            }}
-                          />
-                        </button>
-                      );
-                    })}
+                  <div className="dayScroll" ref={scroller}>
+                    <div className="insGraph" data-days={period}>
+                      {Array.from({ length: period }, (_, i) => {
+                        const d = start + i,
+                          v = valueFor(d),
+                          label =
+                            date(d) +
+                            " · " +
+                            (v === undefined
+                              ? tr("No record")
+                              : dollars(v, lang));
+                        return (
+                          <button
+                            key={d}
+                            aria-label={label}
+                            title={label}
+                            aria-pressed={d === focusDay}
+                            onPointerEnter={() => select(d)}
+                            onClick={() => select(d)}
+                            onFocus={() => select(d)}
+                          >
+                            <span className="daySlot">
+                              {v !== undefined ? (
+                                <span
+                                  className="valueBar"
+                                  style={{
+                                    height: Math.max(2, (v / max) * 100) + "%",
+                                  }}
+                                />
+                              ) : (
+                                <span className="emptyDay">–</span>
+                              )}
+                            </span>
+                            <span className="dayTick">
+                              {new Date(d * day).getUTCDate().toLocaleString(lang)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="insRow">
-                    <small>{date(start)}</small>
-                    <small>{date(today)}</small>
-                  </div>
+                  <small>
+                    {tr(demo ? "Simulation" : "Estimated total")} · UTC
+                  </small>
                 </>
               )}
             </>
           )}
           {stats && (
             <>
-              {values && usd != null && usd > 0 && (
-                <details open>
-                  <summary>{tr("Token allocation")}</summary>
-                  {Object.entries(values)
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([s, v]) => (
-                      <div className="insSplit" key={s}>
-                        <b>{s}</b>
-                        <div>
-                          <span
-                            className="valueBar"
-                            style={{ width: (100 * v) / usd + "%" }}
-                          />
-                        </div>
-                        <span>
-                          {(v / usd).toLocaleString(lang, {
-                            style: "percent",
-                            maximumFractionDigits: 1,
-                          })}
-                        </span>
-                      </div>
-                    ))}
-                </details>
-              )}
-              <small>
-                {tr("Loaded activity only")} · UTC · {date(start)} –{" "}
-                {date(today)}
-              </small>
-              <details>
-                <summary>
-                  {tr("Network fee")} ·{" "}
-                  {stats.count ? fmt(stats.gas) + " tQMS" : "—"}
-                </summary>
-                <small>
-                  {tr("Transactions")} · {stats.count}
-                  {stats.count > 0 && (
-                    <>
-                      {" "}
-                      · {tr("Average fee")} ≈ {fmt(stats.average)} tQMS
-                    </>
-                  )}
-                  {stats.missing > 0 && (
-                    <>
-                      {" "}
-                      · {tr("Unavailable")} · {stats.missing}
-                    </>
-                  )}
-                </small>
-                {stats.fees.map(([k, v]) => (
-                  <div key={k} className="insRow">
-                    {tr(k)}
-                    <b>{fmt(v)} tQMS</b>
-                  </div>
-                ))}
-              </details>
-              <details>
-                <summary>
-                  {tr("Liquidity")} · {stats.flows.length}
-                </summary>
-                {!stats.flows.length && <small>{tr("Unavailable")}</small>}
-                {stats.flows.map((f) => (
-                  <div key={f.pair}>
-                    <strong>{f.pair}</strong>
-                    {f.lines.map((l) => (
-                      <div className="insRow" key={l.kind + l.s}>
-                        {tr(
-                          l.kind === "Liquidity"
-                            ? "Add liquidity"
-                            : "Remove liquidity",
-                        )}
-                        <b>
-                          {fmt(l.value)} {l.s}
-                        </b>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </details>
-              <details>
-                <summary>
-                  {tr("Swap")} · {stats.swaps.length}
-                </summary>
-                {stats.swaps.map((t) => {
-                  const m = t.market!;
+              {values &&
+                usd != null &&
+                usd > 0 &&
+                (() => {
+                  const list = Object.entries(values).sort(
+                    (a, b) => b[1] - a[1],
+                  );
+                  const colors = [
+                    "#527eff",
+                    "#15b9a1",
+                    "#a079f5",
+                    "#e8a344",
+                    "#df6995",
+                    "#51b3db",
+                  ];
                   return (
-                    <div key={t.hash}>
-                      <div className="insRow">
-                        {fmt(t.amount)} {m.first} → {fmt(m.quote)} {m.second}
+                    <div className="mix">
+                      <strong>{tr("Token allocation")}</strong>
+                      <div className="mixTrack">
+                        {list.map(([s, v], i) => (
+                          <span
+                            key={s}
+                            style={{
+                              background: colors[i],
+                              width: (v / usd) * 100 + "%",
+                            }}
+                          />
+                        ))}
                       </div>
-                      <small>
-                        {date(Math.floor(t.time / day))} · 1 {m.first} ≈{" "}
-                        {fmt(String(Number(m.quote) / Number(t.amount)))}{" "}
-                        {m.second}
-                      </small>
+                      <div className="mixKeys">
+                        {list.map(([s, v], i) => (
+                          <div className="insSplit" key={s}>
+                            <span style={{ background: colors[i] }} />
+                            <TokenIcon symbol={s} />
+                            {s}
+                            <b>
+                              {(v / usd).toLocaleString(lang, {
+                                style: "percent",
+                                maximumFractionDigits: 1,
+                              })}
+                            </b>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   );
-                })}
-              </details>
+                })()}
+              <small>{tr("Loaded activity only")}</small>
+              <div className="metricTiles">
+                <details>
+                  <summary>
+                    {tr("Network fee")}
+                    <b>
+                      {stats.count
+                        ? Number(stats.gas).toLocaleString(lang, {
+                            maximumSignificantDigits: 4,
+                          }) + " tQMS"
+                        : "—"}
+                    </b>
+                  </summary>
+                  <small>
+                    {tr("Transactions")} · {stats.count}
+                    {stats.count > 0 && (
+                      <>
+                        {" "}
+                        · {tr("Average fee")} ≈ {fmt(stats.average)} tQMS
+                      </>
+                    )}
+                    {stats.missing > 0 && (
+                      <>
+                        {" "}
+                        · {tr("Unavailable")} · {stats.missing}
+                      </>
+                    )}
+                  </small>
+                  {stats.fees.map(([k, v]) => (
+                    <div key={k} className="insRow">
+                      {tr(k)}
+                      <b>{fmt(v)} tQMS</b>
+                    </div>
+                  ))}
+                </details>
+                <details>
+                  <summary>
+                    {tr("Active pairs")}
+                    <b>{stats.flows.length}</b>
+                  </summary>
+                  {!stats.flows.length && <small>{tr("Unavailable")}</small>}
+                  {stats.flows.map((f) => (
+                    <div key={f.pair}>
+                      <strong>{f.pair}</strong>
+                      {f.lines.map((l) => (
+                        <div className="insRow" key={l.kind + l.s}>
+                          {tr(
+                            l.kind === "Liquidity"
+                              ? "Add liquidity"
+                              : "Remove liquidity",
+                          )}
+                          <b>
+                            {fmt(l.value)} {l.s}
+                          </b>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </details>
+                <details>
+                  <summary>
+                    {tr("Swaps")}
+                    <b>{stats.swaps.length}</b>
+                  </summary>
+                  {stats.swaps.map((t) => {
+                    const m = t.market!;
+                    return (
+                      <div key={t.hash}>
+                        <div className="insRow">
+                          {fmt(t.amount)} {m.first} → {fmt(m.quote)} {m.second}
+                        </div>
+                        <small>
+                          {date(Math.floor(t.time / day))} · 1 {m.first} ≈{" "}
+                          {fmt(String(Number(m.quote) / Number(t.amount)))}{" "}
+                          {m.second}
+                        </small>
+                      </div>
+                    );
+                  })}
+                </details>
+              </div>
+              {!demo && (
+                <PoolComparison
+                  key={period}
+                  period={period}
+                  positions={positions}
+                />
+              )}
             </>
           )}
         </div>
