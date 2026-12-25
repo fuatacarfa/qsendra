@@ -3331,11 +3331,7 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .desk .swapRisk p{margin:0 0 6px}
 .desk .swapRisk a{display:inline-block;margin-right:10px;color:var(--blue);text-decoration:underline}
 .desk .swapRisk .consent{margin-bottom:0;align-items:flex-start}
-.app .receiptReady{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,#149873 6%,var(--bg));margin:0 0 20px;font-size:14px}
-.receiptReady>svg{color:#149873}
-.app .receiptReady .primary{width:auto;margin-left:auto;font-size:14px;padding:10px 16px;min-height:44px}
-.app .receiptReady button:last-child{padding:8px}
-@media(max-width:590px){.app .receiptReady .primary{width:100%;order:2}.receiptReady button:last-child{margin-left:auto}.guestHome>.queueBar{margin:10px 0 14px}.queueBar .networkState summary{font-size:12px;padding-inline:9px}.queueBar .modeTabs{padding-right:9px}}
+@media(max-width:590px){.guestHome>.queueBar{margin:10px 0 14px}.queueBar .networkState summary{font-size:12px;padding-inline:9px}.queueBar .modeTabs{padding-right:9px}}
 
 /* Receipt verification, transaction reviews and permission controls */
 .app .decision[open]{width:min(400px,92vw);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 72px #060d2540}
@@ -3354,11 +3350,7 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .app .billRow{flex-wrap:wrap}
 .app .billRow .qsBadge{padding:6px 10px;font-size:12px}
 .app .billRow .qsBadge[aria-pressed=true]{background:#1db58820}
-.app .receiptReady{flex-wrap:wrap;gap:10px}
-.app .receiptReady .blue{font-size:13px}
-.app .qsBadge[role=status],.app .receiptReady{animation:qsAppear .24s ease-out}
 @keyframes qsAppear{from{opacity:.25;transform:translateY(4px)}}
-@media(prefers-reduced-motion:reduce){.app .receiptReady{animation:none}}
 .verifyTop{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:32px}
 .verifyTop .wordmark{width:134px;height:32px}
 .app .verifyBox .Confirmed{color:var(--ink);border-left:4px solid #22ba91;padding-left:12px}
@@ -3368,3 +3360,36 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .app .verifyBox code{white-space:normal;overflow-wrap:anywhere}
 .app .qsBadge .outline:disabled,.verifyBox .primary:disabled{opacity:.58}
 @media(prefers-reduced-motion:no-preference){.app .permissions>button:disabled,.app .verifyBox .primary:disabled{animation:qsPulse 1s alternate infinite}@keyframes qsPulse{to{opacity:.85}}}
+
+/* Keep confirmations out of the dashboard layout */
+.app .receiptNotice{position:fixed;z-index:12;inset:auto max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) auto;display:flex;align-items:center;gap:12px;width:min(344px,calc(100vw - 32px));padding:13px 14px 14px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg) 96%,#20be91);color:var(--ink);box-shadow:0 12px 40px #08112b24;overflow:hidden}
+.receiptNotice>svg{color:#13966e;flex:none}
+.receiptNotice button:first-of-type{flex:1;display:grid;gap:4px;text-align:left;justify-content:start;white-space:normal;min-width:0;font-size:14px}
+.receiptNotice small{color:var(--soft);font-size:12px}
+.receiptNotice button:last-child{min-width:34px;min-height:34px;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media(prefers-reduced-motion:no-preference){.receiptNotice{animation:qsAppear .2s ease-out}.receiptNotice:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:#19b385;animation:qsClock 5s linear forwards;transform-origin:left}}
+@keyframes qsClock{to{transform:scaleX(0)}}
+.app main:has(>.assetSheet){padding-top:4px}
+.app .assetSheet h2{margin-bottom:8px}
+.app .portfolioUSD{padding-top:0;padding-bottom:18px}
+.app .historyRange{--surface:color-mix(in srgb,var(--bg) 95%,var(--blue));--edge:color-mix(in srgb,var(--blue) 15%,var(--line));box-shadow:none}
+.app .historyRange input[type=date]{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.app .historyRange summary:hover{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.app .walletPanel{gap:12px;min-width:0}
+.app .walletPanel .walletCard{min-height:168px;aspect-ratio:auto;padding:18px 22px;gap:10px}
+.app .walletPanel .walletCard .money{margin:0}
+.app .walletPanel .walletStatus{margin:0;padding:0 0 10px;flex-wrap:wrap}
+.app .walletPanel .walletShortcuts{gap:7px}
+.app .walletPanel .walletShortcuts button{font-size:13px;min-width:0;padding:12px 4px;flex-wrap:wrap;white-space:normal;overflow-wrap:anywhere}
+.app .walletPanel .fundWallet{display:flex;background:none;padding:0 0 8px;border:0;border-bottom:1px solid var(--line);gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-radius:0}
+.app .walletPanel .fundWallet a{display:flex;align-items:center;gap:6px;color:var(--blue);font-size:13px;min-height:36px}
+.app .walletPanel .walletManage{display:flex;align-items:center;text-align:left;gap:12px;padding:14px;border-radius:16px;color:var(--ink);background:color-mix(in srgb,var(--blue) 6%,var(--bg));border:1px solid var(--line);margin:0}
+.walletManage span{flex:1;font-size:15px;font-weight:800}
+.walletManage small{display:block;font-weight:550;font-size:12px;margin-top:3px;white-space:normal}
+.walletManage svg{color:var(--blue)}
+.app .walletPanel .walletAddress{grid-template-columns:clamp(98px,26vw,126px) minmax(0,1fr);text-align:left;justify-items:stretch;padding:14px;gap:14px}
+.app .walletPanel .walletAddress .identityQR{width:100%;height:auto}
+.app .walletPanel .walletAddress button{margin:0;white-space:normal}
+.app .walletPanel .walletAddress code{font-size:12px;overflow-wrap:anywhere;white-space:normal}
+.app .walletPanel p,.app .walletPanel .lockHint{font-size:12px;line-height:1.5;margin:0;color:var(--soft)}
+@media(max-width:350px){.app .walletPanel .walletAddress{grid-template-columns:1fr}.app .walletPanel .walletAddress .identityQR{width:135px;margin:auto}}

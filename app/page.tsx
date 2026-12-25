@@ -709,6 +709,10 @@ function Dashboard({
     go("Overview");
   }
   function open(t: Tx) {
+    if (!demo) {
+      go("Activity");
+      offerReceipt("");
+    }
     select(t.hash);
     show("Transaction details");
   }
@@ -1242,6 +1246,11 @@ function Dashboard({
       offerReceipt(r.hash);
     }
   }, [remote, account]);
+  useEffect(() => {
+    if (!receiptHash) return;
+    const timer = setTimeout(() => offerReceipt(""), 5000);
+    return () => clearTimeout(timer);
+  }, [receiptHash]);
   const readyReceipt =
     receiptHash &&
     items.find((t) => t.hash === receiptHash && t.status === "Confirmed");
@@ -1255,33 +1264,34 @@ function Dashboard({
     document.title =
       tr(page) + " · Qsendra · " + (demo ? tr("Simulation") : "QMS Testnet");
   }, [page, lang]);
-  const message = msg && (
-    <div role="status" className="toast">
-      {tr(msg)}
-      {(msg === "Confirmed" || msg === "Simulation complete") &&
-        confirmed?.market && (
-          <>
-            {" "}
-            {!hidden && (
-              <span>
-                {confirmed.market.actual ? "" : "≈ "}
-                {display(confirmed.market.quote, lang)}{" "}
-                {confirmed.market.second}
-              </span>
-            )}{" "}
-            {!demo && (
-              <a
-                href={explorer + "/tx/" + marketHash}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {tr("View on explorer")} ↗
-              </a>
-            )}
-          </>
-        )}
-    </div>
-  );
+  const message = msg &&
+    !(readyReceipt && (msg === "Confirmed" || msg === "Pending")) && (
+      <div role="status" className="toast">
+        {tr(msg)}
+        {(msg === "Confirmed" || msg === "Simulation complete") &&
+          confirmed?.market && (
+            <>
+              {" "}
+              {!hidden && (
+                <span>
+                  {confirmed.market.actual ? "" : "≈ "}
+                  {display(confirmed.market.quote, lang)}{" "}
+                  {confirmed.market.second}
+                </span>
+              )}{" "}
+              {!demo && (
+                <a
+                  href={explorer + "/tx/" + marketHash}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {tr("View on explorer")} ↗
+                </a>
+              )}
+            </>
+          )}
+      </div>
+    );
   return (
     <div className={account ? "wrap" : "wrap guestHome"}>
       {tracking && (
@@ -1452,21 +1462,33 @@ function Dashboard({
       )}
       <main>
         {!demo && account && readyReceipt && !hidden && (
-          <div className="receiptReady" role="status">
-            <CheckCircle2 size={19} />
-            <button onClick={() => open(readyReceipt)}>
-              {tr(
-                readyReceipt.to === account
-                  ? "Received"
-                  : readyReceipt.market?.kind || "Transfer",
-              )}{" "}
-              · {short(readyReceipt.hash)}
+          <aside
+            className="receiptNotice"
+            key={readyReceipt.hash}
+            role="status"
+          >
+            <CheckCircle2 size={21} />
+            <button
+              onClick={() => {
+                open(readyReceipt);
+              }}
+            >
+              <strong>
+                {tr(
+                  readyReceipt.to === account
+                    ? "Received"
+                    : readyReceipt.market?.kind || "Transfer",
+                )}{" "}
+                · {tr("Confirmed")}
+              </strong>
+              <small>
+                {short(readyReceipt.hash)} · {tr("Activity")} ↗
+              </small>
             </button>
-            <Receipt key={readyReceipt.hash + lang} t={readyReceipt} />
             <button aria-label={tr("Close")} onClick={() => offerReceipt("")}>
               <X size={16} />
             </button>
-          </div>
+          </aside>
         )}
         {account && syncError && !blocked && (
           <div className="syncNotice" role="status">
@@ -1789,16 +1811,6 @@ function Dashboard({
             )}
           </div>
         )}
-        {!hidden && !demo && account && page === "Portfolio" && (
-          <Allowances
-            key={account}
-            account={account}
-            blocked={blocked || busy}
-            rows={local}
-            record={record}
-            stop={() => blockWallet(true)}
-          />
-        )}
         {account && page === "Portfolio" && (
           <Portfolio
             networkWarning={networkWarning}
@@ -1812,6 +1824,16 @@ function Dashboard({
             stop={() => blockWallet(true)}
             record={record}
             done={done}
+          />
+        )}
+        {!hidden && !demo && account && page === "Portfolio" && (
+          <Allowances
+            key={account}
+            account={account}
+            blocked={blocked || busy}
+            rows={local}
+            record={record}
+            stop={() => blockWallet(true)}
           />
         )}
         {account && (page === "Overview" || page === "Activity") && (
@@ -2020,43 +2042,6 @@ function Dashboard({
               </span>
               <small>{tr("Chain ID 19480")}</small>
             </div>
-            {!demo && (
-              <div className="fundWallet">
-                <div>
-                  <strong>
-                    tQMS · {tr("Faucet ↗").replace("↗", "").trim()}
-                  </strong>
-                  <small>
-                    {tr("Copy your address and paste it into the QMS faucet.")}
-                  </small>
-                </div>
-                <div>
-                  <button
-                    type="button"
-                    className="blue"
-                    onClick={() => copy(account)}
-                  >
-                    <Copy />
-                    {tr("Copy address")}
-                  </button>
-                  <a
-                    className="primary"
-                    href="https://faucet.testnet.qms.finance/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {tr("Faucet ↗").replace("↗", "").trim()} <ExternalLink />
-                  </a>
-                </div>
-              </div>
-            )}
-            {internal && (
-              <small className="lockHint">
-                {tr(
-                  "Locks 15 minutes after unlocking. Refreshing does not reset the timer.",
-                )}
-              </small>
-            )}
             <div className="walletShortcuts">
               <button
                 onClick={() => {
@@ -2103,20 +2088,39 @@ function Dashboard({
                 </button>
               </div>
             </div>
+            {internal && (
+              <button className="outline walletManage" onClick={openVault}>
+                <ShieldCheck />
+                <span>
+                  Qsendra Wallet<small>{tr("Wallet security")}</small>
+                </span>
+                <ArrowRight />
+              </button>
+            )}
             {!demo && (
-              <a
-                className="outline"
-                href={explorer + "/address/" + account}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {tr("View on explorer")} <ExternalLink />
-              </a>
+              <div className="fundWallet">
+                <a
+                  href={explorer + "/address/" + account}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {tr("View on explorer")} <ExternalLink />
+                </a>
+                <a
+                  href="https://faucet.testnet.qms.finance/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {tr("Faucet ↗").replace("↗", "").trim()} <ExternalLink />
+                </a>
+              </div>
             )}
             {internal && (
-              <button className="outline" onClick={openVault}>
-                Qsendra Wallet <ArrowRight />
-              </button>
+              <small className="lockHint">
+                {tr(
+                  "Locks 15 minutes after unlocking. Refreshing does not reset the timer.",
+                )}
+              </small>
             )}
             <p>
               <ShieldCheck />
@@ -2497,7 +2501,8 @@ function Dashboard({
                 {detail.status === "Confirmed" && <CheckCircle2 />}
                 {tr(detail.status)}
               </span>
-              {detail.status === "Confirmed" &&
+              {(demo || page === "Activity") &&
+                detail.status === "Confirmed" &&
                 !detail.approval &&
                 !detail.cancelled &&
                 !detail.legacy && (
@@ -2532,7 +2537,8 @@ function Dashboard({
                   </div>
                 ))}
               </dl>
-              {detail.status === "Confirmed" &&
+              {(demo || page === "Activity") &&
+                detail.status === "Confirmed" &&
                 !detail.approval &&
                 !detail.cancelled &&
                 !detail.legacy && (

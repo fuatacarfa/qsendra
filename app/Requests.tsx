@@ -96,7 +96,10 @@ export default function Requests({
         g.font = (size >= 20 ? "bold " : "") + size + "px sans-serif";
         g.fillText(value, 40, y, 515);
       }
-      line("Qsendra   /   QMS Testnet", 60, 20, true);
+      g.fillStyle = "#2549bb";
+      g.font = "bold 12px sans-serif";
+      g.fillText("QMS Testnet / 19480", 410, 56, 145);
+      const brand = await doc.embedPng((await import("./receiptLogo")).default);
       line(tr("Invoice") + "   ·   " + id, 108, 26);
       line(
         tr("Date") +
@@ -142,6 +145,7 @@ export default function Requests({
         width: 595,
         height: 842,
       });
+      page.drawImage(brand, { x: 40, y: 775, width: 135, height: 30.6 });
       page.drawImage(await doc.embedPng(image), {
         x: 174,
         y: 107,

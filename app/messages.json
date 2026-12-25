@@ -880,7 +880,7 @@
     "Обновить"
   ],
   "Faucet ↗": [
-    "Test tokenı ↗",
+    "Test tokenı al ↗",
     "Grifo ↗",
     "Faucet ↗",
     "水龙头 ↗",
@@ -1944,7 +1944,7 @@
     "Кошелёк хранится в браузере в зашифрованном виде. Перед очисткой данных сделайте копию. Одного ключа доступа для восстановления недостаточно. Публичный RPC получает адреса и подписанные транзакции."
   ],
   "Copy your address and paste it into the QMS faucet.": [
-    "Adresini kopyalayıp QMS faucet sayfasına yapıştır.",
+    "Test tokenı almak için adresini QMS sayfasına yapıştır.",
     "Copia tu dirección y pégala en el grifo QMS.",
     "Copie seu endereço e cole no faucet QMS.",
     "复制地址并粘贴到 QMS 水龙头。",
@@ -2632,7 +2632,7 @@
     "Я принимаю риск неизвестного влияния на цену."
   ],
   "Locks 15 minutes after unlocking. Refreshing does not reset the timer.": [
-    "Kilit açıldıktan 15 dakika sonra tekrar kilitlenir. Yenilemek süreyi sıfırlamaz.",
+    "Cüzdan 15 dakika sonra kilitlenir. Sayfayı yenilemek süreyi uzatmaz.",
     "Se bloquea 15 minutos después de desbloquearla. Recargar no reinicia el tiempo.",
     "Bloqueia 15 minutos após o desbloqueio. Recarregar não reinicia a contagem.",
     "解锁 15 分钟后自动锁定。刷新页面不会重置计时。",
@@ -2942,5 +2942,13 @@
     "验证链接已复制",
     "Tautan verifikasi disalin",
     "Ссылка для проверки скопирована"
+  ],
+  "Wallet security": [
+    "Cüzdan güvenliği",
+    "Seguridad de la cartera",
+    "Segurança da carteira",
+    "钱包安全",
+    "Keamanan dompet",
+    "Безопасность кошелька"
   ]
 }

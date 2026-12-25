@@ -278,6 +278,25 @@ export default function Markets({
             refresh(false, old.hash);
             return say("Check wallet activity");
           }
+          // v1.8–1.9.0 generated a five-minute Qwap deadline before signing,
+          // but stored only the later broadcast time. Allow an extra minute.
+          if (
+            info.missing &&
+            old.from === account &&
+            old.to?.toLowerCase() === router.toLowerCase() &&
+            !old.previous &&
+            !old.approval &&
+            !old.cancelling &&
+            !pool &&
+            !wrapping &&
+            old.expires == null &&
+            old.data == null &&
+            old.value == null &&
+            Number.isSafeInteger(old.time) &&
+            old.time > 0 &&
+            latest.time > old.time + 360000
+          )
+            continue;
           if (
             !old.approval &&
             !old.previous &&

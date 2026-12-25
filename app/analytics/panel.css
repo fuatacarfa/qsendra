@@ -105,11 +105,6 @@
   padding: clamp(16px, 2vw, 26px);
   overflow-wrap: anywhere;
 }
-html:not([data-theme="dark"])
-  .qsPanel
-  :is(.paNumbers > div, .paGrid > div, .paRecent) {
-  background: #f2f4f7;
-}
 .paNumbers > div {
   display: grid;
   align-content: space-between;
@@ -284,3 +279,5 @@ html:not([data-theme="dark"])
 .paRecent > .txPages {
   margin: 18px auto 0;
 }
+.qsPanel :is(.paNumbers > div,.paGrid > div,.paRecent){background:color-mix(in srgb,var(--bg) 96%,var(--blue));border-color:var(--line);color:var(--ink)}
+.qsPanel .trendRow>div{background:var(--bg);color:var(--ink);border:1px solid var(--line)}

@@ -32,7 +32,7 @@ const assert = require("node:assert/strict"),
         receipt = 0;
         return "0x" + String(sent.length).repeat(64);
       }
-      if(method==="eth_getTransactionReceipt" && (hold || /^0x[ef]/.test(params[0]))) return null;
+      if(method==="eth_getTransactionReceipt" && (hold || /^0x[def]/.test(params[0]))) return null;
       if (method === "eth_getTransactionReceipt")
         return { transactionHash: params[0], status:"0x1",from:"0x"+"1".repeat(40),
           to:params[0].startsWith("0x1")?"0x5D1386fC130143F92511bC2D18124D3E414ed429":"0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1" };
@@ -67,10 +67,10 @@ const assert = require("node:assert/strict"),
           on: (k, f) => (window[k] = f),
         }),
     );
-    await p.addInitScript(()=>{
+    await p.addInitScript((legacy)=>{
       const a="0x"+"1".repeat(40),key="qs-tx-"+a;
-      if(!localStorage.getItem(key)){const old={from:a,to:"0x"+"2".repeat(40),status:"Pending",time:Date.now()-3600000,expires:Math.floor(Date.now()/1000)-1000,hash:"0x"+"f".repeat(64),amount:"0.01",archived:true,market:{first:"tQMS",second:"USDT",kind:"Swap",quote:"0.005"}};localStorage.setItem(key,JSON.stringify([old,{...old,hash:"0x"+"e".repeat(64),expires:undefined}]));}
-    })
+      if(!localStorage.getItem(key)){const old={from:a,to:"0x"+"2".repeat(40),status:"Pending",time:Date.now()-3600000,expires:Math.floor(Date.now()/1000)-1000,hash:"0x"+"f".repeat(64),amount:"0.01",archived:true,market:{first:"tQMS",second:"USDT",kind:"Swap",quote:"0.005"}};localStorage.setItem(key,JSON.stringify([old,{...old,to:legacy?"0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1":old.to,hash:"0x"+"e".repeat(64),expires:undefined},{...old,expires:undefined,to:"0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1",hash:"0x"+"d".repeat(64)}]));}
+    },!!process.env.LEGACY_ONLY)
     await p.goto(process.env.APP_URL || "http://localhost:3372", {
       waitUntil: "networkidle",
     });
@@ -85,6 +85,16 @@ const assert = require("node:assert/strict"),
     const input = p.locator(".desk input").first(),
       out = p.locator(".desk input").nth(1);
     console.log(await p.locator(".assetFunds").allTextContents());
+    if(process.env.LEGACY_ONLY){
+      await input.fill("0.01")
+      await p.click(".desk .primary")
+      await p.waitForSelector(".desk .consent")
+      assert.equal(await p.locator(".swapRisk").count(),0)
+      assert.equal(sent.length,0)
+      if(process.env.SHOTS)await require("sharp")(await p.locator(".desk").screenshot()).webp({quality:92}).toFile("docs/review198.webp")
+      console.log("Two missing legacy Qwap swaps, no duplicate prompt, no writes")
+      return
+    }
     await input.fill("1");
     await p.waitForTimeout(440);
     await input.fill("2,5");
@@ -157,7 +167,11 @@ const assert = require("node:assert/strict"),
           .length === 2,
     );
     assert.equal(await p.locator(".marketAmounts .Confirmed, button.row:has(.marketAmounts) .Confirmed").count(), 2);
-    const [f]=await Promise.all([p.waitForEvent("download"),p.click(".receiptReady a[download]")])
+    assert.equal(await p.locator("main a[download]").count(),0)
+    await p.click('[data-page="Activity"]')
+    await p.locator("button.row:has(.marketAmounts):has(.Confirmed)").filter({hasText:"Takas"}).first().click()
+    const [f]=await Promise.all([p.waitForEvent("download"),p.click("dialog[open] a[download]")])
+    await p.keyboard.press("Escape")
     const text=require("node:child_process").execFileSync("pdftotext",[await f.path(),"-"],{encoding:"utf8"})
     assert.match(text,/0.01 tQMS/)
     assert.match(text,/USDT/)

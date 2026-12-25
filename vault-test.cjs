@@ -271,8 +271,9 @@ async function call(method, params) {
     await p.waitForSelector(".transfer");
     await click(".account");
     await p.waitForSelector(".fundWallet");
+    if(process.env.SHOTS)await p.locator("dialog[open]:has(.walletPanel)").screenshot({path:"/tmp/wallet198.png"});
     assert.equal(
-      await p.getAttribute(".fundWallet a", "href"),
+      await p.getAttribute(".fundWallet a:last-child", "href"),
       "https://faucet.testnet.qms.finance/",
     );
     await p.clock.fastForward(901000);

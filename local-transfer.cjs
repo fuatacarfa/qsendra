@@ -125,6 +125,13 @@ async function rpc(method, params = []) {
     await sender.locator("dialog[open] .primary").click();
     await sender.waitForSelector("button.row .Confirmed");
     await sender.waitForSelector('.queueToggle b[data-count="0"]');
+    await sender.waitForSelector(".receiptNotice");
+    assert.equal(await sender.locator(".receiptNotice").evaluate(n=>getComputedStyle(n).position),"fixed")
+    if(process.env.SHOTS)await sender.screenshot({path:"/tmp/notice198.png"})
+    const y=await sender.locator(".card").first().evaluate(n=>n.getBoundingClientRect().top)
+    await sender.waitForSelector(".receiptNotice",{state:"detached",timeout:9000});
+    assert.equal(await sender.locator(".card").first().evaluate(n=>n.getBoundingClientRect().top),y)
+    assert.equal(await sender.locator("main a[download]").count(),0)
     assert.equal(sent, 1);
     assert.equal((await balance(b)) - before, parseEther("0.01"));
     const block = await rpc("eth_getBlockByNumber", ["latest", true]);
@@ -150,7 +157,9 @@ async function rpc(method, params = []) {
     await recipient.waitForSelector("button.row");
     assert.match(await recipient.locator("button.row").innerText(), /Received/);
     await recipient.click("button.row")
-    for(const [page,selector] of [[recipient,"dialog[open] a[download]"],[sender,".receiptReady a[download]"]]){
+    await sender.click('[data-page="Activity"]')
+    await sender.click('button.row:has(.Confirmed)')
+    for(const [page,selector] of [[recipient,"dialog[open] a[download]"],[sender,"dialog[open] a[download]"]]){
       const [file]=await Promise.all([page.waitForEvent("download"),page.click(selector)])
       const pdf=require("node:child_process").execFileSync("pdftotext",[await file.path(),"-"],{encoding:"utf8"})
       assert(pdf.includes(tx.hash))
@@ -169,7 +178,9 @@ async function rpc(method, params = []) {
       "QMS",
     );
 
+    await sender.keyboard.press("Escape")
     await sender.waitForSelector("dialog[open]", { state: "hidden" });
+    await sender.click('[data-page="Overview"]')
     denied = true;
     await sender.fill("#recipient", link);
     await sender.locator(".transfer .primary").click();
