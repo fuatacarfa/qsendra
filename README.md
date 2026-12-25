@@ -1,4 +1,4 @@
-# Qsendra · 1.9.8
+# Qsendra · 1.9.9
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -8,9 +8,17 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
+## 1.9.9 · Portfolio stability and spending permissions
+
+Changing tabs now unmounts Portfolio cleanly. Switching back while a read is still running reuses the in-flight request for that wallet and account. Token balances load independently of liquidity positions. If a refresh fails, a timestamp identifies the last complete snapshot. A partial first load does not produce a misleading total.
+
+Open your connected wallet and expand **Qwap → Spending permissions** to check supported tokens and LP pairs. Only positive allowances appear. The [confirmation dialog](docs/revoke199.webp) identifies the wallet, token contract, authorized router and estimated fee. Revoking sets a specific spending limit to zero. It does not withdraw liquidity, cancel pending transactions or move tokens. A later swap or withdrawal may require a fresh approval.
+
+[Wallet panel](docs/wallet199.webp) · [Regression checks](docs/TESTS.md)
+
 ## 1.9.8 · Quiet confirmations and legacy swap review
 
-A [five-second notification](docs/notice198.webp) opens the confirmed transaction in Activity without moving the dashboard. To get a PDF later, select **Activity → confirmed transaction → Download receipt**. The wallet panel now groups wallet security, account actions and network links. Portfolio totals appear above permission controls.
+A [five-second notification](docs/notice198.webp) opens the confirmed transaction in Activity without moving the dashboard. To get a PDF later, select **Activity → confirmed transaction → Download receipt**. The wallet panel now groups wallet security, account actions and network links. Portfolio totals appear near the top of the page.
 
 Earlier Qwap releases set a five-minute swap deadline before signing but omitted the deadline from local records. For matching legacy router swaps, Qsendra skips the repeated warning only when a fresh network check finds neither a transaction nor a receipt and the latest block is more than six minutes past the saved submission time. This leaves history and confirmation checks intact. It never cancels or resubmits a transaction. Follow any remaining warnings and check the explorer.
 
@@ -24,13 +32,13 @@ Screenshots show local test wallets or simulated balances.
 
 Scan the QR in a non-demo PDF or open [Verify transaction](https://qsendra.vercel.app/verify). Qsendra compares the transaction and receipt returned by the QMS Testnet RPC. Check the recipient, network, amount and status yourself. For token swaps, compare the events in the explorer. The QR identifies a transaction. It cannot authenticate the rest of a PDF.
 
-In Portfolio, expand **Qwap → Spending permissions** and refresh to inspect the supported tokens and LP pairs. Revoking requests a wallet signature for a zero allowance to the Qwap router. A network fee applies. Refresh after confirmation. Other spenders and custom tokens are outside this view.
+In the connected wallet, expand **Qwap → Spending permissions** and refresh to inspect the supported tokens and LP pairs. Revoking requests a wallet signature for a zero allowance to the Qwap router. A network fee applies. Refresh after confirmation. Other spenders and custom tokens are outside this view.
 
 | Verify a transaction | Review a swap | Track confirmation |
 | --- | --- | --- |
 | ![Mobile transaction verification](docs/verify.webp) | ![Swap review and duplicate warning](docs/review.webp) | ![Confirmation progress](docs/confirmation.webp) |
 
-These screenshots use test fixtures. [View the permission panel](docs/permissions.webp).
+These screenshots use test fixtures. [View the current permission review](docs/revoke199.webp).
 
 - Pending transactions show elapsed time. A typical wait uses the median of at least three recent local observations of the same operation. Wallet, polling and network delays can affect the result.
 - Activity measures success within loaded history. The public analytics view covers confirmed transactions only. UTC comparisons include the partial current day. Network samples cover the current page session.

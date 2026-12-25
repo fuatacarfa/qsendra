@@ -1,10 +1,13 @@
-# Qsendra 1.9.5 verification
+# Qsendra 1.9.9 verification
 
 Build and start the app as described in the [README](../README.md). Browser tests use Chromium at /usr/bin/chromium. PDF text checks need Poppler. Run from the repository root in a second terminal.
 
 ```sh
 export APP_URL=http://127.0.0.1:3120
 npm test
+node release198-test.cjs
+node release197-test.cjs
+LEGACY_ONLY=1 node approval-test.cjs
 node release195-test.cjs
 node release194-test.cjs
 node release193-test.cjs
@@ -36,6 +39,7 @@ TEST_PASSKEY=1 ANVIL="$(command -v anvil)" node vault-test.cjs
 
 | Area | Coverage |
 | --- | --- |
+| Portfolio | Eight tab transitions, delayed reads, partial token outage, retained snapshot, recovery and one active LP allowance in the wallet |
 | Payments | Input validation, review, cancellation, simulated payment, PDF, QR, filters and contacts |
 | Layout | Seven languages, guide pages, wallet with long fractional balance, market dialogs and navigation at phone and desktop widths |
 | Demo markets | Sample tQMS swap, token permission and pool deposit with balance changes. An external wallet getter throws if accessed. |
