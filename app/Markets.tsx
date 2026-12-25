@@ -36,6 +36,7 @@ export function TokenIcon({ symbol }: { symbol: string }) {
   );
 }
 export default function Markets({
+  networkWarning,
   account,
   connect,
   record,
@@ -47,6 +48,7 @@ export default function Markets({
   stop,
   refresh,
 }: {
+  networkWarning: string;
   account: string;
   connect: () => void;
   hidden: boolean;
@@ -200,7 +202,6 @@ export default function Markets({
         rows.some(
           (t) =>
             t.status === "Pending" &&
-            !t.archived &&
             t.market?.kind === (pool ? "Liquidity" : "Swap") &&
             t.market.first === pair[0] &&
             t.market.second === pair[1] &&
@@ -644,12 +645,18 @@ export default function Markets({
                   ? tr("No verified pool on this network.")
                   : tr(msg || (error ? "Unavailable" : ""))}
           </p>
+          {!demo && account && networkWarning && (
+            <p role="alert" className="marketPause">
+              {networkWarning}
+            </p>
+          )}
           {(!pending || demo) && (
             <button
               type="button"
               className="primary"
               onClick={action}
               disabled={
+                (!demo && !!account && !!networkWarning) ||
                 !!pending ||
                 blocked ||
                 busy ||

@@ -195,7 +195,11 @@ export async function historyPage(account: string, cursor: string) {
     cursor: next_page_params ? "?" + new URLSearchParams(next_page_params) : "",
   };
 }
-export async function verify(t: Tx, forceLookup = false): Promise<Tx> {
+export async function verify(
+  t: Tx,
+  forceLookup = false,
+  reportMissing?: (missing: boolean) => void,
+): Promise<Tx> {
   await check(t.from);
   if (t.previous) {
     const original = {
@@ -221,8 +225,11 @@ export async function verify(t: Tx, forceLookup = false): Promise<Tx> {
     (t.market || t.approval || t.cancelling || t.legacy) &&
     !demo &&
     (forceLookup || t.legacy || Date.now() - t.time > 15000)
-  )
-    r = (await lookupMarket(t.hash, t.from)).receipt;
+  ) {
+    const result = await lookupMarket(t.hash, t.from);
+    if (!t.previous) reportMissing?.(result.missing);
+    r = result.receipt;
+  }
   if (!r) return t;
   if (t.cancelling || t.approval || t.legacy) {
     if (

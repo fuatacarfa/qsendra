@@ -191,6 +191,8 @@
     "Transaksi belum ditemukan di QMS.",
     "Транзакция пока не найдена в QMS."
   ],
+  "Not found on QMS": ["QMS ağında bulunamadı","No encontrada en QMS","Não encontrada na QMS","QMS 上未找到","Tidak ditemukan di QMS","Не найдено в QMS"],
+  "Remove from this list": ["Bu listeden kaldır","Quitar de esta lista","Remover desta lista","从此列表移除","Hapus dari daftar ini","Убрать из списка"],
   "Stop tracking here": [
     "Bu ekranda takibi bırak",
     "Dejar de seguir aquí",
@@ -199,8 +201,8 @@
     "Berhenti melacak di sini",
     "Не отслеживать здесь"
   ],
-  "Stop tracking here? This does not cancel the transaction. Do not send it again.": [
-    "Bu ekranda takip bırakılsın mı? İşlem iptal olmaz. Tekrar gönderme.",
+  "Remove from this list? Confirmation checks will continue. This does not cancel the transaction. Do not resend.": [
+    "Bekleyenler listesinden kaldırılsın mı? İşlem iptal olmaz. Onay kontrolü devam eder. Tekrar gönderme.",
     "¿Dejar de seguir aquí? No se cancela la transacción. No la reenvíes.",
     "Parar de acompanhar aqui? A transação não será cancelada. Não reenvie.",
     "停止在此跟踪？交易不会被取消。请勿重复发送。",

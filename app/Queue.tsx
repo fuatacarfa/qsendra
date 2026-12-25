@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 
 export default function Queue({
+  absent,
+  onNetwork,
   account,
   rows,
   hidden,
@@ -27,6 +29,8 @@ export default function Queue({
   archive,
   retry,
 }: {
+  absent: Set<string>;
+  onNetwork: (warning: string) => void;
   account: string;
   rows: Tx[];
   hidden: boolean;
@@ -65,8 +69,34 @@ export default function Queue({
     };
   }, [tick]);
   const status = health(block?.time || 0);
+  const age = block
+    ? Math.max(0, Math.floor((Date.now() - block.time) / 1000))
+    : 0;
+  const ago =
+    block && status !== "Active"
+      ? new Intl.RelativeTimeFormat(lang).format(
+          age >= 60 ? -Math.floor(age / 60) : -age,
+          age >= 60 ? "minute" : "second",
+        )
+      : "";
+  const warning =
+    !block || status === "Stalled"
+      ? [tr(pause), ago].filter(Boolean).join(" · ")
+      : "";
+  const stalled = useRef(false);
+  useEffect(() => {
+    onNetwork(warning);
+    if (stalled.current && !warning && account) {
+      refresh("");
+      say("");
+      mark("");
+    }
+    stalled.current = !!warning;
+  }, [warning, account]);
   const list = rows.filter((t) => t.from === account && !t.archived);
   const pending = list.filter((t) => t.status === "Pending");
+  const unseen = pending.filter((t) => absent.has(t.hash) && !t.previous);
+  const visible = pending.filter((t) => !unseen.includes(t));
   const recent = list
     .filter(
       (t) =>
@@ -169,7 +199,7 @@ export default function Queue({
               <Activity size={16} /> QMS Testnet
             </strong>
             <span>
-              {tr(status)} {block && <b>#{block.height}</b>}
+              {tr(status)} {ago} {block && <b>#{block.height}</b>}
             </span>
             {block && <time>{new Date(block.time).toLocaleString(lang)}</time>}
             <button onClick={() => update((n) => n + 1)}>
@@ -219,7 +249,7 @@ export default function Queue({
         <div className="chainNote" data-state={status}>
           <strong>
             <i />
-            QMS Testnet · {tr(status)}
+            QMS Testnet · {tr(status)} {ago && " · " + ago}
           </strong>
           {block && (
             <small>
@@ -234,8 +264,13 @@ export default function Queue({
           )}
         </div>
         {!pending.length && <p>{tr("No pending transactions")}</p>}
-        {[...pending, ...recent].map((t, i) => (
+        {[...visible, ...unseen, ...recent].map((t, i) => (
           <article key={t.hash}>
+            {i === visible.length && unseen.length > 0 && (
+              <h3 className="unseenTitle">
+                {tr("Not found on QMS")} ({unseen.length})
+              </h3>
+            )}
             {i === pending.length && <h3>{tr("Activity")}</h3>}
             <div className="queueItem">
               <span className="queueIcon">
@@ -296,7 +331,7 @@ export default function Queue({
                   <RefreshCw size={14} />
                   {tr("Check again")}
                 </button>
-                {!t.previous && (
+                {!t.previous && !unseen.includes(t) && (
                   <>
                     {t.value != null && (
                       <button
@@ -316,30 +351,33 @@ export default function Queue({
                 )}
               </div>
             )}
-            {selected === t.hash && (
+            {(selected === t.hash || t.status === "Pending") && (
               <div role="status">
-                {working ? tr("Please wait…") : tr(message)}
-                {missing === t.hash && t.status === "Pending" && (
+                {selected === t.hash &&
+                  (working ? tr("Please wait…") : tr(message))}
+                {t.status === "Pending" && (
                   <>
-                    <p>
-                      {tr(
-                        "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.",
-                      )}
-                    </p>
+                    {(missing === t.hash || unseen.includes(t)) && (
+                      <p>
+                        {tr(
+                          "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.",
+                        )}
+                      </p>
+                    )}
                     <button
                       disabled={working}
                       onClick={() => {
                         if (
                           confirm(
                             tr(
-                              "Stop tracking here? This does not cancel the transaction. Do not send it again.",
+                              "Remove from this list? Confirmation checks will continue. This does not cancel the transaction. Do not resend.",
                             ),
                           )
                         )
                           archive(t);
                       }}
                     >
-                      {tr("Stop tracking here")}
+                      {tr("Remove from this list")}
                     </button>
                   </>
                 )}

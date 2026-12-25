@@ -283,6 +283,8 @@ function Dashboard({
     [editing, edit] = useState("");
   const [base, url] = useState(""),
     [tick, refresh] = useState(0);
+  const [offlineHashes, setOfflineHashes] = useState<Set<string>>(new Set());
+  const [networkWarning, setNetworkWarning] = useState("…");
   const [leaving, leave] = useState(false);
   const [approved, approve] = useState(false);
   const [blocked, blockWallet] = useState(false);
@@ -440,7 +442,16 @@ function Dashboard({
         if (index > 0) queue.unshift(...queue.splice(index, 1));
         let incomplete = false;
         for (const t of queue.slice(0, 6)) {
-          const verified = await verify(t, t.hash === manual).catch(() => {
+          const verified = await verify(t, t.hash === manual, (absent) => {
+            if (!alive) return;
+            setOfflineHashes((prev) => {
+              if (prev.has(t.hash) === absent) return prev;
+              const next = new Set(prev);
+              if (absent) next.add(t.hash);
+              else next.delete(t.hash);
+              return next;
+            });
+          }).catch(() => {
             incomplete = true;
             return t;
           });
@@ -1147,6 +1158,7 @@ function Dashboard({
           {demo && <strong aria-current="page">{tr("Simulation")}</strong>}
         </div>
         <Markets
+          networkWarning={networkWarning}
           rows={local}
           retryTrade={retryTrade}
           hidden={hidden}
@@ -1216,6 +1228,8 @@ function Dashboard({
       </header>
       {!demo && (
         <Queue
+          absent={offlineHashes}
+          onNetwork={setNetworkWarning}
           account={account}
           rows={local}
           hidden={hidden}

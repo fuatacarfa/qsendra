@@ -3240,3 +3240,6 @@ dialog.queuePanel>.line:first-child{position:sticky;top:0;z-index:2;background:v
  .rangeCount{font-size:11px;gap:4px}.rangeIcon{padding:6px}.rangeZone{display:none}
  .rangeTitle small{font-size:10px}.rangeCount b{min-width:22px}
 }
+.queuePanel .unseenTitle {font-size:14px;margin:0 0 16px;color:var(--text);font-weight:750}
+.queuePanel article [role=status] p,.desk .marketPause {line-height:1.55;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+.queuePanel article [role=status] button:not(.primary){min-height:40px;padding:8px 12px;border-radius:12px}

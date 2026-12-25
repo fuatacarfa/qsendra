@@ -1,4 +1,4 @@
-# Qsendra · 1.9.2
+# Qsendra · 1.9.3
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,18 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.3 · Network recovery
+
+When the latest QMS block is at least two minutes old or the network cannot be verified, Qsendra pauses swap review and confirmation. The pending drawer shows the age of the last known block when available. It groups transactions the RPC cannot find separately. A missing hash may still confirm.
+
+Removing an entry hides it from the pending drawer on this device. Qsendra continues checking receipts while the app is open and the wallet is connected. When the network recovers, Qsendra checks again automatically. It never resubmits a swap automatically.
+
+| Pending transactions | Swap paused |
+| --- | --- |
+| ![Pending drawer with an unavailable transaction](docs/queue193.jpg) | ![Swap review paused during a block delay](docs/swap193.jpg) |
+
+These screenshots use simulated wallet and network data. Run `APP_URL=http://localhost:3000 node release193-test.cjs` against a local production build to reproduce the recovery test.
 
 ![Qsendra home](docs/home.png)
 

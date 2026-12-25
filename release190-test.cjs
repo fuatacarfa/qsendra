@@ -63,7 +63,8 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
       await p.waitForSelector(".queuePanel [role=status] p");
       if (resolved) {
         found=true;
-        await p.click(".queueButtons button");
+        // Automatic receipt recovery can remove the row before another click.
+        await p.waitForFunction(a=>JSON.parse(localStorage.getItem("qs-tx-"+a)).some(t=>t.status==="Confirmed"),account);
       } else {
         p.once("dialog",d=>d.accept());
         await p.locator(".queuePanel [role=status] button").click();
