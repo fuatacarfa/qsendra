@@ -50,3 +50,5 @@ Some checks regenerate screenshots. Use a disposable local workspace. The tests 
 
 
 Run `node portfolio-test.cjs` for fee deduplication, LP allocation, incomplete prices and history bounds. With APP_URL set to a local production build, run `node beta2-test.cjs` for chart periods, seven languages, both themes and masking. Run `node inline-lp-test.cjs` for simulated approval, delayed receipt, rejection, retry and final confirmation. Set SNAP=1 on those browser tests to regenerate the preview images.
+
+The compact portfolio defaults to the asset list. Check that opening Analytics closes Value history, that clearing history in another tab hides the chart, and that an incomplete receipt does not mark a transfer as failed. Average fees exclude transactions without recorded fees. The LP history cannot establish the initial acquisition cost, external LP transfers, or historical prices, so profit, APY and impermanent loss are not calculated.

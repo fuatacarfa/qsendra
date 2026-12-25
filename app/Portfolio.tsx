@@ -506,136 +506,11 @@ export default function Portfolio({
                 )}
               </div>
             )}
-            <h3>{tr("My positions")}</h3>
-            <div className="positionList">
-              {!positions.length && !busy && !partial && !message && (
-                <small>{tr("No positions available to withdraw.")}</small>
-              )}
-              {positions.map((p) => (
-                <article key={p.id}>
-                  <div className="lpSummary">
-                    <div className="lpPair">
-                      <strong>{p.pair.join(" / ")}</strong>
-                      <small>
-                        {tr("Pool share")} ·{" "}
-                        {hidden
-                          ? "••••"
-                          : (
-                              Number(p.balance) / Number(p.total)
-                            ).toLocaleString(lang, {
-                              style: "percent",
-                              maximumSignificantDigits: 5,
-                            })}
-                      </small>
-                    </div>
-                    <div className="lpUnits">
-                      <small>LP</small>
-                      {!hidden && (
-                        <small>
-                          ≈{" "}
-                          {dollars(
-                            p.pair.reduce(
-                              (sum, s, i) =>
-                                sum +
-                                Number(
-                                  formatUnits(
-                                    (p.ratio[i] * p.balance) / p.total,
-                                    decimals(s),
-                                  ),
-                                ) *
-                                  prices[s],
-                              0,
-                            ),
-                            lang,
-                          )}
-                        </small>
-                      )}
-                      <span>{fmt(p.balance, "tQMS")}</span>
-                    </div>
-                    {p.pair.map((s, i) => (
-                      <div className="lpUnits" key={s}>
-                        <small>{s}</small>
-                        <span>
-                          {fmt((p.ratio[i] * p.balance) / p.total, s)}
-                        </span>
-                      </div>
-                    ))}
-                    <button
-                      className="removeLP"
-                      disabled={busy || blocked || !!pending || partial}
-                      aria-expanded={!hidden && expanded === p.id}
-                      onClick={() => {
-                        if (hidden) {
-                          msg("Show balances to review a withdrawal.");
-                          return;
-                        }
-                        msg("");
-                        setPercent(50);
-                        setBps(50);
-                        expand(!hidden && expanded === p.id ? "" : p.id);
-                      }}
-                    >
-                      {tr("Remove liquidity")}
-                    </button>
-                  </div>
-                  {!hidden && expanded === p.id && (
-                    <>
-                      <div className="lpSettings">
-                        <label>
-                          {tr("Slippage")}
-                          <select
-                            value={bps}
-                            disabled={busy || !!pending || blocked}
-                            onChange={(e) => setBps(Number(e.target.value))}
-                          >
-                            {[10, 50, 100].map((v) => (
-                              <option key={v} value={v}>
-                                {(v / 100).toLocaleString(lang)}%
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label>
-                          {tr("Withdrawal amount")} · {percent}%
-                          <input
-                            type="range"
-                            min="1"
-                            max="100"
-                            value={percent}
-                            disabled={busy || blocked || !!pending}
-                            onChange={(e) => setPercent(Number(e.target.value))}
-                          />
-                        </label>
-                        <div className="assetChoices">
-                          {[25, 50, 75, 100].map((x) => (
-                            <button
-                              key={x}
-                              disabled={busy || blocked || !!pending}
-                              aria-pressed={percent === x}
-                              onClick={() => setPercent(x)}
-                            >
-                              {x === 100 ? tr("MAX") : x + "%"}
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          className="outline"
-                          disabled={busy || blocked || !!pending}
-                          onClick={() => preview(p, percent)}
-                        >
-                          {tr("Review details")} · {percent}%
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </article>
-              ))}
-            </div>
             <div className="portfolioList">
               {assets.map((s, i) => (
                 <div className="assetLine" key={s}>
                   <TokenIcon symbol={s} />
-                  {s}
+                  <span>{s}</span>
                   <b>
                     {balances[i] != null
                       ? fmt(balances[i], s)
@@ -659,6 +534,134 @@ export default function Portfolio({
                 </div>
               ))}
             </div>
+            {positions.length > 0 && (
+              <>
+                <h3>{tr("My positions")}</h3>
+                <div className="positionList">
+                  {positions.map((p) => (
+                    <article key={p.id}>
+                      <div className="lpSummary">
+                        <div className="lpPair">
+                          <strong>{p.pair.join(" / ")}</strong>
+                          <small>
+                            {tr("Pool share")} ·{" "}
+                            {hidden
+                              ? "••••"
+                              : (
+                                  Number(p.balance) / Number(p.total)
+                                ).toLocaleString(lang, {
+                                  style: "percent",
+                                  maximumSignificantDigits: 5,
+                                })}
+                          </small>
+                        </div>
+                        <div className="lpUnits">
+                          <small>LP</small>
+                          {!hidden && (
+                            <small>
+                              ≈{" "}
+                              {dollars(
+                                p.pair.reduce(
+                                  (sum, s, i) =>
+                                    sum +
+                                    Number(
+                                      formatUnits(
+                                        (p.ratio[i] * p.balance) / p.total,
+                                        decimals(s),
+                                      ),
+                                    ) *
+                                      prices[s],
+                                  0,
+                                ),
+                                lang,
+                              )}
+                            </small>
+                          )}
+                          <span>{fmt(p.balance, "tQMS")}</span>
+                        </div>
+                        {p.pair.map((s, i) => (
+                          <div className="lpUnits" key={s}>
+                            <small>{s}</small>
+                            <span>
+                              {fmt((p.ratio[i] * p.balance) / p.total, s)}
+                            </span>
+                          </div>
+                        ))}
+                        <button
+                          className="removeLP"
+                          disabled={busy || blocked || !!pending || partial}
+                          aria-expanded={!hidden && expanded === p.id}
+                          onClick={() => {
+                            if (hidden) {
+                              msg("Show balances to review a withdrawal.");
+                              return;
+                            }
+                            msg("");
+                            setPercent(50);
+                            setBps(50);
+                            expand(!hidden && expanded === p.id ? "" : p.id);
+                          }}
+                        >
+                          {tr("Remove liquidity")}
+                        </button>
+                      </div>
+                      {!hidden && expanded === p.id && (
+                        <>
+                          <div className="lpSettings">
+                            <label>
+                              {tr("Slippage")}
+                              <select
+                                value={bps}
+                                disabled={busy || !!pending || blocked}
+                                onChange={(e) => setBps(Number(e.target.value))}
+                              >
+                                {[10, 50, 100].map((v) => (
+                                  <option key={v} value={v}>
+                                    {(v / 100).toLocaleString(lang)}%
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              {tr("Withdrawal amount")} · {percent}%
+                              <input
+                                type="range"
+                                min="1"
+                                max="100"
+                                value={percent}
+                                disabled={busy || blocked || !!pending}
+                                onChange={(e) =>
+                                  setPercent(Number(e.target.value))
+                                }
+                              />
+                            </label>
+                            <div className="assetChoices">
+                              {[25, 50, 75, 100].map((x) => (
+                                <button
+                                  key={x}
+                                  disabled={busy || blocked || !!pending}
+                                  aria-pressed={percent === x}
+                                  onClick={() => setPercent(x)}
+                                >
+                                  {x === 100 ? tr("MAX") : x + "%"}
+                                </button>
+                              ))}
+                            </div>
+                            <button
+                              className="outline"
+                              disabled={busy || blocked || !!pending}
+                              onClick={() => preview(p, percent)}
+                            >
+                              {tr("Review details")} · {percent}%
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
           </>
         ) : (
           <>

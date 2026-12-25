@@ -11,7 +11,13 @@ const assert = require("node:assert/strict");
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(process.env.APP_URL + "/demo");
     await p.click('[data-page="Portfolio"]');
+    const nav = p.locator(".insNav button");
+    await p.waitForSelector(".portfolioList .assetLine");
+    assert.equal(await p.locator(".insBody").count(), 0);
+    await nav.last().click();
     await p.waitForSelector(".insSplit");
+    await nav.first().click();
+    await p.waitForSelector(".insGraph .valueBar");
     assert.equal(await p.locator(".insights").count(), 1);
     assert.equal(
       await p
@@ -39,15 +45,17 @@ const assert = require("node:assert/strict");
               .evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
             lang + " " + width,
           );
-          if (
-            process.env.SNAP &&
-            lang === "tr" &&
-            width === 1280 &&
-            theme === "dark"
-          )
-            await require("sharp")(await p.locator(".insights").screenshot())
+          if (process.env.SNAP && lang === "tr" && theme === "dark") {
+            await nav.first().click();
+            await require("sharp")(await p.locator(".assetSheet").screenshot())
               .webp({ quality: 90 })
-              .toFile("docs/beta2-portfolio.webp");
+              .toFile(
+                width === 1280
+                  ? "docs/beta2-portfolio.webp"
+                  : "docs/beta2-mobile.webp",
+              );
+            await nav.first().click();
+          }
         }
       }
     }

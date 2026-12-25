@@ -20,7 +20,8 @@ const lp = "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
       "balance",
       "leave",
     ]) {
-      const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+      const context = await b.newContext({ viewport: { width: 390, height: 844 } });
+      const p = await context.newPage();
       p.setDefaultTimeout(18000);
       await p.route("https://testnet.qmsscan.io/**", (r) =>
         r.fulfill({ json: { items: [] } }),
@@ -121,13 +122,22 @@ const lp = "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
         const toggle = p.locator(".insights input[type=checkbox]");
         const keys = () => p.evaluate(() => Object.keys(localStorage).filter(k=>k.startsWith("qs-history-19480-")));
         assert.deepEqual(await keys(), []);
+        await p.locator(".insNav button").first().click();
         await toggle.check();
         await p.waitForSelector(".insGraph .valueBar");
         assert.deepEqual(await keys(), ["qs-history-19480-" + owner.toLowerCase()]);
         await p.click('[data-page="Overview"]');
         await p.click('[data-page="Portfolio"]');
+        await p.locator(".insNav button").first().click();
         await p.waitForSelector(".insGraph .valueBar");
         assert.equal(await p.locator(".insGraph .valueBar").count(),1);
+        const other = await p.context().newPage();
+        await other.goto(process.env.APP_URL+"/docs");
+        await other.evaluate(k=>localStorage.removeItem(k),(await keys())[0]);
+        await other.close();
+        await p.waitForSelector(".insGraph",{state:"detached"});
+        assert.equal(await toggle.isChecked(),false);
+        await toggle.check();
         await toggle.uncheck();
         assert.deepEqual(await keys(), []);
         assert.equal(sent.length,0);
@@ -159,7 +169,7 @@ const lp = "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
         assert.equal(sent.length, 1);
         assert.equal(await p.locator(".reviewing").count(), 0);
         console.log(mode, "passed");
-        await p.close();
+        await context.close();
         continue;
       }
       if (mode === "balance") {
@@ -168,7 +178,7 @@ const lp = "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
         );
         assert.equal(sent.length, 1);
         console.log(mode, "passed");
-        await p.close();
+        await context.close();
         continue;
       }
       if (mode === "changed" || mode === "reject") {
@@ -201,7 +211,7 @@ const lp = "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
         assert.equal(sent.at(-1).to, router);
       }
       console.log(mode, "passed");
-      await p.close();
+      await context.close();
     }
   } finally {
     await b.close();

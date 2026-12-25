@@ -31,7 +31,8 @@ export function summarize(
     fees = new Map<string, bigint>(),
     flows = new Map<string, Map<string, bigint>>();
   let gas = BigInt(0),
-    count = 0;
+    count = 0,
+    missing = 0;
   const swaps: Tx[] = [];
   for (const t of rows) {
     const hash = t.hash?.toLowerCase();
@@ -57,12 +58,12 @@ export function summarize(
       : t.cancelled
         ? "Cancelled"
         : m?.kind || "Send";
-    if (/^\d+(\.\d{1,18})?$/.test(t.fee)) {
+    if (/^\d{1,59}(\.\d{1,18})?$/.test(t.fee)) {
       const f = parseEther(t.fee);
       gas += f;
       count++;
       fees.set(kind, (fees.get(kind) || BigInt(0)) + f);
-    }
+    } else missing++;
     if (
       t.status !== "Confirmed" ||
       t.approval ||
@@ -100,6 +101,8 @@ export function summarize(
   }
   return {
     gas: formatEther(gas),
+    missing,
+    average: formatEther(count ? gas / BigInt(count) : BigInt(0)),
     count,
     fees: [...fees].map(([k, v]) => [k, formatEther(v)]),
     swaps: swaps.sort((a, b) => b.time - a.time),

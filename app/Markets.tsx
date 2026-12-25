@@ -225,7 +225,10 @@ export default function Markets({
     update(undefined);
     setRatio(undefined);
     if (!active) return;
+    let reading = false;
     async function load() {
+      if (document.hidden || reading || !live) return;
+      reading = true;
       try {
         const data = await walletFunds(account, pair);
         if (live) update(data);
@@ -238,12 +241,16 @@ export default function Markets({
           update(undefined);
           setRatio(undefined);
         }
+      } finally {
+        reading = false;
       }
     }
     load();
+    document.addEventListener("visibilitychange", load);
     const timer = setInterval(load, 20000);
     return () => {
       live = false;
+      document.removeEventListener("visibilitychange", load);
       clearInterval(timer);
     };
   }, [active, account, pair, pool, missing, pending]);

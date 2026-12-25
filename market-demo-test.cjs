@@ -180,7 +180,8 @@ const { chromium } = require("playwright"),
     await click(".assetSheet .primary");
     await p.waitForSelector(".reviewing", { state: "hidden" });
     await click('[data-page="Portfolio"]');
-    await p.waitForSelector(".assetSheet :text('No positions')");
+    await p.waitForSelector(".portfolioAmount strong:not(:has(small))");
+    assert.equal(await p.locator(".positionList article,.removeLP").count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

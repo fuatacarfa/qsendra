@@ -73,3 +73,51 @@ assert.deepEqual(allocation(funds, [pool]), { USDT: 3, USDC: 1 });
 funds[0] = 100n;
 assert.equal(estimateUSD(funds, [pool]), null);
 console.log("Portfolio history, fees, LP and swaps passed");
+assert.equal(r.average, "0.01");
+assert.equal(summarize([{ ...tx, fee: "" }], "a", 5, 15).missing, 1);
+async function receiptChecks() {
+  const { verify, setInternalProvider } = load("app/payments.ts");
+  const from = "0x" + "1".repeat(40),
+    to = "0x" + "2".repeat(40),
+    hash = tx.hash;
+  const transfer = { from, to, hash, amount: "1", time: 1, status: "Pending" };
+  const receipt = {
+    from,
+    to,
+    transactionHash: hash,
+    blockNumber: "0x1",
+    blockHash: hash,
+    gasUsed: "0x5208",
+    effectiveGasPrice: "0x1",
+  };
+  global.window = {};
+  const responses = {
+    eth_accounts: [from],
+    eth_chainId: "0x4c18",
+    eth_getTransactionReceipt: receipt,
+    eth_getTransactionByHash: {
+      from,
+      to,
+      hash,
+      value: 10n ** 18n,
+      blockNumber: "0x1",
+    },
+    eth_getBlockByNumber: { hash, number: "0x1", timestamp: 100 },
+  };
+  setInternalProvider(async (method) => {
+    assert(Object.hasOwn(responses, method));
+    return responses[method];
+  });
+  await assert.rejects(verify(transfer), /mismatch/);
+  receipt.status = "0x0";
+  assert.equal((await verify(transfer)).status, "Failed");
+  receipt.status = "0x1";
+  assert.equal((await verify(transfer)).status, "Confirmed");
+  receipt.blockHash = "0x" + "4".repeat(64);
+  await assert.rejects(verify(transfer), /mismatch/);
+  console.log("Incomplete receipt and block mismatch checks passed");
+}
+receiptChecks().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

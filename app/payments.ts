@@ -284,8 +284,19 @@ export async function verify(
           : "",
     };
   }
+  // Incomplete receipts must not unlock retry or register a failed transfer.
+  if (
+    !["0x0", "0x1"].includes(r.status) ||
+    !Number.isSafeInteger(Number(r.blockNumber)) ||
+    Number(r.blockNumber) < 1
+  )
+    throw Error("Transaction mismatch");
   const tx = await request("eth_getTransactionByHash", [t.hash]);
   if (
+    (tx.blockNumber != null &&
+      BigInt(tx.blockNumber) !== BigInt(r.blockNumber)) ||
+    (r.from && getAddress(r.from) !== t.from) ||
+    (r.to && getAddress(r.to) !== t.to) ||
     tx.hash !== t.hash ||
     r.transactionHash !== t.hash ||
     getAddress(tx.from) !== t.from ||
@@ -294,6 +305,14 @@ export async function verify(
   )
     throw Error("Transaction mismatch");
   const b = await request("eth_getBlockByNumber", [r.blockNumber, false]);
+  if (
+    !Number.isFinite(Number(b.timestamp)) ||
+    Number(b.timestamp) <= 0 ||
+    (r.blockHash && b.hash !== r.blockHash) ||
+    (tx.blockHash && tx.blockHash !== b.hash) ||
+    (b.number != null && BigInt(b.number) !== BigInt(r.blockNumber))
+  )
+    throw Error("Transaction mismatch");
   return {
     ...t,
     time: Number(b.timestamp) * 1000,
