@@ -174,9 +174,9 @@ const { chromium } = require("playwright"),
     await click(".lpSettings .outline");
     await click(".assetSheet .primary");
     await p.waitForSelector(".assetSheet :text('Approval confirmed')");
-    await click(".assetChoices button:last-child");
-    assert.equal(await p.locator(".lpSettings input").inputValue(),"100");
-    await click(".lpSettings .outline");
+    assert.match(await p.innerText(".reviewing"),/100%/);
+    assert.doesNotMatch(await p.innerText(".reviewing"),/Approval fee only/);
+    assert.equal(await p.innerText(".reviewing .primary"),"Confirm in wallet");
     await click(".assetSheet .primary");
     await p.waitForSelector(".reviewing", { state: "hidden" });
     await click('[data-page="Portfolio"]');

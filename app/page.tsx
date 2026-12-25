@@ -337,6 +337,7 @@ function Dashboard({
       );
       if (
         row?.market &&
+        !row.approval &&
         row.status === "Pending" &&
         row.from === account &&
         !row.archived
@@ -1192,12 +1193,7 @@ function Dashboard({
     </div>
   );
   const record = (row: Tx) => {
-    if (
-      !demo &&
-      row.market &&
-      !row.previous &&
-      (!row.approval || row.market.kind === "Remove liquidity")
-    ) {
+    if (!demo && row.market && !row.previous && !row.approval) {
       say("");
       offerReceipt("");
       follow(row.hash);
@@ -1857,7 +1853,15 @@ function Dashboard({
           <Portfolio
             networkWarning={networkWarning}
             rows={local}
-            lastMarket={marketHash}
+            lastMarket={
+              local.find(
+                (t) =>
+                  t.market &&
+                  !t.approval &&
+                  !t.cancelled &&
+                  t.status === "Confirmed",
+              )?.hash || marketHash
+            }
             key={"portfolio:" + account}
             account={account}
             hidden={hidden}

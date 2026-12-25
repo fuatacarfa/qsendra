@@ -442,6 +442,22 @@ export default function Markets({
         say("Quote changed. Review again.");
         return;
       }
+      if (pool && !continuing) {
+        const fresh = await plan(account, pair, values[0], true, bps);
+        if (
+          fresh.approval !== quote.approval ||
+          fresh.output !== quote.output ||
+          fresh.minimum !== quote.minimum ||
+          fresh.route !== quote.route
+        ) {
+          setQuote(fresh);
+          setValues([values[0], fresh.output]);
+          agree(false);
+          acknowledge(false);
+          say("Quote changed. Review again.");
+          return;
+        }
+      }
       if (!pool && !wrapping && !quote.approval) {
         const fresh = await plan(account, pair, values[0], false, bps);
         if (

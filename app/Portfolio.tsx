@@ -194,6 +194,7 @@ export default function Portfolio({
   }, [review]);
   async function preview(p: Position, percent: number) {
     setBusy(true);
+    setApprovedLP(false);
     msg("");
     try {
       const n = (p.balance * BigInt(percent)) / BigInt(100);
@@ -204,9 +205,31 @@ export default function Portfolio({
       setBusy(false);
     }
   }
-  async function confirm() {
-    if (!review || busy || blocked || hidden || pending) return;
-    const { p, q } = review;
+  const deadline = useRef(0);
+  const signing = useRef(false);
+  const [approvedLP, setApprovedLP] = useState(false);
+  const [prompting, prompt] = useState(false);
+  type Quote = Awaited<ReturnType<typeof withdrawal>>;
+  const unchanged = (a: Quote, b: Quote) =>
+    a.remaining === b.remaining &&
+    a.outputs.every(
+      (v, i) => v === b.outputs[i] && a.limits[i] === b.limits[i],
+    );
+
+  const next = useRef<typeof review>(undefined);
+  const safety = useRef(false);
+  safety.current = !blocked && !hidden && !networkWarning;
+  const canPrompt = () =>
+    safety.current &&
+    !!panel.current?.isConnected &&
+    !document.hidden &&
+    !document.querySelector("dialog[open]") &&
+    Date.now() < deadline.current;
+  async function confirm(automatic = false) {
+    if (!review || signing.current || busy || blocked || hidden || pending)
+      return;
+    const { p, n } = review;
+    let { q } = review;
     if (
       rows.some(
         (t) =>
@@ -221,20 +244,58 @@ export default function Portfolio({
       );
       return;
     }
+    signing.current = true;
     setBusy(true);
     msg("");
     try {
+      if (!automatic) {
+        await check(account);
+        const fresh = await withdrawal(account, p.pair.join("-"), n, q.bps);
+        if (fresh.remaining !== q.remaining) {
+          await open();
+          msg("The LP balance changed. Review your position again.");
+          return;
+        }
+        if (
+          fresh.approval !== q.approval ||
+          !unchanged(q, fresh) ||
+          q.end < Date.now() / 1000 + 20
+        ) {
+          set({ p, n, q: fresh });
+          setApprovedLP(!fresh.approval);
+          msg("Quote changed. Review again.");
+          return;
+        }
+        q = fresh;
+      }
       const ticket = demo ? undefined : await prepare(q.tx);
       await check(account);
       await request("eth_estimateGas", [q.tx]);
       if (q.end < Date.now() / 1000 + 20) throw Error();
       await guard();
       await check(account);
+      if (
+        !panel.current?.isConnected ||
+        (!demo && !safety.current) ||
+        q.end < Date.now() / 1000 + 20
+      )
+        throw Error();
+      if (
+        automatic &&
+        (!canPrompt() ||
+          q.approval ||
+          q.tx.to !== router ||
+          q.tx.from !== account)
+      )
+        return;
+      prompt(true);
       const hash = await request("eth_sendTransaction", [q.tx]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
-      if (demo) track(hash);
-      set(undefined);
-      if (!demo && q.approval) msg("Pending");
+      if (demo || q.approval) track(hash);
+      if (q.approval) {
+        deadline.current = Date.now() + 120000;
+        msg("Waiting for network confirmation");
+      } else set(undefined);
       report(ticket, hash);
       if (!demo || !q.approval)
         record({
@@ -257,26 +318,85 @@ export default function Portfolio({
           },
         });
       if (demo) await poll(hash, q.approval);
-    } catch (e) {
-      set(undefined);
-      error(e);
+    } catch (e: any) {
+      if (+e.code === 4001 && !q.approval)
+        msg("Withdrawal cancelled. Your LP permission may still be active.");
+      else error(e);
     } finally {
+      signing.current = false;
+      prompt(false);
       setBusy(false);
     }
   }
-  useEffect(() => {
-    if (demo || message !== "Pending" || !expanded) return;
-    const pos = positions.find((p) => p.id === expanded);
-    const latest = rows.find(
-      (t) =>
-        t.market?.kind === "Remove liquidity" &&
-        t.market.first === pos?.pair[0] &&
-        t.market.second === pos?.pair[1],
+  const receipt = rows.find(
+    (t) => t.hash === pending || t.previous === pending,
+  );
+  async function continueWithdrawal(automatic: boolean) {
+    if (!review?.q.approval) return;
+    const { p, n, q } = review;
+    await check(account);
+    await guard();
+    const fresh = await withdrawal(account, p.pair.join("-"), n, q.bps);
+    if (!panel.current?.isConnected) return;
+    if (fresh.approval) throw Error();
+    if (q.remaining !== fresh.remaining) {
+      await open();
+      msg("The LP balance changed. Review your position again.");
+      return;
+    }
+    const same = unchanged(q, fresh);
+    setApprovedLP(true);
+    const updated = { p, n, q: fresh };
+    if (automatic && same && canPrompt()) next.current = updated;
+    set(updated);
+    msg(
+      same
+        ? "Approval confirmed. Review the transaction again."
+        : "Quote changed. Review again.",
     );
-    if (latest?.status === "Confirmed" && latest.approval)
-      msg("Approval confirmed. Review the transaction again.");
-    if (latest?.status === "Failed") msg("Failed");
-  }, [rows, expanded, message, positions]);
+  }
+  const processing = useRef("");
+  useEffect(() => {
+    if (demo || !pending || !receipt || processing.current === pending || busy)
+      return;
+    if (receipt.status === "Pending" && !receipt.archived) return;
+    processing.current = pending;
+    if (
+      receipt.status !== "Confirmed" ||
+      !receipt.approval ||
+      receipt.cancelled ||
+      receipt.archived ||
+      receipt.from !== account ||
+      receipt.to !== review?.p.id ||
+      receipt.data !== review.q.tx.data
+    ) {
+      track("");
+      set(undefined);
+      msg(
+        receipt.cancelled
+          ? "Cancelled"
+          : receipt.archived
+            ? "Activity"
+            : "Failed",
+      );
+      return;
+    }
+    setBusy(true);
+    continueWithdrawal(receipt.hash === pending)
+      .catch((e) => {
+        set(undefined);
+        error(e);
+      })
+      .finally(() => {
+        track("");
+        setBusy(false);
+      });
+  }, [pending, receipt, busy]);
+  useEffect(() => {
+    if (!review || busy || pending || next.current !== review) return;
+    next.current = undefined;
+    if (canPrompt()) void confirm(true);
+  }, [review, busy, pending]);
   const approval = useRef(false);
   async function poll(hash: string, isApproval: boolean) {
     approval.current = isApproval;
@@ -292,8 +412,7 @@ export default function Portfolio({
         ) {
           track("");
           if (r.status === "0x0") msg("Failed");
-          else if (isApproval)
-            msg("Approval confirmed. Review the transaction again.");
+          else if (isApproval) await continueWithdrawal(false);
           else {
             await open();
             done(hash);
@@ -512,15 +631,25 @@ export default function Portfolio({
               {percent}% · {review.p.pair.join(" / ")} · {fmt(review.n, "tQMS")}{" "}
               LP
             </b>
-            {review.p.pair.map((s, i) => (
-              <article className="qsBadge" key={s}>
-                {fmt(review.q.outputs[i], s)} {s}
-                <br />
-                <small>
-                  {tr("Min.")} {fmt(review.q.limits[i], s)} {s}
-                </small>
-              </article>
-            ))}
+            {approvedLP && !review.q.approval && (
+              <div className="approvalSteps">
+                <b>✓ {tr("Token approval")} · LP</b>
+                {tr("LP approved. No liquidity has been withdrawn yet.")}
+              </div>
+            )}
+            <div className="withdrawOutputs">
+              <small>{tr("You receive")}</small>
+              {review.p.pair.map((s, i) => (
+                <article className="qsBadge" key={s}>
+                  <b>
+                    {fmt(review.q.outputs[i], s)} {s}
+                  </b>
+                  <small>
+                    {tr("Min.")} {fmt(review.q.limits[i], s)} {s}
+                  </small>
+                </article>
+              ))}
+            </div>
             <div className="lpEstimate">
               <small>{tr("Estimated share after transaction")}</small>
               <strong>
@@ -539,25 +668,51 @@ export default function Portfolio({
               Qwap · {tr("Slippage")}{" "}
               {(review.q.bps / 100).toLocaleString(lang)}%
             </p>
-            <small>{router}</small>
+            <small className="lpRouter">
+              {tr("Qwap contract")}
+              <code>{router}</code>
+            </small>
             <p>
               {tr(review.q.approval ? "Approval fee only" : "Network fee")} ≈{" "}
               {review.q.fee} tQMS
             </p>
+            {review.q.approval && (
+              <div className="approvalSteps">
+                <b>1 · {tr("Token approval")} · LP</b>
+                {tr(
+                  demo
+                    ? "Approval only. Confirm the transaction separately."
+                    : "Approve LP access first. If amounts stay the same, your wallet will then ask you to sign the withdrawal.",
+                )}
+                <b>2 · {tr("Remove liquidity")}</b>
+              </div>
+            )}
             <button
               className="primary"
               disabled={
-                busy || blocked || hidden || (!demo && !!networkWarning)
+                busy ||
+                blocked ||
+                hidden ||
+                !!pending ||
+                (!demo && !!networkWarning)
               }
-              onClick={confirm}
+              onClick={() => confirm()}
             >
-              {review.q.approval
-                ? tr("Token approval") + " · LP"
-                : tr("Confirm in wallet")}
+              {pending
+                ? tr("Pending")
+                : review.q.approval
+                  ? tr("Token approval") + " · LP"
+                  : tr("Confirm in wallet")}
             </button>
             <button
               className="portfolioBack"
-              onClick={() => set(undefined)}
+              onClick={() => {
+                deadline.current = 0;
+                next.current = undefined;
+                track("");
+                set(undefined);
+                msg("");
+              }}
               disabled={busy}
             >
               {tr("Back")}
@@ -567,7 +722,15 @@ export default function Portfolio({
         {!demo && (review || expanded) && networkWarning && (
           <p role="alert">{networkWarning}</p>
         )}
-        <p role="status">{message ? tr(message) : busy ? "…" : ""}</p>
+        <p role="status">
+          {prompting && !demo
+            ? tr("Waiting for wallet…")
+            : message
+              ? tr(message)
+              : busy
+                ? "…"
+                : ""}
+        </p>
         {pending && (
           <>
             {!demo && (
@@ -579,12 +742,14 @@ export default function Portfolio({
                 {tr("View on explorer")}
               </a>
             )}
-            <button
-              disabled={busy}
-              onClick={() => poll(pending, approval.current)}
-            >
-              {tr("Refresh")}
-            </button>
+            {demo && (
+              <button
+                disabled={busy}
+                onClick={() => poll(pending, approval.current)}
+              >
+                {tr("Refresh")}
+              </button>
+            )}
           </>
         )}
       </section>

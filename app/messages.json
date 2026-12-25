@@ -3078,5 +3078,45 @@
     "请先授权支出。如果金额不变，钱包将随后请求签名以添加流动性。",
     "Setujui izin terlebih dahulu. Jika jumlah tidak berubah, dompet akan meminta tanda tangan untuk menambah likuiditas.",
     "Сначала разрешите расходование. Если суммы не изменятся, кошелёк попросит подписать добавление ликвидности."
+  ],
+  "Approve LP access first. If amounts stay the same, your wallet will then ask you to sign the withdrawal.": [
+    "Önce LP harcama iznini onayla. Tutarlar değişmezse cüzdanın çekim için ayrı bir imza isteyecek.",
+    "Autoriza primero el gasto de LP. Si los importes no cambian, tu cartera pedirá que firmes el retiro.",
+    "Autorize primeiro o gasto de LP. Se os valores não mudarem, sua carteira pedirá a assinatura da retirada.",
+    "请先授权使用 LP 代币。如果金额不变，钱包将请求签名以提取流动性。",
+    "Setujui izin LP terlebih dahulu. Jika jumlah tidak berubah, dompet akan meminta tanda tangan untuk penarikan.",
+    "Сначала разрешите расходование LP. Если суммы не изменятся, кошелёк попросит подписать вывод."
+  ],
+  "LP approved. No liquidity has been withdrawn yet.": [
+    "LP izni verildi. Henüz likidite çekilmedi.",
+    "Permiso de LP concedido. Aún no se ha retirado liquidez.",
+    "Permissão de LP concedida. A liquidez ainda não foi retirada.",
+    "LP 已授权，尚未提取流动性。",
+    "Izin LP diberikan. Likuiditas belum ditarik.",
+    "Разрешение LP выдано. Ликвидность ещё не выведена."
+  ],
+  "Withdrawal cancelled. Your LP permission may still be active.": [
+    "Çekim iptal edildi. LP iznin hâlâ geçerli olabilir.",
+    "Retiro cancelado. El permiso de LP puede seguir activo.",
+    "Retirada cancelada. A permissão de LP ainda pode estar ativa.",
+    "已取消提取。LP 授权可能仍然有效。",
+    "Penarikan dibatalkan. Izin LP mungkin masih aktif.",
+    "Вывод отменён. Разрешение LP может оставаться активным."
+  ],
+  "The LP balance changed. Review your position again.": [
+    "LP bakiyesi değişti. Pozisyonunu tekrar incele.",
+    "El saldo de LP ha cambiado. Revisa tu posición.",
+    "O saldo de LP mudou. Confira sua posição novamente.",
+    "LP 余额已变化，请重新检查仓位。",
+    "Saldo LP berubah. Periksa kembali posisi Anda.",
+    "Баланс LP изменился. Проверьте позицию ещё раз."
+  ],
+  "You receive": [
+    "Alacağın tutar",
+    "Recibirás",
+    "Você recebe",
+    "预计收到",
+    "Anda menerima",
+    "Вы получите"
   ]
 }
