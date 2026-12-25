@@ -240,6 +240,8 @@ const submit = async () => {
     })),
   );
   const first = await snapshotRead(30);
+  assert.equal(first.previous.length,30);
+  assert.equal((await snapshotRead(7)).previous.length,7);
   const reads = lists;
   const second = await snapshotRead("30&page=2");
   const third = await snapshotRead("30&page=3");

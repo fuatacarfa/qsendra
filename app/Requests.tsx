@@ -1,27 +1,58 @@
+import { decide } from "./decision";
 import { useState, useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { demo, save, read, units, short } from "./payments";
 import { useLanguage } from "./Language";
 
-type Bill = { id: string; date: string; amount: string; note: string; due: string };
+type Bill = {
+  paid?: boolean;
+  id: string;
+  date: string;
+  amount: string;
+  note: string;
+  due: string;
+};
 function reference() {
-  return "QS-" + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0").toUpperCase();
+  return (
+    "QS-" +
+    crypto
+      .getRandomValues(new Uint32Array(1))[0]
+      .toString(16)
+      .padStart(8, "0")
+      .toUpperCase()
+  );
 }
-export default function Requests({ account, link, amount, choose }: {
-  account: string; link: string; amount: string; choose: (amount: string) => void;
+export default function Requests({
+  account,
+  link,
+  amount,
+  choose,
+}: {
+  account: string;
+  link: string;
+  amount: string;
+  choose: (amount: string) => void;
 }) {
   const { tr } = useLanguage();
   const key = "qs-requests-" + account;
   const [saved, update] = useState<Bill[]>(() => {
     const data = read<Bill[]>(key, []);
     if (!Array.isArray(data)) return [];
-    return data.filter(v => {
-      try {
-        units(v.amount);
-        return /^QS-[A-F0-9]{8}$/.test(v.id) && typeof v.note === "string" &&
-          typeof v.due === "string" && typeof v.date === "string";
-      } catch { return false; }
-    }).slice(0,50);
+    return data
+      .filter((v) => {
+        try {
+          units(v.amount);
+          return (
+            /^QS-[A-F0-9]{8}$/.test(v.id) &&
+            typeof v.note === "string" &&
+            typeof v.due === "string" &&
+            typeof v.date === "string"
+          );
+        } catch {
+          return false;
+        }
+      })
+      .slice(0, 50);
   });
   const [id, identify] = useState(reference);
   const [due, setDue] = useState("");
@@ -29,9 +60,14 @@ export default function Requests({ account, link, amount, choose }: {
   const [message, say] = useState("");
   const [busy, wait] = useState(false);
   const qr = useRef<HTMLDivElement>(null);
-  const date = saved.find(v => v.id === id)?.date || new Date().toISOString().slice(0,10);
+  const date =
+    saved.find((v) => v.id === id)?.date ||
+    new Date().toISOString().slice(0, 10);
   function persist(rows: Bill[]) {
-    if (!save(key, rows)) { say("Browser storage unavailable."); return; }
+    if (!save(key, rows)) {
+      say("Browser storage unavailable.");
+      return;
+    }
     update(rows);
     say("");
   }
@@ -44,73 +80,222 @@ export default function Requests({ account, link, amount, choose }: {
       const { PDFDocument } = await import("pdf-lib");
       const doc = await PDFDocument.create();
       doc.setTitle("Qsendra " + id);
-      const page = doc.addPage([595,842]);
+      const page = doc.addPage([595, 842]);
       // Render localized labels and user text with the browser's fallback fonts.
       const canvas = document.createElement("canvas");
-      canvas.width = 1190; canvas.height = 1684;
+      canvas.width = 1190;
+      canvas.height = 1684;
       const g = canvas.getContext("2d")!;
-      g.scale(2,2);
-      g.fillStyle = "#fff"; g.fillRect(0,0,595,842);
-      g.fillStyle = "#274eca"; g.fillRect(0,0,595,9);
-      function line(value: string, y: number, size=14, blue=false) {
+      g.scale(2, 2);
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, 595, 842);
+      g.fillStyle = "#274eca";
+      g.fillRect(0, 0, 595, 9);
+      function line(value: string, y: number, size = 14, blue = false) {
         g.fillStyle = blue ? "#2549bb" : "#14213b";
         g.font = (size >= 20 ? "bold " : "") + size + "px sans-serif";
         g.fillText(value, 40, y, 515);
       }
       line("Qsendra   /   QMS Testnet", 60, 20, true);
       line(tr("Invoice") + "   ·   " + id, 108, 26);
-      line(tr("Date") + "   " + date + " UTC     " + tr("Due date") + "   " + (due || "—"), 145);
+      line(
+        tr("Date") +
+          "   " +
+          date +
+          " UTC     " +
+          tr("Due date") +
+          "   " +
+          (due || "—"),
+        145,
+      );
       line(amount + " tQMS", 204, 32, true);
       line(tr("To"), 251, 12, true);
       line(account, 276, 15);
       line(tr("Description"), 318, 12, true);
       const chars = Array.from(note || "—");
-      for (let i=0; i<chars.length; i+=32) line(chars.slice(i,i+32).join(""), 343+i/32*22);
+      for (let i = 0; i < chars.length; i += 32)
+        line(chars.slice(i, i + 32).join(""), 343 + (i / 32) * 22);
       line(tr("Payment link"), 440, 12, true);
       line(link, 463, 12);
-      line(tr(demo ? "Preview only · No payment possible" : "Testnet only / No monetary value"), 773, 15, true);
+      line(
+        tr(
+          demo
+            ? "Preview only · No payment possible"
+            : "Testnet only / No monetary value",
+        ),
+        773,
+        15,
+        true,
+      );
       line(tr("Not proof of payment"), 799);
-      g.fillStyle="#eaf0ff";
-      g.beginPath(); g.roundRect(40,482,515,259,20); g.fill();
-      g.fillStyle="#fff";
-      g.beginPath(); g.roundRect(168,485,259,253,16); g.fill();
-      page.drawImage(await doc.embedPng(canvas.toDataURL()), { x:0, y:0, width:595, height:842 });
-      page.drawImage(await doc.embedPng(image), { x:174, y:107, width:247, height:247 });
+      g.fillStyle = "#eaf0ff";
+      g.beginPath();
+      g.roundRect(40, 482, 515, 259, 20);
+      g.fill();
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.roundRect(168, 485, 259, 253, 16);
+      g.fill();
+      page.drawImage(await doc.embedPng(canvas.toDataURL()), {
+        x: 0,
+        y: 0,
+        width: 595,
+        height: 842,
+      });
+      page.drawImage(await doc.embedPng(image), {
+        x: 174,
+        y: 107,
+        width: 247,
+        height: 247,
+      });
       const a = document.createElement("a");
       a.download = id + ".pdf";
-      a.href = URL.createObjectURL(new Blob([new Uint8Array(await doc.save())], {type:"application/pdf"}));
+      a.href = URL.createObjectURL(
+        new Blob([new Uint8Array(await doc.save())], {
+          type: "application/pdf",
+        }),
+      );
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    } catch { say("Please try again."); } finally { wait(false); }
+    } catch {
+      say("Please try again.");
+    } finally {
+      wait(false);
+    }
   }
-  return <details className="billTools">
-    <summary>{tr("Invoice")} · PDF / {tr("Saved requests")} ({saved.length})</summary>
-    <div>
-      <strong>{id} · {short(account)}</strong>
-      <label>{tr("Description")}<input maxLength={96} autoComplete="off" value={note}
-        onChange={e => describe(e.target.value.replace(/[\u202a-\u202e\u2066-\u2069]/g, ""))} /></label>
-      <label>{tr("Due date")}<input type="date" value={due} onChange={e => setDue(e.target.value)} /></label>
-      <div hidden ref={qr}><QRCodeCanvas value={link} size={880} level="M" fgColor="#101b39" marginSize={4} /></div>
-      <small>{tr("Not proof of payment")} · {tr(demo ? "Saved until reload" : "Saved on this device")}</small>
-      <button className="outline" disabled={!amount || busy} onClick={invoice}>
-        {busy ? tr("Preparing PDF…") : tr("Invoice") + " · PDF"}
-      </button>
-      <button className="outline" disabled={!amount || busy || (saved.length >= 50 && !saved.some(v => v.id === id))}
-        onClick={() => persist([{ id, date, amount, note, due }, ...saved.filter(v => v.id !== id)])}>
-        {tr("Save request")}
-      </button>
-      <button className="blue" onClick={() => {
-        identify(reference()); describe(""); setDue(""); choose(""); say("");
-      }}>{tr("New request")}</button>
-      <small role="status">{tr(message)}</small>
-      {saved.map(v => <div className="billRow" key={v.id}>
-        <button onClick={() => {
-          identify(v.id); setDue(v.due); describe(v.note); choose(v.amount); say("");
-        }}>{v.id} · {v.amount} tQMS {v.due && " · " + v.due}</button>
-        <button className="blue" onClick={() => {
-          if (confirm(tr("Remove") + " " + v.id + "?")) persist(saved.filter(r => r.id !== v.id));
-        }}>{tr("Remove")}</button>
-      </div>)}
-    </div>
-  </details>;
+  return (
+    <details className="billTools">
+      <summary>
+        {tr("Invoice")} · PDF / {tr("Saved requests")} ({saved.length})
+      </summary>
+      <div>
+        <strong>
+          {id} · {short(account)}
+        </strong>
+        <label>
+          {tr("Description")}
+          <input
+            maxLength={96}
+            autoComplete="off"
+            value={note}
+            onChange={(e) =>
+              describe(
+                e.target.value.replace(/[\u202a-\u202e\u2066-\u2069]/g, ""),
+              )
+            }
+          />
+        </label>
+        <label>
+          {tr("Due date")}
+          <input
+            type="date"
+            value={due}
+            onChange={(e) => setDue(e.target.value)}
+          />
+        </label>
+        <div hidden ref={qr}>
+          <QRCodeCanvas
+            value={link}
+            size={880}
+            level="M"
+            fgColor="#101b39"
+            marginSize={4}
+          />
+        </div>
+        <small>
+          {tr("Not proof of payment")} ·{" "}
+          {tr(demo ? "Saved until reload" : "Saved on this device")}
+        </small>
+        <button
+          className="outline"
+          disabled={!amount || busy}
+          onClick={invoice}
+        >
+          {busy ? tr("Preparing PDF…") : tr("Invoice") + " · PDF"}
+        </button>
+        <button
+          className="outline"
+          disabled={
+            !amount ||
+            busy ||
+            (saved.length >= 50 && !saved.some((v) => v.id === id))
+          }
+          onClick={() =>
+            persist([
+              {
+                id,
+                date,
+                amount,
+                note,
+                due,
+                paid: saved.some(
+                  (v) => v.id === id && v.amount === amount && v.paid === true,
+                ),
+              },
+              ...saved.filter((v) => v.id !== id),
+            ])
+          }
+        >
+          {tr("Save request")}
+        </button>
+        <button
+          className="blue"
+          onClick={() => {
+            identify(reference());
+            describe("");
+            setDue("");
+            choose("");
+            say("");
+          }}
+        >
+          {tr("New request")}
+        </button>
+        <small role="status">{tr(message)}</small>
+        {saved.map((v) => (
+          <div className="billRow" key={v.id}>
+            <button
+              className="qsBadge"
+              aria-pressed={!!v.paid}
+              onClick={() =>
+                persist(
+                  saved.map((r) =>
+                    r.id === v.id ? { ...r, paid: !v.paid } : r,
+                  ),
+                )
+              }
+            >
+              {tr(
+                v.paid
+                  ? "Paid (manual)"
+                  : v.due && v.due < new Date().toISOString().slice(0, 10)
+                    ? "Overdue"
+                    : "Pending",
+              )}{" "}
+              {!v.paid && "· " + tr("Manual")}
+            </button>
+            <button
+              onClick={() => {
+                identify(v.id);
+                setDue(v.due);
+                describe(v.note);
+                choose(v.amount);
+                say("");
+              }}
+            >
+              {v.id} · {v.amount} tQMS {v.due && " · " + v.due}
+            </button>
+            <button
+              className="blue"
+              onClick={async () => {
+                if (await decide(tr("Remove") + " " + v.id + "?", tr))
+                  persist(saved.filter((r) => r.id !== v.id));
+              }}
+            >
+              {tr("Remove")}
+            </button>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
 }

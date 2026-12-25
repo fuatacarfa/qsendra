@@ -287,7 +287,7 @@ export function checkIntent(
         !symbol ||
         args[0] !== router ||
         value !== BigInt(0) ||
-        args[1] <= BigInt(0) ||
+        abi.encodeFunctionData("approve",args) !== data ||
         args[1] >= BigInt(1) << BigInt(192)
       )
         throw reject();

@@ -182,6 +182,48 @@ export default function Markets({
   const [risk, setRisk] = useState<string[]>([]);
   const [riskAccepted, acknowledge] = useState(false);
   const [highAccepted, confirmImpact] = useState(false);
+  const [time, clock] = useState(Date.now),
+    [change, delta] = useState("");
+  useEffect(() => {
+    if (!quote) {
+      delta("");
+      return;
+    }
+    clock(Date.now());
+    const id = setInterval(() => clock(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [quote]);
+  useEffect(() => {
+    if (!quote || pool || busy || !active || demo || wrapping) return;
+    let live = true,
+      inflight = false;
+    const id = setInterval(async () => {
+      if (inflight || document.hidden || Date.now() / 1000 >= quote.end - 15)
+        return;
+      inflight = true;
+      try {
+        const fresh = await preview(account, pair, amount, false);
+        if (live)
+          delta(
+            (
+              (Number(fresh.formatted) / Number(quote.output) - 1) *
+              100
+            ).toLocaleString(lang, {
+              maximumFractionDigits: 6,
+              signDisplay: "always",
+            }) + "%",
+          );
+      } catch {
+        if (live) delta("—");
+      } finally {
+        inflight = false;
+      }
+    }, 15000);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, [quote, pool, busy, active, wrapping, account, pair, amount, lang]);
   const impact = quote?.impact ?? 0;
   const unknownImpact = !pool && quote?.impact === null;
   const needsImpactConsent = unknownImpact || impact > 0.1;
@@ -294,6 +336,15 @@ export default function Markets({
           fresh.route !== quote.route ||
           fresh.impact !== quote.impact
         ) {
+          delta(
+            (
+              (Number(fresh.output) / Number(quote.output) - 1) *
+              100
+            ).toLocaleString(lang, {
+              maximumFractionDigits: 6,
+              signDisplay: "always",
+            }) + "%",
+          );
           setQuote(fresh);
           setValues([values[0], fresh.output]);
           agree(false);
@@ -621,6 +672,30 @@ export default function Markets({
           </div>
           {quote && (
             <>
+              <div className="qsBadge">
+                {tr("Review window")} ·{" "}
+                {Math.max(0, quote.end - 15 - Math.floor(time / 1000))} s{" "}
+                {change && " · Δ " + change}
+                {!hidden &&
+                  funds &&
+                  quote.fee !== "—" &&
+                  !quote.approval &&
+                  pair.map((s, i) => {
+                    const d = decimals(s),
+                      balance = funds.raw[i],
+                      after =
+                        balance +
+                        (i && !pool ? BigInt(1) : -BigInt(1)) *
+                          parseUnits(i ? quote.output : values[0], d) -
+                        (s === "tQMS" ? parseUnits(quote.fee, 18) : BigInt(0));
+                    return (
+                      <div key={s}>
+                        {s} · {formatUnits(balance, d)} → ≈{" "}
+                        {formatUnits(after, d)}
+                      </div>
+                    );
+                  })}
+              </div>
               <p>
                 {tr(quote.approval ? "Approval fee only" : "Network fee")} ≈{" "}
                 {quote.fee} tQMS

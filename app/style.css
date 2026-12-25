@@ -3336,3 +3336,35 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .app .receiptReady .primary{width:auto;margin-left:auto;font-size:14px;padding:10px 16px;min-height:44px}
 .app .receiptReady button:last-child{padding:8px}
 @media(max-width:590px){.app .receiptReady .primary{width:100%;order:2}.receiptReady button:last-child{margin-left:auto}.guestHome>.queueBar{margin:10px 0 14px}.queueBar .networkState summary{font-size:12px;padding-inline:9px}.queueBar .modeTabs{padding-right:9px}}
+
+/* Receipt verification, transaction reviews and permission controls */
+.app .decision[open]{width:min(400px,92vw);padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 72px #060d2540}
+.app .decision p{grid-column:1/-1;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7;font-weight:650;margin:0 0 10px}
+.app .decision button{min-width:0;white-space:normal;height:auto;padding:12px 8px}
+.app .qsBadge{font-variant-numeric:tabular-nums;font-size:13px;line-height:1.65;overflow-wrap:anywhere;background:linear-gradient(110deg,#668bff19,#668bff06);padding:12px 16px;margin:10px 0;border:1px solid var(--line);border-radius:16px;color:var(--ink);max-width:100%;min-width:0}
+.app .qsBadge summary{cursor:pointer;font-weight:750;padding:5px 0}
+.app .permissions code{display:block;margin:12px 0;overflow-wrap:anywhere}
+.permissions>div,.trendRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.permissions>div span{min-width:0;overflow-wrap:anywhere}
+.trendRow>div{flex:auto;padding:10px;border-radius:12px;background:var(--bg)}
+.trendRow b{font-size:20px}
+.app .verifyBox{padding:clamp(20px,5vw,52px);width:min(100%,680px);margin:auto;min-height:100vh;overflow-wrap:anywhere}
+.verifyBox input,.verifyBox .primary{width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.verifyBox input{color:var(--ink);background:var(--bg)}
+.app .billRow{flex-wrap:wrap}
+.app .billRow .qsBadge{padding:6px 10px;font-size:12px}
+.app .billRow .qsBadge[aria-pressed=true]{background:#1db58820}
+.app .receiptReady{flex-wrap:wrap;gap:10px}
+.app .receiptReady .blue{font-size:13px}
+.app .qsBadge[role=status],.app .receiptReady{animation:qsAppear .24s ease-out}
+@keyframes qsAppear{from{opacity:.25;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.app .receiptReady{animation:none}}
+.verifyTop{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:32px}
+.verifyTop .wordmark{width:134px;height:32px}
+.app .verifyBox .Confirmed{color:var(--ink);border-left:4px solid #22ba91;padding-left:12px}
+.verifyBox p{font-size:14px;line-height:1.65;color:var(--soft)}
+.verifyBox a{color:var(--blue)}
+.verifyTop a{color:var(--ink)}
+.app .verifyBox code{white-space:normal;overflow-wrap:anywhere}
+.app .qsBadge .outline:disabled,.verifyBox .primary:disabled{opacity:.58}
+@media(prefers-reduced-motion:no-preference){.app .permissions>button:disabled,.app .verifyBox .primary:disabled{animation:qsPulse 1s alternate infinite}@keyframes qsPulse{to{opacity:.85}}}

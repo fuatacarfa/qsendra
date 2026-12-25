@@ -11,6 +11,7 @@ export type Tx = {
   fee: string;
   status: "Confirmed" | "Failed" | "Pending";
   block?: number;
+  observedSeconds?: number;
   data?: string;
   value?: string;
   expires?: number;
@@ -23,6 +24,7 @@ export type Tx = {
   market?: {
     kind: "Swap" | "Liquidity" | "Remove liquidity";
     actual?: boolean;
+    original?: string;
     first: string;
     second: string;
     quote: string;

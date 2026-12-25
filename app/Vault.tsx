@@ -1,3 +1,4 @@
+import { decide } from "./decision";
 import { shared, endShared, type Signer } from "./sharedSession";
 import { useBackdrop } from "./useBackdrop";
 import { useEffect, useRef, useState } from "react";
@@ -319,11 +320,14 @@ export default function VaultPanel({
       if (page === "remove") {
         if (
           !saved ||
-          !window.confirm(
+          !(await decide(
             tr(
               "Remove this wallet from this browser? You will need your backup and password.",
             ),
-          )
+            tr,
+          )) ||
+          epoch !== generation.current ||
+          !ref.current?.open
         )
           return;
         if (m.current()?.json !== vault.json) throw Error();
@@ -370,13 +374,16 @@ export default function VaultPanel({
         const existing = m.current();
         if (existing && existing.address !== wallet.address) throw Error();
         if (
-          existing &&
-          existing.json !== vault.json &&
-          !window.confirm(
-            tr(
-              "Replace the wallet on this device with this backup? Its password will become active.",
-            ),
-          )
+          (existing &&
+            existing.json !== vault.json &&
+            !(await decide(
+              tr(
+                "Replace the wallet on this device with this backup? Its password will become active.",
+              ),
+              tr,
+            ))) ||
+          epoch !== generation.current ||
+          !ref.current?.open
         )
           return;
         if (!existing || existing.json !== vault.json) {

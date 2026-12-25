@@ -2766,5 +2766,181 @@
     "我接受重复兑换的风险。",
     "Saya menerima risiko pertukaran ganda.",
     "Я принимаю риск двойного обмена."
+  ],
+  "Confirm action": [
+    "İşlemi onayla",
+    "Confirmar acción",
+    "Confirmar ação",
+    "确认操作",
+    "Konfirmasi tindakan",
+    "Подтвердить"
+  ],
+  "Manual": [
+    "Elle",
+    "Manual",
+    "Manual",
+    "手动",
+    "Manual",
+    "Вручную"
+  ],
+  "Paid (manual)": [
+    "Ödendi (elle)",
+    "Pagado (manual)",
+    "Pago (manual)",
+    "已手动标记为已付",
+    "Lunas (manual)",
+    "Оплачено вручную"
+  ],
+  "Overdue": [
+    "Vadesi geçti",
+    "Vencida",
+    "Em atraso",
+    "已逾期",
+    "Lewat jatuh tempo",
+    "Просрочено"
+  ],
+  "Elapsed": [
+    "Geçen süre",
+    "Tiempo transcurrido",
+    "Tempo decorrido",
+    "已用时间",
+    "Waktu berlalu",
+    "Прошло"
+  ],
+  "Deadline": [
+    "Son geçerlilik saati",
+    "Hora límite",
+    "Prazo",
+    "截止时间",
+    "Batas waktu",
+    "Крайний срок"
+  ],
+  "Review window": [
+    "Teklifi onaylamak için kalan süre",
+    "Tiempo para confirmar",
+    "Tempo para confirmar",
+    "确认剩余时间",
+    "Sisa waktu konfirmasi",
+    "Время для подтверждения"
+  ],
+  "Unusual address. Check every character.": [
+    "Olağandışı adres. Tüm karakterleri kontrol et.",
+    "Dirección inusual. Revisa cada carácter.",
+    "Endereço incomum. Confira cada caractere.",
+    "地址异常，请逐字核对。",
+    "Alamat tidak biasa. Periksa setiap karakter.",
+    "Необычный адрес. Проверьте каждый символ."
+  ],
+  "Verify transaction": [
+    "İşlemi doğrula",
+    "Verificar transacción",
+    "Verificar transação",
+    "验证交易",
+    "Verifikasi transaksi",
+    "Проверить транзакцию"
+  ],
+  "Share receipt": [
+    "Makbuzu paylaş",
+    "Compartir recibo",
+    "Compartilhar recibo",
+    "分享收据",
+    "Bagikan tanda terima",
+    "Поделиться квитанцией"
+  ],
+  "Native value": [
+    "İşlemin tQMS değeri",
+    "Valor en tQMS",
+    "Valor em tQMS",
+    "交易的 tQMS 值",
+    "Nilai tQMS",
+    "Сумма в tQMS"
+  ],
+  "Check the PDF against the chain. Token amounts require the explorer.": [
+    "PDF bilgilerini zincir kaydıyla karşılaştır. Token tutarlarını gezginden kontrol et.",
+    "Compara el PDF con la cadena. Consulta los tokens en el explorador.",
+    "Compare o PDF com a rede. Confira os tokens no explorador.",
+    "请将 PDF 与链上数据核对。代币金额请查看浏览器。",
+    "Cocokkan PDF dengan data jaringan. Periksa jumlah token di penjelajah.",
+    "Сверьте PDF с блокчейном. Суммы токенов смотрите в обозревателе."
+  ],
+  "Spending permissions": [
+    "Harcama izinleri",
+    "Permisos de gasto",
+    "Permissões de gasto",
+    "支出授权",
+    "Izin pengeluaran",
+    "Разрешения на списание"
+  ],
+  "Revoke": [
+    "İzni kaldır",
+    "Revocar",
+    "Revogar",
+    "撤销授权",
+    "Cabut izin",
+    "Отозвать"
+  ],
+  "Previous period → current period": [
+    "Önceki dönem → güncel dönem",
+    "Periodo anterior → actual",
+    "Período anterior → atual",
+    "上一期 → 本期",
+    "Periode lalu → saat ini",
+    "Прошлый период → текущий"
+  ],
+  "This session": [
+    "Bu oturum",
+    "Esta sesión",
+    "Esta sessão",
+    "本次会话",
+    "Sesi ini",
+    "Этот сеанс"
+  ],
+  "No transactions in this period.": [
+    "Bu dönemde işlem bulunmuyor.",
+    "No hay transacciones en este periodo.",
+    "Nenhuma transação neste período.",
+    "此期间没有交易。",
+    "Tidak ada transaksi pada periode ini.",
+    "За этот период транзакций нет."
+  ],
+  "Success rate · loaded history": [
+    "Başarı oranı · yüklenen geçmiş",
+    "Tasa de éxito · historial cargado",
+    "Taxa de sucesso · histórico carregado",
+    "成功率 · 已加载记录",
+    "Tingkat keberhasilan · riwayat dimuat",
+    "Доля успешных · загруженная история"
+  ],
+  "Typical wait · recent confirmations": [
+    "Tipik süre · son onaylar",
+    "Espera habitual · confirmaciones recientes",
+    "Espera típica · confirmações recentes",
+    "近期确认的典型用时",
+    "Waktu tunggu umum · konfirmasi terkini",
+    "Обычное время · последние подтверждения"
+  ],
+  "No reliable estimate": [
+    "Güvenilir tahmin yok",
+    "Sin estimación fiable",
+    "Sem estimativa confiável",
+    "暂无可靠估计",
+    "Belum ada estimasi andal",
+    "Нет надёжной оценки"
+  ],
+  "Replacement requires a pending transaction in the wallet.": [
+    "Hızlandırma ve iptal için işlemin cüzdanda bekliyor olması gerekir.",
+    "Para acelerar o cancelar, la transacción debe estar pendiente en la cartera.",
+    "Para acelerar ou cancelar, a transação deve estar pendente na carteira.",
+    "加速或取消需要钱包中有待处理的交易。",
+    "Percepatan atau pembatalan memerlukan transaksi tertunda di dompet.",
+    "Для ускорения или отмены нужна ожидающая транзакция в кошельке."
+  ],
+  "Verification link copied": [
+    "Doğrulama bağlantısı kopyalandı",
+    "Enlace de verificación copiado",
+    "Link de verificação copiado",
+    "验证链接已复制",
+    "Tautan verifikasi disalin",
+    "Ссылка для проверки скопирована"
   ]
 }

@@ -1,3 +1,4 @@
+import { decide } from "./decision";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./Language";
 import { explorer, lookupMarket, short, type Tx } from "./payments";
@@ -68,6 +69,12 @@ export default function Queue({
       window.removeEventListener("online", poll);
     };
   }, [tick]);
+  const [clock, now] = useState(Date.now);
+  useEffect(() => {
+    if (!rows.some((t) => t.status === "Pending")) return;
+    const id = setInterval(() => now(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [rows]);
   const status = health(block?.time || 0);
   const age = block
     ? Math.max(0, Math.floor((Date.now() - block.time) / 1000))
@@ -94,6 +101,27 @@ export default function Queue({
     stalled.current = !!warning;
   }, [warning, account]);
   const list = rows.filter((t) => t.from === account && !t.archived);
+  function typical(t: Tx) {
+    const values = list
+      .filter(
+        (r) =>
+          r.status === "Confirmed" &&
+          r.approval === t.approval &&
+          r.market?.kind === t.market?.kind &&
+          r.time > Date.now() - 7 * 86400000 &&
+          r.observedSeconds &&
+          r.observedSeconds > 0,
+      )
+      .slice(0, 15)
+      .map((r) => r.observedSeconds!)
+      .sort((a, b) => a - b);
+    return values.length < 3 || warning || t.previous || absent.has(t.hash)
+      ? tr("No reliable estimate")
+      : tr("Typical wait · recent confirmations") +
+          " ≈ " +
+          values[Math.floor(values.length / 2)] +
+          " s";
+  }
   const pending = list.filter((t) => t.status === "Pending");
   const unseen = pending.filter((t) => absent.has(t.hash) && !t.previous);
   const visible = pending.filter((t) => !unseen.includes(t));
@@ -299,6 +327,30 @@ export default function Queue({
                   )}
                 </strong>
                 <small>{new Date(t.time).toLocaleString(lang)}</small>
+                {t.status === "Pending" && (
+                  <div className="qsBadge">
+                    {tr("Elapsed")} ·{" "}
+                    {Math.max(0, Math.floor((clock - t.time) / 1000))} s
+                    <div>{typical(t)}</div>
+                    {t.expires && (
+                      <div>
+                        {tr("Deadline")} ·{" "}
+                        {new Date(t.expires * 1000).toLocaleTimeString(lang)}
+                      </div>
+                    )}
+                    <div>
+                      {tr(
+                        unseen.includes(t) || missing === t.hash
+                          ? "Transaction not found on QMS yet."
+                          : t.previous
+                            ? "Only one transaction can confirm. Cancellation is not guaranteed."
+                            : blocked
+                              ? "Use your wallet’s activity screen to speed up or cancel."
+                              : "Pending",
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
               <span className="queueLabel" data-state={t.status}>
                 {tr(t.cancelled ? "Cancelled" : t.status)}
@@ -366,17 +418,21 @@ export default function Queue({
                       <p>
                         {tr(
                           "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.",
+                        )}{" "}
+                        {tr(
+                          "Replacement requires a pending transaction in the wallet.",
                         )}
                       </p>
                     )}
                     <button
                       disabled={working}
-                      onClick={() => {
+                      onClick={async () => {
                         if (
-                          confirm(
+                          await decide(
                             tr(
                               "Remove from this list? Confirmation checks will continue. This does not cancel the transaction. Do not resend.",
                             ),
+                            tr,
                           )
                         )
                           archive(t);

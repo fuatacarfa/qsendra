@@ -1,4 +1,5 @@
 "use client";
+import Trends from "./Trends";
 import { useEffect, useState } from "react";
 import {
   ChevronLeft,
@@ -23,7 +24,8 @@ export default function Analytics() {
   const [days, range] = useState(30),
     [tick, refresh] = useState(0),
     [data, set] = useState<
-      (ReturnType<typeof aggregate> & { page: number }) | null
+      | (ReturnType<typeof aggregate> & { page: number; previous?: number[] })
+      | null
     >(null),
     [error, fail] = useState(false);
   useEffect(() => {
@@ -216,6 +218,12 @@ export default function Analytics() {
               {tr("App submissions")} · {data.total - data.historical}　{" "}
               {tr("Verified history")} · {data.historical}
             </p>
+            <Trends
+              now={data.now}
+              previous={data.previous}
+              daily={data.daily}
+            />
+            {!data.total && <p>{tr("No transactions in this period.")}</p>}
             <div className="paNumbers">
               {[
                 data.wallets,

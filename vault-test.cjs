@@ -356,8 +356,8 @@ async function call(method, params) {
     await p.setInputFiles(".vault input[type=file]", await d.path());
     await p.waitForSelector('.vault h2:text("Restore backup")');
     await pw();
-    p.once("dialog", (dialog) => dialog.accept());
     await submit();
+    await click(".decision .primary");
     await p.waitForSelector(".transfer");
     assert.equal(JSON.parse(await stored()).json, backup.json);
     await click(".account");
@@ -365,13 +365,13 @@ async function call(method, params) {
     await click(".removeWallet");
     await pw();
     await p.check(".vault .consent input");
-    p.once("dialog", (dialog) => dialog.dismiss());
     await submit();
+    await click(".decision .outline");
     await p.waitForSelector(".vault .primary:enabled");
     assert(await stored());
     await pw();
-    p.once("dialog", (dialog) => dialog.accept());
     await submit();
+    await click(".decision .primary");
     await p.waitForSelector(".startActions");
     assert.equal(await stored(), null);
     console.log("Backup replacement and explicit removal OK");

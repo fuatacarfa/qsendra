@@ -30,6 +30,13 @@ export default function MarketProgress({
   const [checking, check] = useState(false);
   const state = row?.status;
   const pending = state === "Pending";
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    if (!pending) return;
+    tick(Date.now());
+    const id = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [pending, row?.hash]);
   useLayoutEffect(() => {
     const d = ref.current;
     if (!d || !row) return;
@@ -121,6 +128,17 @@ export default function MarketProgress({
         </div>
         <div className="txSeal">{icon}</div>
         <h2 role="status">{result}</h2>
+        {pending && (
+          <small>
+            {tr("Elapsed")} · {Math.max(0, Math.floor((now - row.time) / 1000))}{" "}
+            s
+          </small>
+        )}
+        {!hidden && m.kind === "Swap" && m.actual && m.original && (
+          <small>
+            {tr("Quoted amounts")} · {m.original} {m.second}
+          </small>
+        )}
         <div className="txPair">
           {hidden || row.approval ? (
             m.first + " / " + m.second

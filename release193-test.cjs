@@ -79,8 +79,8 @@ const { chromium } = require("playwright"),
       await p
         .locator(".queuePanel")
         .screenshot({ path: "docs/queue193.jpg", quality: 91 });
-    p.once("dialog", (d) => d.accept());
     await p.getByText("Bu listeden kaldır").last().click();
+    await p.click(".decision .primary");
     await p.waitForSelector('.queueToggle b[data-count="1"]');
     await p.keyboard.press("Escape");
     await p.click(".markets > button");

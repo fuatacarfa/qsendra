@@ -415,7 +415,7 @@ export default function Portfolio({
               LP
             </b>
             {review.p.pair.map((s, i) => (
-              <article key={s}>
+              <article className="qsBadge" key={s}>
                 {fmt(review.q.outputs[i], s)} {s}
                 <br />
                 <small>

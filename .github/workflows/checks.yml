@@ -32,6 +32,7 @@ jobs:
           node receipt-test.cjs
           node release194-test.cjs
           node approval-test.cjs
+          node release197-test.cjs
       - uses: actions/upload-artifact@v6
         if: failure()
         with:

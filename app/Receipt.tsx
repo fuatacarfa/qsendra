@@ -1,9 +1,16 @@
 import { useLanguage } from "./Language";
-import { useEffect, useState } from "react";
+import { QRCodeCanvas } from "qrcode.react";
+import { useEffect, useState, useRef } from "react";
 import { Download } from "lucide-react";
 import { demo, type Tx, explorer } from "./payments";
 
-async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
+async function pdf(
+  store: (blob: Blob) => void,
+  qr: HTMLCanvasElement | null,
+  t: Tx,
+  lang: string,
+  tr: (s: string) => string,
+) {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   const title = t.market
@@ -109,6 +116,10 @@ async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
     text(value, y - 49, 12, value === "Unavailable" ? regular : mono);
   });
   line(133);
+  if (qr && !demo) {
+    const code = await doc.embedPng(qr.toDataURL());
+    p.drawImage(code, { x: 454, y: 16, width: 108, height: 108 });
+  }
   text(
     demo
       ? "This record is not proof of payment."
@@ -125,13 +136,20 @@ async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
     11,
     demo ? regular : mono,
     soft,
+    42,
+    demo ? 511 : 398,
   );
-  return URL.createObjectURL(
-    new Blob([new Uint8Array(await doc.save())], { type: "application/pdf" }),
-  );
+  const blob = new Blob([new Uint8Array(await doc.save())], {
+    type: "application/pdf",
+  });
+  store(blob);
+  return URL.createObjectURL(blob);
 }
 export default function Receipt({ t }: { t: Tx }) {
   const { tr, lang } = useLanguage();
+  const file = useRef<Blob | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [error, warn] = useState("");
   const [url, set] = useState("");
   const { hash, time, amount, from, to, fee, market } = t;
   useEffect(() => {
@@ -139,6 +157,10 @@ export default function Receipt({ t }: { t: Tx }) {
       link = "";
     set("");
     pdf(
+      (blob) => {
+        if (active) file.current = blob;
+      },
+      canvas.current,
       { hash, time, amount, from, to, fee, market, status: "Confirmed" },
       lang,
       tr,
@@ -172,17 +194,81 @@ export default function Receipt({ t }: { t: Tx }) {
   ]);
   if (url === "error")
     return <p role="alert">{tr("PDF unavailable. Copy the receipt below.")}</p>;
-  return url ? (
-    <a
-      className="primary"
-      download={`${demo ? "Demo-" : ""}Qsendra-${hash.slice(-12)}.pdf`}
-      href={url}
-    >
-      <Download /> {tr("Download receipt")}
-    </a>
-  ) : (
-    <button disabled className="primary">
-      {tr("Preparing PDF…")}
-    </button>
+  return (
+    <>
+      {!demo && (
+        <div hidden>
+          <QRCodeCanvas
+            ref={canvas}
+            marginSize={4}
+            size={512}
+            value={"https://qsendra.vercel.app/verify#" + hash}
+          />
+        </div>
+      )}
+      {market?.actual && market.original && market.kind === "Swap" && (
+        <div className="qsBadge">
+          {tr("Quoted amounts")} · {market.original} → {tr("Settled amounts")} ·{" "}
+          {market.quote} {market.second}
+        </div>
+      )}
+      {url && !demo && (
+        <>
+          <a
+            className="blue"
+            href={"/verify#" + hash}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {tr("Verify transaction")}
+          </a>
+          {
+            <button
+              className="outline"
+              onClick={async () => {
+                try {
+                  warn("");
+                  if (!navigator.share) {
+                    await navigator.clipboard.writeText(
+                      location.origin + "/verify#" + hash,
+                    );
+                    warn("Verification link copied");
+                    return;
+                  }
+                  const f = new File(
+                    [file.current!],
+                    "Qsendra-" + hash.slice(-12) + ".pdf",
+                    { type: "application/pdf" },
+                  );
+                  await navigator.share(
+                    navigator.canShare?.({ files: [f] })
+                      ? { files: [f] }
+                      : { url: location.origin + "/verify#" + hash },
+                  );
+                } catch (e: any) {
+                  if (e.name !== "AbortError") warn("Data unavailable");
+                }
+              }}
+            >
+              {tr("Share receipt")}
+            </button>
+          }
+          {error && <small>{tr(error)}</small>}
+        </>
+      )}
+      {url ? (
+        <a
+          className="primary"
+          download={`${demo ? "Demo-" : ""}Qsendra-${hash.slice(-12)}.pdf`}
+          href={url}
+        >
+          <Download /> {tr("Download receipt")}
+        </a>
+      ) : (
+        <button disabled className="primary">
+          {tr("Preparing PDF…")}
+        </button>
+      )}{" "}
+    </>
   );
 }

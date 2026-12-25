@@ -368,7 +368,7 @@ async function readRows() {
   for (const { from, ...item } of archive)
     rows.push({ ...item, sender: mac("wallet/" + from), historical: true });
   const months = new Set(
-    Array.from({ length: 30 }, (_, i) =>
+    Array.from({ length: 60 }, (_, i) =>
       new Date(now - i * day).toISOString().slice(0, 7),
     ),
   );
@@ -394,7 +394,7 @@ async function readRows() {
 function windowPage(rows: Entry[], days: number, now: number, page: number) {
   const result = aggregate(rows, days, now);
   result.recent = result.recent.slice((page - 1) * 15, page * 15);
-  return result;
+  return {...result,previous:aggregate(rows,days,result.start-1).daily};
 }
 const snapshot = unstable_cache(
   async (_utcDate: number) => {
@@ -404,7 +404,7 @@ const snapshot = unstable_cache(
       month: windowPage(rows, 30, now, 1),
     };
   },
-  [statsTag, "summary-v2"],
+  [statsTag, "summary-v3"],
   cachePolicy,
 );
 // Keep source reads outside nested unstable_cache callbacks on page changes.
@@ -443,7 +443,7 @@ export async function GET(req: Request) {
               ? []
               : await historyPage(week ? 7 : 30, view.now, page),
         page,
-        now: Date.now(),
+        now: view.now,
       },
       {
         headers: {

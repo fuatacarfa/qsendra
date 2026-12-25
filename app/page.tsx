@@ -1,4 +1,6 @@
 "use client";
+import Allowances from "./Allowances";
+import { decide } from "./decision";
 import MarketProgress from "./MarketProgress";
 import Queue from "./Queue";
 import Requests from "./Requests";
@@ -398,6 +400,7 @@ function Dashboard({
       ? "https://qsendra.vercel.app" + path
       : path;
   const dialog = useRef<HTMLDialogElement>(null);
+  const [started] = useState(Date.now);
   const localKey = "qs-tx-" + account,
     book = "qs-book-" + account;
   const items = Array.from(
@@ -527,6 +530,19 @@ function Dashboard({
           });
           if (!alive) return;
           if (verified.status !== "Pending") {
+            if (
+              verified.status === "Confirmed" &&
+              !verified.previous &&
+              !verified.cancelled &&
+              !verified.archived &&
+              verified.time >= started &&
+              document.visibilityState === "visible"
+            ) {
+              verified.observedSeconds = Math.max(
+                1,
+                Math.round((Date.now() - verified.time) / 1000),
+              );
+            }
             if (
               !demo &&
               verified.status === "Confirmed" &&
@@ -1205,6 +1221,27 @@ function Dashboard({
     };
   }, [account, blocked, page, tick]);
   const [marketHash, notify] = useState("");
+  const received = useRef({ account: "", since: 0, hash: "" });
+  useEffect(() => {
+    if (demo || !account) return;
+    if (received.current.account !== account)
+      received.current = {
+        account,
+        since: Math.floor(Date.now() / 1000) * 1000,
+        hash: "",
+      };
+    const r = remote.find(
+      (t) =>
+        t.to === account &&
+        t.from !== account &&
+        t.status === "Confirmed" &&
+        t.time >= received.current.since,
+    );
+    if (r && r.hash !== received.current.hash) {
+      received.current.hash = r.hash;
+      offerReceipt(r.hash);
+    }
+  }, [remote, account]);
   const readyReceipt =
     receiptHash &&
     items.find((t) => t.hash === receiptHash && t.status === "Confirmed");
@@ -1415,11 +1452,15 @@ function Dashboard({
       )}
       <main>
         {!demo && account && readyReceipt && !hidden && (
-          <div className="receiptReady">
+          <div className="receiptReady" role="status">
             <CheckCircle2 size={19} />
             <button onClick={() => open(readyReceipt)}>
-              {tr(readyReceipt.market?.kind || "Transfer")} ·{" "}
-              {short(readyReceipt.hash)}
+              {tr(
+                readyReceipt.to === account
+                  ? "Received"
+                  : readyReceipt.market?.kind || "Transfer",
+              )}{" "}
+              · {short(readyReceipt.hash)}
             </button>
             <Receipt key={readyReceipt.hash + lang} t={readyReceipt} />
             <button aria-label={tr("Close")} onClick={() => offerReceipt("")}>
@@ -1747,6 +1788,16 @@ function Dashboard({
               </section>
             )}
           </div>
+        )}
+        {!hidden && !demo && account && page === "Portfolio" && (
+          <Allowances
+            key={account}
+            account={account}
+            blocked={blocked || busy}
+            rows={local}
+            record={record}
+            stop={() => blockWallet(true)}
+          />
         )}
         {account && page === "Portfolio" && (
           <Portfolio
@@ -2290,8 +2341,8 @@ function Dashboard({
             </button>
             {editing && (
               <button
-                onClick={() => {
-                  if (confirm(tr("Remove this contact?")))
+                onClick={async () => {
+                  if (await decide(tr("Remove this contact?"), tr))
                     run(async () =>
                       storeContacts(contacts.filter((c) => c.addr !== editing)),
                     );
@@ -2332,6 +2383,19 @@ function Dashboard({
                 {amount} <em>tQMS</em>
               </strong>
             </div>
+            {(contacts.some(
+              (c) =>
+                c.addr.toLowerCase() !== to.toLowerCase() &&
+                (c.addr.slice(0, 8).toLowerCase() ===
+                  to.slice(0, 8).toLowerCase() ||
+                  c.addr.slice(-6).toLowerCase() ===
+                    to.slice(-6).toLowerCase()),
+            ) ||
+              /^0x0{24}/i.test(to)) && (
+              <p role="alert" className="impactWarning">
+                {tr("Unusual address. Check every character.")}
+              </p>
+            )}
             <div className="route">
               {[account, address(to)].map((a, i) => (
                 <div key={a}>
@@ -2433,9 +2497,12 @@ function Dashboard({
                 {detail.status === "Confirmed" && <CheckCircle2 />}
                 {tr(detail.status)}
               </span>
-              {detail.status === "Confirmed" && (
-                <Receipt key={detail.hash + lang} t={detail} />
-              )}
+              {detail.status === "Confirmed" &&
+                !detail.approval &&
+                !detail.cancelled &&
+                !detail.legacy && (
+                  <Receipt key={detail.hash + lang} t={detail} />
+                )}
               <dl>
                 {[
                   ["Network", demo ? tr("Simulation") : "QMS Testnet"],
@@ -2465,17 +2532,20 @@ function Dashboard({
                   </div>
                 ))}
               </dl>
-              {detail.status === "Confirmed" && (
-                <>
-                  <details className="receiptText" key={detail.hash}>
-                    <summary>{tr("View or copy receipt")}</summary>
-                    <pre>{receipt(detail, tr)}</pre>
-                    <button onClick={() => copy(receipt(detail, tr))}>
-                      <Copy /> {tr("Copy receipt")}
-                    </button>
-                  </details>
-                </>
-              )}
+              {detail.status === "Confirmed" &&
+                !detail.approval &&
+                !detail.cancelled &&
+                !detail.legacy && (
+                  <>
+                    <details className="receiptText" key={detail.hash}>
+                      <summary>{tr("View or copy receipt")}</summary>
+                      <pre>{receipt(detail, tr)}</pre>
+                      <button onClick={() => copy(receipt(detail, tr))}>
+                        <Copy /> {tr("Copy receipt")}
+                      </button>
+                    </details>
+                  </>
+                )}
               {!demo && (
                 <a
                   className="blue"

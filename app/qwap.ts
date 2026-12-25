@@ -265,7 +265,9 @@ export async function plan(
     value: toQuantity(value),
     data: abi.encodeFunctionData(method, args),
   };
-  const projection = pool ? await projectDeposit(account, pair, input, output) : undefined;
+  const projection = pool
+    ? await projectDeposit(account, pair, input, output)
+    : undefined;
   const fee = await gasFee(tx);
   const impact = pool
     ? null
@@ -307,13 +309,22 @@ async function priceImpact(symbols: string[], input: bigint, output: bigint) {
   return Number(((top - output * bottom) * BigInt(1000000)) / top) / 1000000;
 }
 // Qwap mints LP using the smaller of the two proportional deposits.
-async function projectDeposit(account: string, pair: string[], x: bigint, y: bigint) {
+async function projectDeposit(
+  account: string,
+  pair: string[],
+  x: bigint,
+  y: bigint,
+) {
   const id = poolFor(pair[0], pair[1]);
   const [[supply], [owned], [a, b]] = await Promise.all([
-    read(id, "totalSupply"), read(id, "balanceOf", [account]), reserves(pair),
+    read(id, "totalSupply"),
+    read(id, "balanceOf", [account]),
+    reserves(pair),
   ]);
-  const total = BigInt(supply), balance = BigInt(owned);
-  const left = x * total / a, right = y * total / b;
+  const total = BigInt(supply),
+    balance = BigInt(owned);
+  const left = (x * total) / a,
+    right = (y * total) / b;
   const minted = left < right ? left : right;
   if (!minted || balance > total) throw Error("Invalid LP estimate");
   return { minted, share: Number(balance + minted) / Number(total + minted) };
@@ -364,7 +375,17 @@ export async function withdrawal(
   if (balance > total) throw Error("Invalid pool balance");
   const remaining = balance - liquidity;
   const share = remaining ? Number(remaining) / Number(total - liquidity) : 0;
-  return { tx, end, approval, fee: await gasFee(tx), outputs, limits, remaining, share, bps };
+  return {
+    tx,
+    end,
+    approval,
+    fee: await gasFee(tx),
+    outputs,
+    limits,
+    remaining,
+    share,
+    bps,
+  };
 }
 
 const events = new Interface([
@@ -407,7 +428,12 @@ export function settled(
     if (!output) continue;
     return {
       ...(swap ? {} : { amount: formatUnits(event.args[1 + i], decimals(a)) }),
-      market: { ...m, actual: true, quote: formatUnits(output, decimals(b)) },
+      market: {
+        ...m,
+        original: m.quote,
+        actual: true,
+        quote: formatUnits(output, decimals(b)),
+      },
     };
   }
   return {};

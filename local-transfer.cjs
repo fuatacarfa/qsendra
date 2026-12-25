@@ -155,6 +155,12 @@ async function rpc(method, params = []) {
       const pdf=require("node:child_process").execFileSync("pdftotext",[await file.path(),"-"],{encoding:"utf8"})
       assert(pdf.includes(tx.hash))
       assert(pdf.includes("0.01 tQMS"))
+      const dir=require("node:fs").mkdtempSync("/tmp/qsendra-pdf-")
+      require("node:child_process").execFileSync("pdftoppm",["-r","216","-x","1350","-y","1950","-W","360","-H","360","-png","-singlefile",await file.path(),dir+"/qr"])
+      const {data,info}=await require("sharp")(dir+"/qr.png").ensureAlpha().raw().toBuffer({resolveWithObject:true})
+      const decoded=require("jsqr")(new Uint8ClampedArray(data),info.width,info.height)
+      assert.equal(decoded?.data,"https://qsendra.vercel.app/verify#"+tx.hash)
+      require("node:fs").unlinkSync(dir+"/qr.png");require("node:fs").rmdirSync(dir)
     }
     console.log("Both sender and recipient downloaded the confirmed transfer PDF")
     console.log(

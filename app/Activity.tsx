@@ -64,7 +64,13 @@ export default function Activity({
     [days, setDays] = useState(0),
     [page, setPage] = useState(0);
   const sent = (t: Tx) => account === t.from;
-  const kind = (t: Tx) => t.market?.kind ?? (sent(t) ? "Sent" : "Received");
+  const kind = (t: Tx) =>
+    t.approval
+      ? "Token approval"
+      : (t.market?.kind ?? (sent(t) ? "Sent" : "Received"));
+  const completed = items.filter(
+    (t) => !t.cancelled && !t.approval && !t.legacy && t.status !== "Pending",
+  );
   const day = 86400000,
     today = Math.floor(Date.now() / day);
   const week = Array.from(
@@ -122,6 +128,7 @@ export default function Activity({
               tr("Amount"),
               tr("Token"),
               tr("Quoted amounts"),
+              tr("Settled amounts"),
               tr("Token") + " 2",
               tr("Network fee") + " tQMS",
               tr("Status"),
@@ -135,7 +142,10 @@ export default function Activity({
               tr(kind(t)),
               t.amount,
               t.market?.first ?? "tQMS",
-              t.market?.quote ?? "",
+              t.market?.actual
+                ? (t.market.original ?? "")
+                : (t.market?.quote ?? ""),
+              t.market?.actual ? t.market.quote : "",
               t.market?.second ?? "",
               t.fee,
               tr(t.status),
@@ -168,6 +178,19 @@ export default function Activity({
       </div>
       {!compact && (
         <>
+          {!hidden && completed.length > 0 && (
+            <div className="qsBadge">
+              {tr("Success rate · loaded history")} ·{" "}
+              {(
+                completed.filter((t) => t.status === "Confirmed").length /
+                completed.length
+              ).toLocaleString(lang, {
+                style: "percent",
+                maximumFractionDigits: 1,
+              })}{" "}
+              ({completed.length})
+            </div>
+          )}
           <section className="activityWeek">
             <div className="weekStats">
               <small>{tr("Last 7 days")} · UTC</small>
