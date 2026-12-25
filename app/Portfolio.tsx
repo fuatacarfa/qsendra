@@ -627,10 +627,11 @@ export default function Portfolio({
           </>
         ) : (
           <>
-            <b>
-              {percent}% · {review.p.pair.join(" / ")} · {fmt(review.n, "tQMS")}{" "}
-              LP
-            </b>
+            <div className="lpHeading">
+              <b>{review.p.pair.join(" / ")}</b>
+              <b>{percent}%</b>
+              <span>{fmt(review.n, "tQMS")} LP</span>
+            </div>
             {approvedLP && !review.q.approval && (
               <div className="approvalSteps">
                 <b>✓ {tr("Token approval")} · LP</b>
@@ -674,7 +675,7 @@ export default function Portfolio({
             </small>
             <p>
               {tr(review.q.approval ? "Approval fee only" : "Network fee")} ≈{" "}
-              {review.q.fee} tQMS
+              {review.q.fee === "—" ? "—" : display(review.q.fee, lang)} tQMS
             </p>
             {review.q.approval && (
               <div className="approvalSteps">

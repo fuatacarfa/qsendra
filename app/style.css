@@ -3447,3 +3447,6 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .reviewing .approvalSteps{margin:14px 0}
 .reviewing .primary{margin-top:10px}
 .reviewing [role=status]:empty{display:none}
+.lpHeading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;font-size:17px}
+.lpHeading b+b{color:var(--blue);font-size:14px;background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:20px;padding:5px 12px}
+.lpHeading span{grid-column:1/-1;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}

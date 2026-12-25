@@ -899,7 +899,7 @@ export default function Markets({
               </div>
               <p>
                 {tr(quote.approval ? "Approval fee only" : "Network fee")} ≈{" "}
-                {quote.fee} tQMS
+                {quote.fee === "—" ? "—" : localized(quote.fee, lang)} tQMS
                 {!hidden && "projection" in quote && quote.projection && (
                   <span className="lpEstimate">
                     <small>{tr("Estimated share after transaction")}</small>

@@ -1,4 +1,4 @@
-# Qsendra · 1.9.10
+# Qsendra · 1.9.11
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,23 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.11 · Withdraw liquidity without starting over
+
+Open **Portfolio → Remove liquidity**, choose a share and review both token amounts. The minimums show the least the transaction will accept. The first wallet prompt may grant Qwap permission to spend the selected LP amount. That permission alone does not withdraw tokens.
+
+| 1 · Review LP access | 2 · Review an updated quote |
+| --- | --- |
+| ![LP approval and expected amounts in light mode](docs/lp-approval1911.webp) | ![Separate withdrawal confirmation after the pool quote changed](docs/lp-review1911.webp) |
+
+The images show simulated test transactions. The right-hand example deliberately changes the pool quote.
+
+- With sufficient permission, the wallet asks only for the withdrawal. Otherwise, Qsendra waits for the matching successful approval and reads the allowance, balance, minimums and pool amounts again.
+- An unchanged quote can open a second wallet prompt within two minutes while the review is visible. You still sign separately. Leaving the portfolio stops this handoff. A changed quote requires another review. A changed LP balance returns you to the positions list.
+- If you decline the withdrawal, your LP allowance may remain active. Review it under Wallet → Qwap → Spending permissions. Check the pending panel before retrying an uncertain transaction.
+- The offline demo keeps both steps in the same review and requires an explicit simulated confirmation. Swaps retain manual confirmation after any required token approval.
+
+[Withdrawal regression tests](withdrawal-test.cjs) · [Proposed v2.0 roadmap in Turkish](docs/V2-PLAN-TR.md)
 
 ## 1.9.10 · Two signatures, one liquidity flow
 
