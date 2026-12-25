@@ -1,3 +1,4 @@
+import ReviewCard from "./ReviewCard";
 import { decide } from "./decision";
 import { shared, endShared, type Signer } from "./sharedSession";
 import { useBackdrop } from "./useBackdrop";
@@ -589,16 +590,7 @@ export default function VaultPanel({
           {page === "sign" && ask && (
             <>
               <h2>{tr("Confirm in wallet")}</h2>
-              <div className="vaultSummary">
-                <strong>
-                  {ask.review.permission && tr("Token approval") + " · "}
-                  {ask.review.summary}
-                </strong>
-                <small>{tr("To")}</small>
-                <code>{ask.review.to}</code>
-                <small>{tr("Maximum fee")}</small>
-                <b>{ask.review.fee} tQMS</b>
-              </div>
+              <ReviewCard fields={ask.review.fields} fee={ask.review.fee} />
             </>
           )}
           {page === "pass" && (

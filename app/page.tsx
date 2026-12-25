@@ -1,4 +1,5 @@
 "use client";
+import Notices from "./Notices";
 import Allowances from "./Allowances";
 import { decide } from "./decision";
 import MarketProgress from "./MarketProgress";
@@ -322,8 +323,11 @@ function Dashboard({
   }, [account]);
   const [receiptHash, offerReceipt] = useState("");
   const [tracking, follow] = useState("");
+  const currentProgress = useRef("");
+  currentProgress.current = tracking;
   const progressKey = "qs-progress:" + account;
   useEffect(() => {
+    follow("");
     if (!account || demo) return;
     try {
       const id = sessionStorage.getItem(progressKey);
@@ -492,7 +496,7 @@ function Dashboard({
     let alive = true,
       running = false;
     async function sync() {
-      if (running) return;
+      if (running || document.hidden) return;
       running = true;
       try {
         await check(account);
@@ -549,11 +553,18 @@ function Dashboard({
               !verified.cancelled &&
               !verified.approval &&
               !verified.legacy &&
+              !verified.market &&
               !verified.cancelling &&
               !verified.archived
             )
               offerReceipt(verified.hash);
-            if (!demo && (t.market || t.legacy)) {
+            if (
+              !demo &&
+              (t.market || t.legacy) &&
+              !t.approval &&
+              currentProgress.current !== t.hash &&
+              currentProgress.current !== t.previous
+            ) {
               say(
                 verified.cancelled
                   ? "Cancelled"
@@ -595,6 +606,7 @@ function Dashboard({
       sync,
       local.some((t) => t.status === "Pending") ? 5000 : 12000,
     );
+    document.addEventListener("visibilitychange", sync);
     window.addEventListener("online", sync);
     let older = false,
       fetching = false;
@@ -637,6 +649,7 @@ function Dashboard({
     return () => {
       alive = false;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("online", sync);
       clearInterval(polling);
       window.removeEventListener("focus", updateHistory);
@@ -1179,12 +1192,19 @@ function Dashboard({
     </div>
   );
   const record = (row: Tx) => {
-    if (!demo && row.market && !row.previous) {
+    if (
+      !demo &&
+      row.market &&
+      !row.previous &&
+      (!row.approval || row.market.kind === "Remove liquidity")
+    ) {
+      say("");
+      offerReceipt("");
       follow(row.hash);
       try {
         sessionStorage.setItem(progressKey, row.hash);
       } catch {}
-    } else if (!demo) say("Pending");
+    } else if (!demo && !row.approval) say("Pending");
     const existing = read<Tx[]>(localKey, local);
     const updated = [
       row,
@@ -1265,6 +1285,7 @@ function Dashboard({
       tr(page) + " · Qsendra · " + (demo ? tr("Simulation") : "QMS Testnet");
   }, [page, lang]);
   const message = msg &&
+    !tracking &&
     !(readyReceipt && (msg === "Confirmed" || msg === "Pending")) && (
       <div role="status" className="toast">
         {tr(msg)}
@@ -1413,40 +1434,56 @@ function Dashboard({
           </button>
         </div>
       </header>
-      {!demo && (
-        <Queue
-          absent={offlineHashes}
-          onNetwork={setNetworkWarning}
-          account={account}
-          rows={local}
-          hidden={hidden}
-          blocked={blocked || busy}
-          refresh={(hash) => {
-            requestedHash.current = hash;
-            refresh((x) => x + 1);
-          }}
-          record={record}
-          archive={(row) => {
-            const next = local.map((t) =>
-              t.hash === row.hash ? { ...t, archived: true } : t,
-            );
-            if (!save(localKey, next)) {
-              say("Browser storage unavailable.");
-              return;
-            }
-            setLocal(next);
-          }}
-          retry={(t) => {
-            if (t.market?.kind === "Remove liquidity") go("Portfolio");
-            else if (t.market) retryMarket({ ...t });
-            else {
-              tab(false);
-              setTo(t.to);
-              setAmount(t.amount);
-            }
-          }}
-        />
-      )}
+      <div className="queueBar">
+        {account && (
+          <Notices
+            key={account}
+            items={items}
+            hidden={hidden}
+            account={account}
+            open={open}
+          />
+        )}
+        {demo && (
+          <div className="statusDock">
+            <strong>{tr("Simulation")}</strong>
+          </div>
+        )}
+        {!demo && (
+          <Queue
+            absent={offlineHashes}
+            onNetwork={setNetworkWarning}
+            account={account}
+            rows={local}
+            hidden={hidden}
+            blocked={blocked || busy}
+            refresh={(hash) => {
+              requestedHash.current = hash;
+              refresh((x) => x + 1);
+            }}
+            record={record}
+            archive={(row) => {
+              const next = local.map((t) =>
+                t.hash === row.hash ? { ...t, archived: true } : t,
+              );
+              if (!save(localKey, next)) {
+                say("Browser storage unavailable.");
+                return;
+              }
+              setLocal(next);
+            }}
+            retry={(t) => {
+              if (t.market?.kind === "Remove liquidity") go("Portfolio");
+              else if (t.market) retryMarket({ ...t });
+              else {
+                tab(false);
+                setTo(t.to);
+                setAmount(t.amount);
+              }
+            }}
+          />
+        )}
+      </div>
       {incoming && incoming.to === to && incoming.amount === amount && (
         <article className="incoming">
           <button aria-label={tr("Close")} onClick={() => showLink(undefined)}>
@@ -1461,35 +1498,40 @@ function Dashboard({
         </article>
       )}
       <main>
-        {!demo && account && readyReceipt && !hidden && (
-          <aside
-            className="receiptNotice"
-            key={readyReceipt.hash}
-            role="status"
-          >
-            <CheckCircle2 size={21} />
-            <button
-              onClick={() => {
-                open(readyReceipt);
-              }}
+        {!demo &&
+          !tracking &&
+          (!msg || msg === "Confirmed" || msg === "Pending") &&
+          account &&
+          readyReceipt &&
+          !hidden && (
+            <aside
+              className="receiptNotice"
+              key={readyReceipt.hash}
+              role="status"
             >
-              <strong>
-                {tr(
-                  readyReceipt.to === account
-                    ? "Received"
-                    : readyReceipt.market?.kind || "Transfer",
-                )}{" "}
-                · {tr("Confirmed")}
-              </strong>
-              <small>
-                {short(readyReceipt.hash)} · {tr("Activity")} ↗
-              </small>
-            </button>
-            <button aria-label={tr("Close")} onClick={() => offerReceipt("")}>
-              <X size={16} />
-            </button>
-          </aside>
-        )}
+              <CheckCircle2 size={21} />
+              <button
+                onClick={() => {
+                  open(readyReceipt);
+                }}
+              >
+                <strong>
+                  {tr(
+                    readyReceipt.to === account
+                      ? "Received"
+                      : readyReceipt.market?.kind || "Transfer",
+                  )}{" "}
+                  · {tr("Confirmed")}
+                </strong>
+                <small>
+                  {short(readyReceipt.hash)} · {tr("Activity")} ↗
+                </small>
+              </button>
+              <button aria-label={tr("Close")} onClick={() => offerReceipt("")}>
+                <X size={16} />
+              </button>
+            </aside>
+          )}
         {account && syncError && !blocked && (
           <div className="syncNotice" role="status">
             {tr("Unable to refresh. Try again.")}

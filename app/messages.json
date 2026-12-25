@@ -2998,5 +2998,85 @@
     "这些授权仅适用于 Qwap。你可以选择撤销，但需支付网络费用。",
     "Izin ini hanya berlaku untuk Qwap. Pencabutan bersifat opsional dan memerlukan biaya jaringan.",
     "Разрешения действуют только для Qwap. Их можно отозвать за комиссию сети."
+  ],
+  "Spending limit": [
+    "Harcama limiti",
+    "Límite de gasto",
+    "Limite de gastos",
+    "授权额度",
+    "Batas pengeluaran",
+    "Лимит расходов"
+  ],
+  "Minimum received": [
+    "Alacağın en az tutar",
+    "Mínimo a recibir",
+    "Mínimo a receber",
+    "最低接收量",
+    "Minimum diterima",
+    "Минимум к получению"
+  ],
+  "Qwap contract": [
+    "Qwap sözleşmesi",
+    "Contrato de Qwap",
+    "Contrato Qwap",
+    "Qwap 合约",
+    "Kontrak Qwap",
+    "Контракт Qwap"
+  ],
+  "Revoke approval": [
+    "İzni kaldır",
+    "Revocar permiso",
+    "Revogar permissão",
+    "撤销授权",
+    "Cabut izin",
+    "Отозвать разрешение"
+  ],
+  "Notifications": [
+    "Bildirimler",
+    "Notificaciones",
+    "Notificações",
+    "通知",
+    "Notifikasi",
+    "Уведомления"
+  ],
+  "No notifications": [
+    "Henüz bildirim yok",
+    "Sin notificaciones",
+    "Nenhuma notificação",
+    "暂无通知",
+    "Belum ada notifikasi",
+    "Уведомлений пока нет"
+  ],
+  "Mark all as read": [
+    "Tümünü okundu olarak işaretle",
+    "Marcar todo como leído",
+    "Marcar tudo como lido",
+    "全部标为已读",
+    "Tandai semua sudah dibaca",
+    "Отметить все как прочитанные"
+  ],
+  "Approval only. Confirm the transaction separately.": [
+    "Bu adım yalnızca izin verir. İşlemi sonraki adımda ayrıca onayla.",
+    "Este paso solo otorga permiso. Confirma la operación por separado.",
+    "Esta etapa só concede permissão. Confirme a transação separadamente.",
+    "此步骤仅授予权限。请另行确认交易。",
+    "Langkah ini hanya memberi izin. Konfirmasikan transaksi secara terpisah.",
+    "Этот шаг только даёт разрешение. Подтвердите операцию отдельно."
+  ],
+  "Permission granted. The transaction has not been sent yet.": [
+    "İzin verildi. Asıl işlem henüz gönderilmedi.",
+    "Permiso concedido. La operación aún no se ha enviado.",
+    "Permissão concedida. A transação ainda não foi enviada.",
+    "已授权。交易尚未发送。",
+    "Izin diberikan. Transaksi belum dikirim.",
+    "Разрешение выдано. Операция ещё не отправлена."
+  ],
+  "Approve access first. If amounts stay the same, your wallet will then ask you to sign the deposit.": [
+    "Önce harcama iznini onayla. Tutarlar değişmezse cüzdanın ardından likidite eklemek için imza isteyecek.",
+    "Primero autoriza el gasto. Si los importes no cambian, tu cartera te pedirá firmar el depósito.",
+    "Autorize o gasto primeiro. Se os valores não mudarem, sua carteira pedirá a assinatura do depósito.",
+    "请先授权支出。如果金额不变，钱包将随后请求签名以添加流动性。",
+    "Setujui izin terlebih dahulu. Jika jumlah tidak berubah, dompet akan meminta tanda tangan untuk menambah likuiditas.",
+    "Сначала разрешите расходование. Если суммы не изменятся, кошелёк попросит подписать добавление ликвидности."
   ]
 }

@@ -52,27 +52,36 @@ export default function Queue({
   const [tick, update] = useState(0);
   useEffect(() => {
     let active = true;
+    let running = false;
     async function poll() {
+      if (document.hidden || running) return;
+      running = true;
       try {
         const b = await head();
         if (active) setBlock(b);
       } catch {
         if (active) setBlock(undefined);
+      } finally {
+        running = false;
       }
     }
     poll();
     const timer = setInterval(poll, 20000);
+    document.addEventListener("visibilitychange", poll);
     window.addEventListener("online", poll);
     return () => {
       active = false;
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
       window.removeEventListener("online", poll);
     };
   }, [tick]);
   const [clock, now] = useState(Date.now);
   useEffect(() => {
     if (!rows.some((t) => t.status === "Pending")) return;
-    const id = setInterval(() => now(Date.now()), 1000);
+    const id = setInterval(() => {
+      if (!document.hidden && dialog.current?.open) now(Date.now());
+    }, 1000);
     return () => clearInterval(id);
   }, [rows]);
   const status = health(block?.time || 0);
@@ -207,7 +216,7 @@ export default function Queue({
     };
   }, []);
   return (
-    <div className="queueBar">
+    <div className="queueInner">
       <div className="statusDock">
         <details
           ref={info}
@@ -246,6 +255,7 @@ export default function Queue({
             className="queueToggle"
             aria-haspopup="dialog"
             onClick={() => {
+              now(Date.now());
               dialog.current?.showModal();
               dialog.current?.scrollTo(0, 0);
             }}

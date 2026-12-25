@@ -3417,3 +3417,23 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .app .walletPanel .walletAccess button{font-size:13px;min-height:40px}
 .app .walletAccess [role=status]{display:block;color:var(--soft)}
 .app .walletAccess>div:last-child{border-bottom:none}
+
+.vaultSummary,.vaultSummary>div,.approvalSteps{display:grid;gap:5px;text-align:start;font-variant-numeric:tabular-nums;line-height:1.45}
+.vaultSummary>div+div{border-top:1px solid var(--line);padding-top:9px;margin-top:5px}
+.vaultSummary strong{font-size:17px}
+.vaultSummary code{font-size:12px;overflow-wrap:anywhere}
+.approvalSteps{padding:14px 16px;background:color-mix(in srgb,var(--blue) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--blue) 26%,var(--line));border-radius:16px;font-size:14px}
+.approvalSteps b{color:var(--blue)}
+.queueBar{gap:8px;flex-wrap:wrap}
+.queueInner{max-width:100%}
+.queueBar .noticeBell{display:grid;place-items:center;position:relative;min-width:44px;border-radius:15px;border:1px solid var(--line)}
+.noticeBell i{position:absolute;right:9px;top:8px;width:8px;height:8px;border-radius:100%;background:var(--blue);box-shadow:0 0 0 2px var(--bg)}
+.app dialog.notices[open]{width:min(440px,96vw);height:fit-content;max-height:80dvh;overflow:auto;padding:20px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px}
+.notices>button{color:var(--blue)}
+.notices .line{display:flex;justify-content:space-between;align-items:center}
+.queueBar .noticeRow{display:grid;grid-template-columns:1fr auto;justify-content:stretch;width:100%;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);text-align:left;font-size:14px}
+.noticeRow small{color:var(--soft)}
+.noticeRow span,.noticeRow b{text-align:right;overflow-wrap:anywhere;max-width:42vw}
+.noticeRow[data-unread=true] strong:before{content:"";display:inline-block;background:var(--blue);border-radius:50%;width:7px;height:7px;margin-right:7px}
+.queueBar>.statusDock strong{padding:10px}
+@media(max-width:420px){.queueBar .queueInner .statusDock :is(summary,.queueToggle){padding-inline:7px;font-size:11px;gap:4px}}

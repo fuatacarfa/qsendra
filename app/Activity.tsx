@@ -68,9 +68,6 @@ export default function Activity({
     t.approval
       ? "Token approval"
       : (t.market?.kind ?? (sent(t) ? "Sent" : "Received"));
-  const completed = items.filter(
-    (t) => !t.cancelled && !t.approval && !t.legacy && t.status !== "Pending",
-  );
   const day = 86400000,
     today = Math.floor(Date.now() / day);
   const week = Array.from(
@@ -178,19 +175,6 @@ export default function Activity({
       </div>
       {!compact && (
         <>
-          {!hidden && completed.length > 0 && (
-            <div className="qsBadge">
-              {tr("Success rate · loaded history")} ·{" "}
-              {(
-                completed.filter((t) => t.status === "Confirmed").length /
-                completed.length
-              ).toLocaleString(lang, {
-                style: "percent",
-                maximumFractionDigits: 1,
-              })}{" "}
-              ({completed.length})
-            </div>
-          )}
           <section className="activityWeek">
             <div className="weekStats">
               <small>{tr("Last 7 days")} · UTC</small>

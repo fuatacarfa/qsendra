@@ -346,7 +346,25 @@ export default function Analytics() {
                     )}
                   </b>
                   <span>{fmt(r.time, true)} UTC</span>
-                  <span>{!r.kind && amount(r.wei) + " tQMS"}</span>
+                  <span className="chainAmount">
+                    {r.kind ? (
+                      r.amounts ? (
+                        <>
+                          {r.kind === 3 && (
+                            <small>{tr("Spending limit")}</small>
+                          )}
+                          {r.amounts.replace(
+                            /(\d+)\.(\d+)/g,
+                            (_, i, d) => i + (1.1).toLocaleString(lang)[1] + d,
+                          )}
+                        </>
+                      ) : (
+                        "—"
+                      )
+                    ) : (
+                      amount(r.wei) + " tQMS"
+                    )}
+                  </span>
                   <code>
                     {r.hash.slice(0, 8)}…{r.hash.slice(-6)} ↗
                   </code>

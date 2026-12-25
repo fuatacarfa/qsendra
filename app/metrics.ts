@@ -51,6 +51,7 @@ export function aggregate(entries: Entry[], days: number, now: number) {
       kind,
       wei,
       historical,
+      amounts: undefined as string | undefined,
     })),
   };
 }

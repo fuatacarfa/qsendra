@@ -118,6 +118,7 @@ async function call(method: string, params: unknown[] = []) {
 export type Review = {
   to: string;
   summary: string;
+  fields: [string, string][];
   permission: boolean;
   fee: string;
   sign: (
@@ -182,7 +183,12 @@ export function provider(
       };
       if (!replacing && value === BigInt(0) && data === "0x") throw reject();
       await validateReplacement();
-      const { permission, summary } = checkIntent(address, to, data, value);
+      const { permission, summary, fields } = checkIntent(
+        address,
+        to,
+        data,
+        value,
+      );
       const [price, gas, n] = await Promise.all([
         call("eth_gasPrice"),
         call("eth_estimateGas", [
@@ -207,6 +213,9 @@ export function provider(
       let used = false;
       return await approve({
         to,
+        fields: replacing
+          ? [[req.cancel ? "Cancel" : "Speed up", "Nonce " + nonce], ...fields]
+          : fields,
         summary: replacing
           ? (req.cancel ? "Cancel" : "Speed up") +
             " · Nonce " +
@@ -225,6 +234,7 @@ export function provider(
             throw reject();
           if (replacing || data !== "0x") await guard();
           await validateReplacement();
+          checkIntent(address, to, data, value);
           if (used || !authorized()) throw reject();
           used = true;
           const signed = await w.signTransaction({
@@ -263,6 +273,7 @@ export function checkIntent(
 ) {
   let permission = false;
   let summary = formatEther(value) + " tQMS";
+  const fields: [string, string][] = [];
   if (data !== "0x") {
     const parsed = abi.parseTransaction({ data, value });
     if (!parsed) throw reject();
@@ -275,6 +286,16 @@ export function checkIntent(
         abi.encodeFunctionData(parsed.name, args) !== data
       )
         throw reject();
+      fields.push(
+        [
+          "Send",
+          formatEther(wrap ? value : args[0]) + (wrap ? " tQMS" : " WQMS"),
+        ],
+        [
+          "Receive",
+          formatEther(wrap ? value : args[0]) + (wrap ? " WQMS" : " tQMS"),
+        ],
+      );
       summary =
         formatUnits(wrap ? value : args[0], 18) +
         (wrap ? " tQMS → WQMS" : " WQMS → tQMS");
@@ -287,11 +308,18 @@ export function checkIntent(
         !symbol ||
         args[0] !== router ||
         value !== BigInt(0) ||
-        abi.encodeFunctionData("approve",args) !== data ||
+        abi.encodeFunctionData("approve", args) !== data ||
         args[1] >= BigInt(1) << BigInt(192)
       )
         throw reject();
       permission = true;
+      fields.push(
+        [
+          args[1] ? "Spending limit" : "Revoke approval",
+          formatUnits(args[1], lp ? 18 : decimals(symbol)) + " " + symbol,
+        ],
+        ["Spender", router],
+      );
       summary =
         "Qwap · " +
         formatUnits(args[1], lp ? 18 : decimals(symbol)) +
@@ -302,6 +330,8 @@ export function checkIntent(
     } else {
       if (
         to !== router ||
+        abi.encodeFunctionData(parsed.name, args) !== data ||
+        args[args.length - 1] <= BigInt(Math.floor(Date.now() / 1000)) ||
         args[args.length - 2] !== address ||
         ![
           "removeLiquidity",
@@ -338,6 +368,13 @@ export function checkIntent(
           Number(args[i + 3 + 1]) <= Date.now() / 1000
         )
           throw reject();
+        fields.push(
+          ["Remove liquidity", formatUnits(args[i], 18) + " LP"],
+          [
+            "Minimum received",
+            units(args[i + 1], a) + " + " + units(args[i + 2], b),
+          ],
+        );
         summary =
           "Qwap · " +
           formatUnits(args[i], 18) +
@@ -346,14 +383,55 @@ export function checkIntent(
           " + " +
           units(args[i + 2], b);
       } else if (parsed.name === "addLiquidityETH") {
-        if (!value) throw reject();
+        if (
+          !value ||
+          !args[1] ||
+          !args[2] ||
+          !args[3] ||
+          !poolFor(token(args[0]), native) ||
+          args[2] > args[1] ||
+          args[3] > value
+        )
+          throw reject();
+        fields.push(
+          [
+            "Liquidity",
+            units(value, native) + " + " + units(args[1], token(args[0])),
+          ],
+          [
+            "Min.",
+            units(args[3], native) + " + " + units(args[2], token(args[0])),
+          ],
+        );
         summary =
           "Qwap · LP · " +
           units(value, native) +
           " + " +
           units(args[1], token(args[0]));
       } else if (parsed.name === "addLiquidity") {
-        if (value) throw reject();
+        if (
+          value ||
+          !args[4] ||
+          !args[5] ||
+          args[4] > args[2] ||
+          args[5] > args[3] ||
+          !poolFor(token(args[0]), token(args[1]))
+        )
+          throw reject();
+        fields.push(
+          [
+            "Liquidity",
+            units(args[2], token(args[0])) +
+              " + " +
+              units(args[3], token(args[1])),
+          ],
+          [
+            "Min.",
+            units(args[4], token(args[0])) +
+              " + " +
+              units(args[5], token(args[1])),
+          ],
+        );
         summary =
           "Qwap · LP · " +
           units(args[2], token(args[0])) +
@@ -368,8 +446,26 @@ export function checkIntent(
           path[path.length - 1] === "WQMS"
         )
           path[path.length - 1] = native;
-        if (eth !== !!value || (eth && path[0] !== native) || path.length < 2)
+        if (
+          eth !== !!value ||
+          (eth && path[0] !== native) ||
+          path.length < 2 ||
+          path.length > 3 ||
+          !args[0] ||
+          !args[args.length - 4] ||
+          (parsed.name === "swapExactTokensForETH" &&
+            path[path.length - 1] !== native) ||
+          new Set(path.map((s: string) => tokens[s])).size !== path.length ||
+          path.some((s: string, i: number) => i && !poolFor(path[i - 1], s))
+        )
           throw reject();
+        fields.push(
+          ["Send", units(eth ? value : args[0], path[0])],
+          [
+            "Minimum received",
+            units(args[args.length - 4], path[path.length - 1]),
+          ],
+        );
         summary =
           "Qwap · " +
           units(eth ? value : args[0], path[0]) +
@@ -379,5 +475,8 @@ export function checkIntent(
     }
   } else if (value < BigInt(0) || (value === BigInt(0) && to !== address))
     throw reject();
-  return { permission, summary };
+  fields.push([to === router ? "Qwap contract" : "Token contract", to]);
+  if (data === "0x")
+    fields.splice(0, fields.length, ["Send", summary], ["To", to]);
+  return { permission, summary, fields };
 }

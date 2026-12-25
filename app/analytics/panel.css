@@ -281,3 +281,6 @@
 }
 .qsPanel :is(.paNumbers > div,.paGrid > div,.paRecent){background:color-mix(in srgb,var(--bg) 96%,var(--blue));border-color:var(--line);color:var(--ink)}
 .qsPanel .trendRow>div{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.chainAmount{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:600;line-height:1.6}
+.chainAmount small{display:block;color:var(--soft)}
+@media(min-width:861px){.paRecent a{grid-template-columns:1fr 1fr minmax(0,1.8fr) 1fr}}

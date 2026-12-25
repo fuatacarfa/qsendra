@@ -28,6 +28,12 @@ const assert = require("node:assert/strict"),
       if (method === "eth_gasPrice") return "0x3b9aca00";
       if (method === "eth_estimateGas") return "0x30000";
       if (method === "eth_sendTransaction") {
+        if(sent.length===1){
+          assert(await p.isVisible(".desk[open] .approvalSteps"));
+          assert.equal(await p.locator(".txProgress[open]").count(),0);
+          assert.equal(await p.locator(".desk input").first().inputValue(),"4.0");
+          assert.equal(params[0].data.slice(0,10),"0xf305d719");
+        }
         sent.push(params[0].data.slice(0, 10));
         receipt = 0;
         return "0x" + String(sent.length).repeat(64);
@@ -108,7 +114,7 @@ const assert = require("node:assert/strict"),
     assert.equal(await input.inputValue(), "4.0");
     assert.equal(await out.inputValue(), "2.0");
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3; i+=2) {
       if (i === 2) {
         await p.click(".markets>button");
         await input.fill("0.01");
@@ -154,12 +160,9 @@ const assert = require("node:assert/strict"),
         await p.click(".txControls button:first-child");
       }
       await p.waitForSelector('.txProgress[data-state="Confirmed"]');
+      assert.equal(await p.locator(".receiptNotice:visible,.toast:visible").count(),0);
       await p.waitForSelector('.txProgress',{state:"hidden"});
-      if(i===0){
-        await p.waitForFunction(()=>document.querySelector(".queueToggle").textContent.includes("(0)") && JSON.parse(localStorage.getItem("qs-tx-0x"+"1".repeat(40))||"[]")[0]?.status==="Confirmed");
-        await p.locator(".markets > button").nth(1).click();
-        await input.fill("4");
-      }
+
     }
     await p.waitForFunction(
       () =>

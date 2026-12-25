@@ -23,7 +23,7 @@ const { chromium } = require("playwright"),
     await p.goto(process.env.APP_URL + "/demo");
     const click = (s) => p.locator(s).first().click();
     const submit = async (approval = false) => {
-      await click(".desk .primary");
+      if(!await p.locator(".desk .consent").isVisible()) await click(".desk .primary");
       if (approval) {
         await p.waitForSelector(".desk .lpEstimate");
         assert.match(await p.innerText(".desk"), /Approval fee only/);
@@ -53,7 +53,7 @@ const { chromium } = require("playwright"),
     console.log(await p.locator(".assetFunds").allTextContents());
     await p.locator(".desk .tabs button").last().click();
     await p.locator(".asset input").first().fill("2");
-    await submit(true);
+    await submit(true); await p.waitForSelector(".approvalSteps:has-text('Permission granted')");
     await submit();
     await click(".markets > button");
     await p.waitForFunction(() =>

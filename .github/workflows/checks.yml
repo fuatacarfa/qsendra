@@ -14,7 +14,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node validation.cjs && node analytics-test.cjs
+      - run: node validation.cjs && node analytics-test.cjs && node release1910-test.cjs
       - run: npm run build
       - run: |
           npm start -- -p 3120 &

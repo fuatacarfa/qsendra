@@ -1,3 +1,4 @@
+import { enrich } from "./amounts";
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 import { unstable_cache, revalidateTag } from "next/cache";
 import { after } from "next/server";
@@ -436,12 +437,12 @@ export async function GET(req: Request) {
     return Response.json(
       {
         ...view,
-        recent:
+        recent: await enrich(
           page === 1
             ? view.recent
             : (page - 1) * 15 >= view.total
               ? []
-              : await historyPage(week ? 7 : 30, view.now, page),
+              : await historyPage(week ? 7 : 30, view.now, page)),
         page,
         now: view.now,
       },

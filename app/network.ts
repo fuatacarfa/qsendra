@@ -1,7 +1,35 @@
-import { chain, rpc, demo } from "./payments";
+import { chain, rpc, demo, explorer } from "./payments";
 
-export async function rpcRead(method: string, params: unknown[] = []) {
-  const r = await fetch(rpc, {
+export async function rpcRead(
+  method: string,
+  params: unknown[] = [],
+): Promise<any> {
+  try {
+    return await read(rpc, method, params);
+  } catch (err) {
+    if (
+      demo ||
+      !(
+        err instanceof TypeError ||
+        err instanceof DOMException ||
+        err instanceof Unavailable
+      ) ||
+      ![
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionReceipt",
+        "eth_getTransactionByHash",
+      ].includes(method)
+    )
+      throw err;
+    const url = explorer + "/api/eth-rpc";
+    if ((await read(url, "eth_chainId", [])) !== chain) throw err;
+    return method === "eth_chainId" ? chain : read(url, method, params);
+  }
+}
+class Unavailable extends Error {}
+async function read(url: string, method: string, params: unknown[]) {
+  const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 191, method, params }),
@@ -9,6 +37,7 @@ export async function rpcRead(method: string, params: unknown[] = []) {
     redirect: "error",
     signal: AbortSignal.timeout(8000),
   });
+  if (r.status >= 500 || r.status === 429) throw new Unavailable();
   const body = await r.json();
   if (!r.ok || body.id !== 191 || body.error || !("result" in body))
     throw Error("RPC unavailable");

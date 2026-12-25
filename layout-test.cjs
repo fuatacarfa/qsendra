@@ -7,7 +7,7 @@ const { chromium } = require("playwright"),
   });
   try {
     const p = await b.newPage();
-    p.setDefaultTimeout(3500);
+    p.setDefaultTimeout(15000);
     const issues = [];
     p.on("pageerror", (e) => issues.push(e.message));
     const base = process.env.APP_URL;

@@ -1,3 +1,5 @@
+import { checkIntent } from "./localWallet";
+import ReviewCard from "./ReviewCard";
 import { useBackdrop } from "./useBackdrop";
 import { display as localized } from "./Activity";
 import { prepare, report } from "./report";
@@ -82,7 +84,19 @@ export default function Markets({
     [pending, track] = useState(""),
     [accept, agree] = useState(false);
   const lock = useRef(false);
+  const continuation = useRef<{
+    hash: string;
+    account: string;
+    output: string;
+    minimum: string;
+    route: string;
+    until: number;
+  } | null>(null);
+  const nextSignature = useRef<typeof quote>(undefined);
+  const canContinue = () => ref.current?.open && !document.hidden;
   const [signing, sign] = useState(false);
+  const [approved, setApproved] = useState(false),
+    [approvedAsset, setAsset] = useState("");
   const [approvalStep, setApprovalStep] = useState(false);
   const [denied, deny] = useState(false);
   useEffect(() => {
@@ -95,14 +109,78 @@ export default function Markets({
     ref.current?.showModal();
   }, [retryTrade]);
   useEffect(() => {
-    if (!demo || !pending) return;
-    track("");
-    if (approvalStep) say("Approval confirmed. Review the transaction again.");
-    else {
-      refresh(true, pending);
-      ref.current?.close();
+    if (!pending) return;
+    if (approvalStep) {
+      const row = rows.find(
+        (t) => t.hash === pending || t.previous === pending,
+      );
+      if (!demo && (!row || row.status === "Pending") && !row?.archived) return;
+      if (
+        !demo &&
+        (row?.status !== "Confirmed" ||
+          row.cancelled ||
+          row.archived ||
+          row.from !== account)
+      ) {
+        track("");
+        say(
+          row?.cancelled ? "Cancelled" : row?.archived ? "Activity" : "Failed",
+        );
+        return;
+      }
+      let live = true;
+      say("Approval confirmed. Review the transaction again.");
+      setApproved(true);
+      (async () => {
+        await check(account);
+        await guard();
+        const fresh = await plan(account, pair, values[0], pool, bps);
+        if (!live) return;
+        if (fresh.approval === approvedAsset) throw Error();
+        const prior = continuation.current;
+        continuation.current = null;
+        if (
+          pool &&
+          !demo &&
+          !fresh.approval &&
+          prior?.hash === pending &&
+          row?.hash === pending &&
+          prior.account === account &&
+          prior.until > Date.now() &&
+          prior.route === fresh.route &&
+          prior.minimum === fresh.minimum &&
+          prior.output === fresh.output &&
+          canContinue()
+        ) {
+          nextSignature.current = fresh;
+        }
+        setQuote(fresh);
+        setValues([values[0], fresh.output]);
+        agree(false);
+        confirmImpact(false);
+        acknowledge(false);
+      })()
+        .catch(() => {
+          if (live) say("Please check the balance, network and amount.");
+        })
+        .finally(() => {
+          if (live) track("");
+        });
+      return () => {
+        live = false;
+      };
     }
-  }, [pending, approvalStep]);
+    if (!demo) return;
+    track("");
+    refresh(true, pending);
+    ref.current?.close();
+  }, [
+    pending,
+    approvalStep,
+    account,
+    rows.find((t) => t.hash === pending || t.previous === pending)?.status,
+    rows.find((t) => t.hash === pending || t.previous === pending)?.archived,
+  ]);
   const wrapping = !pool && tokens[pair[0]] === tokens[pair[1]],
     target = wrapping ? tokens.WQMS : router;
   const missing = pool && !poolFor(pair[0], pair[1]);
@@ -230,6 +308,7 @@ export default function Markets({
   const amounts = [amount, quote?.output ?? estimate];
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
+    setApproved(false);
     setRisk([]);
     acknowledge(false);
     setEstimate("");
@@ -239,7 +318,22 @@ export default function Markets({
     agree(false);
     say("");
   }
-  async function action() {
+  useEffect(() => {
+    if (!quote || pending || nextSignature.current !== quote) return;
+    nextSignature.current = undefined;
+    if (
+      !canContinue() ||
+      networkWarning ||
+      blocked ||
+      risk.length ||
+      !pool ||
+      quote.approval ||
+      demo
+    )
+      return;
+    void action(true);
+  }, [quote, pending]);
+  async function action(continuing = false) {
     if (blocked || lock.current) return;
     if (!account) {
       ref.current?.close();
@@ -340,7 +434,8 @@ export default function Markets({
         setValues([values[0], result.output]);
         return;
       }
-      if (!accept || (needsImpactConsent && !highAccepted)) return;
+      if ((!accept && !continuing) || (needsImpactConsent && !highAccepted))
+        return;
       await check(account);
       if (quote.end <= Date.now() / 1000 + 15) {
         clear();
@@ -383,6 +478,15 @@ export default function Markets({
       await check(account);
       await guard();
       await check(account);
+      if (
+        continuing &&
+        (!canContinue() ||
+          quote.approval ||
+          quote.tx.to !== router ||
+          !pool ||
+          quote.tx.from !== account)
+      )
+        return;
       sign(!demo);
       const hash = await request("eth_sendTransaction", [quote.tx]);
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
@@ -407,14 +511,30 @@ export default function Markets({
             quote: quote.output,
           },
         });
-      if (demo) {
+      if (demo || quote.approval) {
+        if (quote.approval) {
+          if (pool && !demo && canContinue())
+            continuation.current = {
+              hash,
+              account,
+              route: quote.route,
+              output: quote.output,
+              minimum: quote.minimum,
+              until: Date.now() + 120000,
+            };
+          setApproved(false);
+          setAsset(quote.approval);
+        } else setApproved(false);
         setApprovalStep(!!quote.approval);
         track(hash);
       } else {
         ref.current?.close();
         say("");
       }
-      if (!quote.approval) setValues(["", ""]);
+      if (!quote.approval) {
+        setValues(["", ""]);
+        setApproved(false);
+      }
       setQuote(undefined);
       agree(false);
     } catch (e: any) {
@@ -422,9 +542,11 @@ export default function Markets({
         deny(true);
         stop();
       }
-      setQuote(undefined);
+      if (!continuing || +e.code !== 4001) {
+        setQuote(undefined);
+        setValues([values[0], ""]);
+      }
       agree(false);
-      setValues([values[0], ""]);
       say(
         e.message === pause
           ? pause
@@ -451,7 +573,7 @@ export default function Markets({
     reset(pair);
   }
   function open(v: boolean) {
-    if (!busy && !pending) tab(v);
+    if (!busy && !pending && !(approved && v === pool)) tab(v);
     display(true);
     ref.current?.showModal();
   }
@@ -466,6 +588,8 @@ export default function Markets({
       <dialog
         className="desk"
         onClose={() => {
+          continuation.current = null;
+          nextSignature.current = undefined;
           pick(-1);
           display(false);
         }}
@@ -689,6 +813,48 @@ export default function Markets({
               </span>
             )}
           </div>
+          {(quote?.approval || approved || (pending && approvalStep)) && (
+            <div className="approvalSteps" role="note">
+              {quote?.approval ? (
+                <>
+                  <b>
+                    1 · {tr("Token approval")} · {quote.approval}
+                  </b>
+                  {tr(
+                    pool && !demo
+                      ? "Approve access first. If amounts stay the same, your wallet will then ask you to sign the deposit."
+                      : "Approval only. Confirm the transaction separately.",
+                  )}
+                </>
+              ) : pending && !approved ? (
+                tr("Waiting for network confirmation")
+              ) : (
+                <>
+                  <b>
+                    ✓ {tr("Token approval")} · {approvedAsset}
+                  </b>
+                  {tr(
+                    "Permission granted. The transaction has not been sent yet.",
+                  )}
+                  <b>2 · {tr(pool ? "Liquidity" : "Swap")}</b>
+                </>
+              )}
+            </div>
+          )}
+          {demo && quote && quote.end > Date.now() / 1000 + 1 && (
+            <ReviewCard
+              simulated
+              fields={
+                checkIntent(
+                  account,
+                  quote.tx.to,
+                  quote.tx.data,
+                  BigInt(quote.tx.value || 0),
+                ).fields
+              }
+              fee={quote.fee}
+            />
+          )}
           {quote && (
             <>
               <div className="qsBadge">
@@ -847,7 +1013,7 @@ export default function Markets({
             <button
               type="button"
               className="primary"
-              onClick={action}
+              onClick={() => action()}
               disabled={
                 (!demo && !!account && !!networkWarning) ||
                 !!pending ||
