@@ -1853,7 +1853,7 @@ function Dashboard({
         {account && page === "Portfolio" && (
           <Portfolio
             networkWarning={networkWarning}
-            rows={local}
+            rows={items}
             lastMarket={
               local.find(
                 (t) =>

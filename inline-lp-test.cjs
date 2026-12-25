@@ -7,6 +7,10 @@ assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
 const codec = AbiCoder.defaultAbiCoder();
 const enc = (type, value) => codec.encode([type], [value]);
 const sent = [];
+let releaseReceipt;
+const receiptGate = new Promise((resolve) => {
+  releaseReceipt = resolve;
+});
 function rpc(method, params) {
   switch (method) {
     case "eth_chainId":
@@ -80,6 +84,8 @@ function rpc(method, params) {
         return r.continue();
       if (url === "https://rpc.testnet.qms.finance/") {
         const { method, id, params } = req.postDataJSON();
+        if (method === "eth_getTransactionReceipt" && sent.length === 1)
+          await receiptGate;
         return r.fulfill({
           json: { id, result: rpc(method, params), jsonrpc: "2.0" },
           headers: { "Access-Control-Allow-Origin": "*" },
@@ -103,6 +109,13 @@ function rpc(method, params) {
     await p.locator(".markets>button").last().click();
     await p.locator(".asset input").first().fill("2");
     await p.click(".desk .primary");
+    await p.waitForSelector(".lpReview");
+    assert.equal(await p.locator(".lpReview img").count(), 2);
+    assert.equal(await p.locator(".desk fieldset:visible").count(), 0);
+    if (process.env.SNAP)
+      await require("sharp")(await p.locator(".desk").screenshot())
+        .webp({ quality: 92 })
+        .toFile("docs/beta2-review.webp");
     await p.check(".desk .consent input");
     await p.click(".desk .primary");
     const check = async (label) => {
@@ -117,13 +130,31 @@ function rpc(method, params) {
           .evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
       );
     };
+    const steps = p.locator(".desk[open] .depositSteps");
     await check("Sign approval");
+    assert.equal(await steps.locator("li").count(), 2);
+    assert.match(await steps.locator("[aria-current]").innerText(), /USDT/);
     assert.equal(sent.length, 0);
     await p.click(".lpSign .primary");
+    await p.waitForSelector(".desk[open] .lpWait");
+    await p.mouse.click(2, 2);
+    await p.keyboard.press("Escape");
+    assert(
+      await p.isVisible(".desk[open] .lpWait"),
+      "Approval dialog dismissed",
+    );
+    assert.equal(sent.length, 1);
+    releaseReceipt();
     await check("Sign deposit");
+    assert.match(await steps.locator("li").first().innerText(), /✓/);
+    assert.match(
+      await steps.locator("[aria-current]").innerText(),
+      /Add liquidity/i,
+    );
     assert.equal(sent.length, 1);
     await p.keyboard.press("Escape");
     await p.waitForSelector(".desk[open] .consent");
+    await p.waitForSelector(".lpReview > strong");
     assert.equal(sent.length, 1);
     await p.check(".desk .consent input");
     await p.click(".desk .primary");
@@ -144,6 +175,8 @@ function rpc(method, params) {
         .toFile("docs/lp-sign1911.webp");
     await p.click(".lpSign .primary");
     await p.waitForSelector('.txProgress[data-state="Confirmed"]');
+    await p.waitForSelector(".txProgress .lpSuccess");
+    assert.equal(await p.innerText(".txProgress .primary"), "Done");
     assert.deepEqual(
       sent.map((t) => t.data.slice(0, 10)),
       ["0x095ea7b3", "0xf305d719"],

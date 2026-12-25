@@ -284,3 +284,4 @@
 .chainAmount{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:600;line-height:1.6}
 .chainAmount small{display:block;color:var(--soft)}
 @media(min-width:861px){.paRecent a{grid-template-columns:1fr 1fr minmax(0,1.8fr) 1fr}}
+.paRecent .txTitle{flex-wrap:wrap;gap:10px}.paRecent .typeFilter{max-width:100%;padding:9px 12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;font:inherit}

@@ -2,11 +2,14 @@ import { formatUnits } from "ethers";
 import { assets, decimals, type Position } from "./qwap";
 
 // Indicative spot value only. No extra quote calls, no effect on execution.
-export function estimateUSD(balances: bigint[], positions: Position[]) {
+export function allocation(
+  balances: bigint[],
+  positions: Position[],
+  prices = spotPrices(positions),
+) {
   const units = (n: bigint, s: string) => Number(formatUnits(n, decimals(s)));
   const amounts: Record<string, number> = {};
   assets.forEach((s, i) => (amounts[s] = units(balances[i], s)));
-  const prices = spotPrices(positions);
   for (const { pair, balance, total, ratio } of positions) {
     if (balance && total <= BigInt(0)) return null;
     if (balance)
@@ -14,12 +17,18 @@ export function estimateUSD(balances: bigint[], positions: Position[]) {
         (s, i) => (amounts[s] += units((ratio[i] * balance) / total, s)),
       );
   }
-  let sum = 0;
+  const values: Record<string, number> = {};
   for (const s of assets) {
     if (!amounts[s]) continue;
     if (!prices[s]) return null;
-    sum += amounts[s] * prices[s];
+    values[s] = amounts[s] * prices[s];
   }
+  return values;
+}
+export function estimateUSD(balances: bigint[], positions: Position[]) {
+  const values = allocation(balances, positions);
+  if (!values) return null;
+  const sum = Object.values(values).reduce((a, b) => a + b, 0);
   return Number.isFinite(sum) ? sum : null;
 }
 

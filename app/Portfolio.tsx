@@ -1,3 +1,4 @@
+import Insights from "./Insights";
 import { dollars, spotPrices, estimateUSD } from "./valuation";
 import { useState, useRef, useEffect } from "react";
 import { formatUnits } from "ethers";
@@ -480,6 +481,20 @@ export default function Portfolio({
                 {tr("Including liquidity positions")}
               </small>
             </div>
+            <Insights
+              {...{
+                account,
+                rows,
+                hidden,
+                updated,
+                partial,
+                usd,
+                balances,
+                positions,
+                prices,
+                demo,
+              }}
+            />
             {partial && (
               <div className="portfolioWarning" role="alert">
                 {tr("Unable to refresh. Try again.")}{" "}
@@ -515,6 +530,26 @@ export default function Portfolio({
                     </div>
                     <div className="lpUnits">
                       <small>LP</small>
+                      {!hidden && (
+                        <small>
+                          ≈{" "}
+                          {dollars(
+                            p.pair.reduce(
+                              (sum, s, i) =>
+                                sum +
+                                Number(
+                                  formatUnits(
+                                    (p.ratio[i] * p.balance) / p.total,
+                                    decimals(s),
+                                  ),
+                                ) *
+                                  prices[s],
+                              0,
+                            ),
+                            lang,
+                          )}
+                        </small>
+                      )}
                       <span>{fmt(p.balance, "tQMS")}</span>
                     </div>
                     {p.pair.map((s, i) => (

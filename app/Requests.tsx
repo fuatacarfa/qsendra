@@ -81,12 +81,13 @@ export default function Requests({
   const [message, say] = useState("");
   const [busy, wait] = useState(false);
   const qr = useRef<HTMLDivElement>(null);
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
   const date =
     saved.find((v) => v.id === id)?.date ||
-    new Date().toISOString().slice(0, 10);
+    today;
   const [query, search] = useState(""),
     [filter, setFilter] = useState("All");
-  const today = new Date().toISOString().slice(0, 10);
   const visible = saved.filter(
     (v) =>
       (filter === "All" ||
@@ -379,7 +380,7 @@ export default function Requests({
                     : v.simulated
                       ? "Paid (demo)"
                       : "Paid (manual)"
-                  : v.due && v.due < new Date().toISOString().slice(0, 10)
+                  : v.due && v.due < today
                     ? "Overdue"
                     : "Pending",
               )}{" "}

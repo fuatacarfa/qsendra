@@ -245,6 +245,11 @@ const submit = async () => {
   const reads = lists;
   const second = await snapshotRead("30&page=2");
   const third = await snapshotRead("30&page=3");
+  const filtered = await snapshotRead("30&kind=0");
+  assert.equal(filtered.total,first.total);
+  assert.equal(filtered.recent.length,Math.min(first.counts[0],15));
+  assert(filtered.recent.every(r=>r.kind===0));
+  assert.equal((await GET(new Request(url+"?days=30&kind=6"))).status,400);
   assert.equal(first.recent.length, 15);
   assert.equal(second.recent.length, 15);
   assert.equal(third.recent.length, first.total - 30);

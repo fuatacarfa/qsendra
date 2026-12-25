@@ -41,7 +41,12 @@ export default function Trends({
             const all = [...(previous || []), ...daily];
             return (
               <div key={n}>
-                {n} {tr("days")} · UTC
+                {new Intl.NumberFormat(lang, {
+                  style: "unit",
+                  unit: "day",
+                  unitDisplay: "long",
+                }).format(n)}{" "}
+                · UTC
                 <br />
                 <b>
                   {all.length >= 2 * n ? sum(all.slice(-2 * n, -n)) : "—"} →{" "}

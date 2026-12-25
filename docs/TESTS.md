@@ -1,4 +1,4 @@
-# Qsendra 1.9.9 verification
+# Qsendra 2.0 beta verification
 
 Build and start the app as described in the [README](../README.md). Browser tests use Chromium at /usr/bin/chromium. PDF text checks need Poppler. Run from the repository root in a second terminal.
 
@@ -47,3 +47,6 @@ TEST_PASSKEY=1 ANVIL="$(command -v anvil)" node vault-test.cjs
 | Qsendra Wallet | Local Anvil, temporary accounts, encrypted backup, restore, idle lock and browser-emulated passkey |
 
 Some checks regenerate screenshots. Use a disposable local workspace. The tests do not establish public testnet settlement, contract safety or wallet provider clearance. See [security notes](../SECURITY.md).
+
+
+Run `node portfolio-test.cjs` for fee deduplication, LP allocation, incomplete prices and history bounds. With APP_URL set to a local production build, run `node beta2-test.cjs` for chart periods, seven languages, both themes and masking. Run `node inline-lp-test.cjs` for simulated approval, delayed receipt, rejection, retry and final confirmation. Set SNAP=1 on those browser tests to regenerate the preview images.

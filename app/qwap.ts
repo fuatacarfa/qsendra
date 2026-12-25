@@ -197,6 +197,7 @@ export async function plan(
       fee,
       impact: 0,
       approval: "",
+      permissions: [] as string[],
       route: symbols.join(" → "),
       end,
       output: formatUnits(input, 18),
@@ -218,15 +219,17 @@ export async function plan(
       if (balance < amounts[i]) throw Error("balance");
     }),
   );
+  const permissions: string[] = [];
   for (const i of pool ? [0, 1] : [0]) {
     if (pair[i] === "tQMS") continue;
     const token = tokens[pair[i]];
     if ((await read(token, "allowance", [account, router]))[0] < amounts[i]) {
+      permissions.push(pair[i]);
+      if (approval) continue;
       approval = pair[i];
       to = token;
       method = "approve";
       args = [router, amounts[i]];
-      break;
     }
   }
   if (!approval) {
@@ -277,6 +280,7 @@ export async function plan(
     fee,
     impact,
     approval,
+    permissions,
     projection,
     route: symbols.join(" → "),
     end,

@@ -4,7 +4,7 @@ import { useBackdrop } from "./useBackdrop";
 import { display as localized } from "./Activity";
 import { prepare, report } from "./report";
 import { useState, useRef, useEffect } from "react";
-import { ArrowDownUp, ChevronDown, X } from "lucide-react";
+import { ArrowDownUp, ChevronDown, Minus, X } from "lucide-react";
 import { useLanguage } from "./Language";
 import QmsMark from "./QmsMark";
 import { formatUnits, parseUnits } from "ethers";
@@ -97,6 +97,8 @@ export default function Markets({
   const [signing, sign] = useState(false);
   const [approved, setApproved] = useState(false),
     [approvedAsset, setAsset] = useState("");
+  const [permissions, setPermissions] = useState<string[]>([]);
+  const [completed, setCompleted] = useState<string[]>([]);
   const [approvalStep, setApprovalStep] = useState(false);
   const [denied, deny] = useState(false);
   useEffect(() => {
@@ -136,13 +138,23 @@ export default function Markets({
         await guard();
         const fresh = await plan(account, pair, values[0], pool, bps);
         if (!live) return;
-        if (fresh.approval === approvedAsset) throw Error();
+        if (fresh.permissions.includes(approvedAsset)) throw Error();
+        if (pool) {
+          setCompleted(
+            [...completed, approvedAsset].filter(
+              (a) => !fresh.permissions.includes(a),
+            ),
+          );
+          setPermissions(fresh.permissions);
+        }
         const prior = continuation.current;
         continuation.current = null;
         if (
           pool &&
           !demo &&
           !fresh.approval &&
+          permissions.length === 1 &&
+          permissions[0] === approvedAsset &&
           prior?.hash === pending &&
           row?.hash === pending &&
           prior.account === account &&
@@ -201,7 +213,10 @@ export default function Markets({
   }, [account, connecting]);
   useEffect(() => {
     if (visible && (quote || pending || msg || denied || signing))
-      ref.current?.scrollTo(0, ref.current.scrollHeight);
+      ref.current?.scrollTo(
+        0,
+        pool && quote && !msg ? 0 : ref.current.scrollHeight,
+      );
   }, [quote, pending, msg, denied, visible, signing]);
 
   const active = visible && !!account && !blocked;
@@ -252,8 +267,9 @@ export default function Markets({
       clearTimeout(timer);
     };
   }, [amount, pair, pool, account, active, missing, busy, quote, pending]);
+  const waitingForPermission = pool && !demo && !!pending && approvalStep;
   const backdrop = useBackdrop(() => {
-    if (busy) return;
+    if (busy || waitingForPermission) return;
     if (picker >= 0) pick(-1);
     else ref.current?.close();
   });
@@ -309,6 +325,8 @@ export default function Markets({
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
     setApproved(false);
+    setCompleted([]);
+    setPermissions([]);
     setRisk([]);
     acknowledge(false);
     setEstimate("");
@@ -430,6 +448,8 @@ export default function Markets({
         await guard();
         const result = await plan(account, pair, values[0], pool, bps);
         confirmImpact(false);
+        setCompleted([]);
+        setPermissions(result.permissions);
         setQuote(result);
         setValues([values[0], result.output]);
         return;
@@ -445,11 +465,14 @@ export default function Markets({
       if (pool && !continuing) {
         const fresh = await plan(account, pair, values[0], true, bps);
         if (
+          fresh.permissions.join() !== quote.permissions.join() ||
           fresh.approval !== quote.approval ||
           fresh.output !== quote.output ||
           fresh.minimum !== quote.minimum ||
           fresh.route !== quote.route
         ) {
+          setPermissions(fresh.permissions);
+          setCompleted([]);
           setQuote(fresh);
           setValues([values[0], fresh.output]);
           agree(false);
@@ -622,7 +645,7 @@ export default function Markets({
             pick(-1);
         }}
         onCancel={(e) => {
-          if (busy) {
+          if (busy || waitingForPermission) {
             e.preventDefault();
             return;
           }
@@ -635,15 +658,35 @@ export default function Markets({
         aria-label={pool ? tr("Liquidity") : tr("Swap")}
         {...backdrop}
       >
-        {pool && !demo && pending && approvalStep && (
+        {pool && (quote || waitingForPermission) && (
+          <ol
+            className="depositSteps"
+            aria-label={tr("Add liquidity")}
+            aria-live="polite"
+          >
+            {[...completed, ...permissions, ""].map((asset, i) => (
+              <li
+                key={asset || "deposit"}
+                aria-current={i === completed.length ? "step" : undefined}
+              >
+                <span>{i < completed.length ? "✓" : i + 1}</span>
+                {asset
+                  ? tr("Token approval") + " · " + asset
+                  : tr("Add liquidity")}
+              </li>
+            ))}
+          </ol>
+        )}
+        {waitingForPermission && (
           <div className="lpWait">
             <div className="line">
               <b>QMS Testnet</b>
               <button
-                aria-label={tr("Close")}
+                aria-label={tr("Minimize")}
+                title={tr("Minimize")}
                 onClick={() => ref.current?.close()}
               >
-                <X />
+                <Minus />
               </button>
             </div>
             <div role="status">
@@ -681,7 +724,37 @@ export default function Markets({
               <X />
             </button>
           </div>
-          <fieldset disabled={busy || !!pending}>
+          {pool && quote && (
+            <div className="lpReview">
+              <div>
+                <button type="button" disabled={busy} onClick={clear}>
+                  ← {tr("Back")}
+                </button>
+                <strong>{tr("Review liquidity")}</strong>
+              </div>
+              {pair.map((s, i) => (
+                <div key={s}>
+                  <b>
+                    {hidden
+                      ? "••••"
+                      : localized(i ? quote.output : values[0], lang)}{" "}
+                    {s}
+                  </b>
+                  <TokenIcon symbol={s} />
+                </div>
+              ))}
+              <small>
+                1 {pair[0]} ≈{" "}
+                {(Number(quote.output) / Number(values[0])).toLocaleString(
+                  lang,
+                  { maximumSignificantDigits: 8 },
+                )}{" "}
+                {pair[1]}
+              </small>
+              {!quote.approval && <strong>✓ {tr("Approved")}</strong>}
+            </div>
+          )}
+          <fieldset hidden={pool && !!quote} disabled={busy || !!pending}>
             <div className="tabs">
               <button
                 className={!pool ? "active" : ""}
@@ -872,10 +945,11 @@ export default function Markets({
               {quote?.approval ? (
                 <>
                   <b>
-                    1 · {tr("Token approval")} · {quote.approval}
+                    {!pool && "1 · "}
+                    {tr("Token approval")} · {quote.approval}
                   </b>
                   {tr(
-                    pool && !demo
+                    pool && !demo && permissions.length === 1
                       ? "Approve access first. If amounts stay the same, your wallet will then ask you to sign the deposit."
                       : "Approval only. Confirm the transaction separately.",
                   )}
@@ -890,7 +964,7 @@ export default function Markets({
                   {tr(
                     "Permission granted. The transaction has not been sent yet.",
                   )}
-                  <b>2 · {tr(pool ? "Liquidity" : "Swap")}</b>
+                  {!pool && <b>2 · {tr("Swap")}</b>}
                 </>
               )}
             </div>
@@ -1082,17 +1156,23 @@ export default function Markets({
               }
             >
               {tr(
-                busy
-                  ? "Please wait…"
-                  : pending
-                    ? "Pending"
-                    : !account
-                      ? "Connect wallet"
-                      : quote
-                        ? demo
-                          ? "Simulate"
-                          : "Confirm in wallet"
-                        : "Review details",
+                signing
+                  ? "Waiting for wallet…"
+                  : busy
+                    ? "Please wait…"
+                    : pending
+                      ? "Pending"
+                      : !account
+                        ? "Connect wallet"
+                        : quote
+                          ? demo
+                            ? "Simulate"
+                            : pool
+                              ? quote.approval
+                                ? "Token approval"
+                                : "Add liquidity"
+                              : "Confirm in wallet"
+                          : "Review details",
               )}
             </button>
           )}

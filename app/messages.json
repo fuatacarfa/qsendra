@@ -3238,5 +3238,61 @@
     "刷新查看更改。",
     "Muat ulang untuk melihat perubahan.",
     "Обновите страницу для просмотра изменений."
+  ],
+  "Value history": [
+    "Değer geçmişi",
+    "Historial de valor",
+    "Histórico de valor",
+    "价值历史",
+    "Riwayat nilai",
+    "История стоимости"
+  ],
+  "Token allocation": [
+    "Token dağılımı",
+    "Distribución de tokens",
+    "Distribuição de tokens",
+    "代币分布",
+    "Alokasi token",
+    "Распределение токенов"
+  ],
+  "Save daily values here. Turn off to erase.": [
+    "Günlük değerleri bu tarayıcıda sakla. Kapatınca kayıtlar silinir.",
+    "Guardar valores diarios aquí. Desactiva para borrarlos.",
+    "Salvar valores diários aqui. Desative para apagar.",
+    "在此浏览器保存每日价值，关闭后清除。",
+    "Simpan nilai harian di sini. Nonaktifkan untuk menghapus.",
+    "Сохранять стоимость по дням в браузере. Отключение удалит записи."
+  ],
+  "Loaded activity only": [
+    "Yalnızca yüklenen işlemler",
+    "Solo actividad cargada",
+    "Somente atividade carregada",
+    "仅已加载的交易",
+    "Hanya aktivitas yang dimuat",
+    "Только загруженные операции"
+  ],
+  "Approved": [
+    "İzin verildi",
+    "Aprobado",
+    "Aprovado",
+    "已授权",
+    "Disetujui",
+    "Разрешено"
+  ],
+  "Done": [
+    "Bitti",
+    "Listo",
+    "Concluído",
+    "完成",
+    "Selesai",
+    "Готово"
+  ],
+  "Review liquidity": [
+    "Likiditeyi incele",
+    "Revisar liquidez",
+    "Revisar liquidez",
+    "核对流动性",
+    "Tinjau likuiditas",
+    "Проверка ликвидности"
   ]
 }

@@ -20,6 +20,7 @@ export default function Analytics() {
   useEffect(() => {
     document.title = tr("Analytics") + " · Qsendra";
   }, [lang]);
+  const [kind, filterKind] = useState(-1);
   const [requested, go] = useState(1);
   const [days, range] = useState(30),
     [tick, refresh] = useState(0),
@@ -40,7 +41,7 @@ export default function Analytics() {
     fetch(
       "/api/analytics?days=" +
         days +
-        (requested > 1 ? "&page=" + requested : ""),
+        (requested > 1 ? "&page=" + requested : "") + (kind >= 0 ? "&kind=" + kind : ""),
       { signal: AbortSignal.any([c.signal, AbortSignal.timeout(12000)]) },
     )
       .then((r) => {
@@ -57,7 +58,7 @@ export default function Analytics() {
           )
             throw Error();
           fail(false);
-          const last = Math.max(1, Math.ceil(v.total / 15));
+          const last = Math.max(1, Math.ceil((kind < 0 ? v.total : v.counts[kind]) / 15));
           if (requested > last) go(last);
           else set(v);
         }
@@ -70,7 +71,7 @@ export default function Analytics() {
       document.removeEventListener("visibilitychange", update);
       c.abort();
     };
-  }, [days, tick, requested]);
+  }, [days, tick, requested, kind]);
   const fmt = (time: number, full = false) =>
     new Date(time).toLocaleString(lang, {
       timeZone: "UTC",
@@ -79,8 +80,9 @@ export default function Analytics() {
       ...(full ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
     });
 
+  const matches = data ? kind < 0 ? data.total : data.counts[kind] : 0;
   const size = 15,
-    pages = Math.ceil((data?.total || 0) / size);
+    pages = Math.ceil(matches / size);
   const page = data?.page ?? 1;
   const start = Math.max(1, Math.min(page - 1, pages - 2));
   function pager(bottom = false) {
@@ -294,7 +296,20 @@ export default function Analytics() {
                   <div key={i}>
                     <div className="paRow">
                       {name}
-                      <b>{data.counts[i] || 0}</b>
+                      <b>
+                        {(data.counts[i] || 0).toLocaleString(lang)}{" "}
+                        {data.total > 0 && (
+                          <small>
+                            ·{" "}
+                            {(
+                              (data.counts[i] || 0) / data.total
+                            ).toLocaleString(lang, {
+                              style: "percent",
+                              maximumFractionDigits: 1,
+                            })}
+                          </small>
+                        )}
+                      </b>
                     </div>
                     <div className="paTrack">
                       <div
@@ -320,14 +335,18 @@ export default function Analytics() {
             <div className="paRecent">
               <div className="txTitle">
                 <h2>
-                  {tr("Transactions")} · {data.total}
+                  {tr("Transactions")} · {matches}
                 </h2>
+                <select className="typeFilter" aria-label={tr("Transaction mix")} value={kind} onChange={e=>{go(1);filterKind(Number(e.target.value));set(null);}}>
+                  <option value={-1}>{tr("All")}</option>
+                  {kinds.map((label,index)=><option key={index} value={index}>{label}</option>)}
+                </select>
                 {pager()}
               </div>
               <p>
                 {tr("The chain confirms transactions, not the interface used.")}
               </p>
-              {!data.total && (
+              {!matches && (
                 <p>{tr("No confirmed transactions in this period.")}</p>
               )}
               {data.recent.map((r) => (

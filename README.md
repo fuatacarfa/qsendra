@@ -1,4 +1,4 @@
-# Qsendra · 2.0 Beta 1
+# Qsendra · 2.0 Beta 2
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,16 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## Beta 2 · Portfolio and liquidity
+
+Open Portfolio to compare 7 or 30 UTC days. The optional chart saves one complete estimate per observed day in this browser. Missing days remain blank. Changes include transfers and deposits. They do not measure investment returns. Demo history is simulated.
+
+Token weights include underlying LP assets once. Costs cover loaded outgoing receipts with known fees, including mined failures. Liquidity totals and swap rates use settled amounts where available. The loaded records can be incomplete. Pool spot prices and the assumed USDT and USDC pegs are indicative testnet values.
+
+Review liquidity shows both amounts, rate and outstanding approvals. Each required approval is a separate wallet decision. Only a confirmed deposit displays the completed pair. Select Done to dismiss it.
+
+[Portfolio preview](docs/beta2-portfolio.webp) · [Deposit review](docs/beta2-review.webp)
 
 ## Beta 1 · Invoice payments
 

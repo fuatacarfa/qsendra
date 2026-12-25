@@ -13,7 +13,7 @@ const acc = "0x" + "1".repeat(40),
   codec = AbiCoder.defaultAbiCoder(),
   enc = (type, v) => codec.encode([type], [v]);
 let pair,
-  approve = false;
+  approve = false, allowed = "";
 global.window = {
   ethereum: {
     request: async ({ method, params }) => {
@@ -36,7 +36,7 @@ global.window = {
         );
       if (d === "0xd06ca61f") return enc("uint256[]", [10000, 50000, 50000]);
       if (d === "0x70a08231" || d === "0xdd62ed3e")
-        return enc("uint256", approve && d === "0xdd62ed3e" ? 0 : 10n ** 25n);
+        return enc("uint256", approve && d === "0xdd62ed3e" && params[0].to !== allowed ? 0 : 10n ** 25n);
       throw Error(d);
     },
   },
@@ -80,6 +80,21 @@ global.window = {
           n++;
         }
   approve = true;
+  const stable = ["USDC", "USDT"];
+  for (const expected of [stable, ["USDT"], []]) {
+    pair = [poolFor(...stable)];
+    if (!expected.length) approve = false;
+    const quote = await plan(acc, stable, "1", true);
+    assert.deepEqual(quote.permissions, expected);
+    assert.equal(quote.approval, expected[0] || "");
+    if (expected.length) {
+      assert.equal(quote.tx.to, mod.exports.tokens[expected[0]]);
+      assert.equal(BigInt("0x" + quote.tx.data.slice(-64)), 1000000n);
+      allowed = quote.tx.to;
+    } else assert.equal(quote.tx.to, router);
+  }
+  approve = true;
+  allowed = "";
   pair = [poolFor("USDC", "USDT")];
   const { tx } = await plan(acc, ["USDC", "USDT"], "1", false);
   assert.equal(BigInt("0x" + tx.data.slice(-64)), 1000000n);

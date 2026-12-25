@@ -412,12 +412,14 @@ const snapshot = unstable_cache(
 // Next skips cache lookups inside a cached callback. The summary primes the
 // bounded chunks and older pages reuse them without listing Blob again.
 const history = new Map<string, ReturnType<typeof aggregate>["recent"]>();
-async function historyPage(days: number, now: number, page: number) {
-  const key = [days, now, page].join("/");
+async function historyPage(days: number, now: number, page: number, kind: number) {
+  const key = [days, now, page, kind].join("/");
   const hit = history.get(key);
   if (hit) return hit;
   const { rows } = await readRows();
-  const recent = windowPage(rows, days, now, page).recent;
+  const recent = aggregate(rows,days,now).recent
+    .filter(r => kind === -1 || r.kind === kind)
+    .slice((page-1)*15,page*15);
   if (history.size >= 64) history.delete(history.keys().next().value!);
   history.set(key, recent);
   return recent;
@@ -426,10 +428,11 @@ async function historyPage(days: number, now: number, page: number) {
 export async function GET(req: Request) {
   try {
     const query = new URL(req.url).search;
-    const match = /^\?days=(7|30)(?:&page=([1-9][0-9]{0,5}))?$/.exec(query);
+    const match = /^\?days=(7|30)(?:&page=([1-9][0-9]{0,5}))?(?:&kind=([0-5]))?$/.exec(query);
     if (!match) return status(400);
     const page = Number(match[2] || 1);
-    if (page > 1 && limited(req)) return status(429);
+    const kind = Number(match[3] ?? -1);
+    if ((page > 1 || kind >= 0) && limited(req)) return status(429);
     const week = match[1] === "7";
 
     const data = await snapshot(Math.floor(Date.now() / day));
@@ -438,11 +441,11 @@ export async function GET(req: Request) {
       {
         ...view,
         recent: await enrich(
-          page === 1
+          page === 1 && kind === -1
             ? view.recent
-            : (page - 1) * 15 >= view.total
+            : (page - 1) * 15 >= (kind === -1 ? view.total : view.counts[kind])
               ? []
-              : await historyPage(week ? 7 : 30, view.now, page)),
+              : await historyPage(week ? 7 : 30, view.now, page, kind)),
         page,
         now: view.now,
       },

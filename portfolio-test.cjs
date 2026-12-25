@@ -1,0 +1,75 @@
+const assert = require("node:assert/strict");
+function load(path) {
+  const mod = { exports: {} };
+  new Function(
+    "require",
+    "module",
+    require("esbuild").buildSync({
+      entryPoints: [path],
+      bundle: true,
+      platform: "node",
+      write: false,
+    }).outputFiles[0].text,
+  )(require, mod);
+  return mod.exports;
+}
+const { history, summarize } = load("app/portfolioMetrics.ts");
+const { estimateUSD, allocation } = load("app/valuation.ts");
+assert.deepEqual(
+  history([[1, 5], [2, 2], [2, 3], [5, -1], [3, NaN], [32, 9], null], 31),
+  [[2, 3]],
+);
+const tx = {
+  from: "a",
+  time: 10,
+  status: "Confirmed",
+  block: 7,
+  hash: "0x" + "1".repeat(64),
+  amount: "1",
+  fee: "0.01",
+  market: {
+    kind: "Liquidity",
+    first: "USDC",
+    second: "USDT",
+    quote: "2",
+    actual: true,
+  },
+};
+const row = (id, fields) => ({ ...tx, hash: "0x" + id.repeat(64), ...fields });
+const r = summarize(
+  [
+    tx,
+    tx,
+    row("2", { status: "Failed" }),
+    row("3", { status: "Pending" }),
+    row("4", { from: "b" }),
+    row("5", { time: 2 }),
+    row("6", { approval: true }),
+    row("7", { market: { ...tx.market, actual: false } }),
+    row("8", { market: { ...tx.market, kind: "Swap" } }),
+    row("9", { block: undefined }),
+  ],
+  "a",
+  5,
+  15,
+);
+assert.equal(r.gas, "0.05");
+assert.equal(r.count, 5);
+assert.equal(r.swaps.length, 1);
+assert.equal(r.flows.length, 1);
+assert.deepEqual(
+  r.flows[0].lines.map((l) => l.value),
+  ["1.0", "2.0"],
+);
+const funds = [0n, 1000000n, 0n, 0n, 0n, 0n],
+  pool = {
+    balance: 1n,
+    total: 2n,
+    ratio: [2000000n, 4000000n],
+    pair: ["USDC", "USDT"],
+  };
+assert.equal(estimateUSD(funds, [pool]), 4);
+assert.deepEqual(allocation(funds, [pool]), { USDT: 3, USDC: 1 });
+funds[0] = 100n;
+assert.equal(estimateUSD(funds, [pool]), null);
+console.log("Portfolio history, fees, LP and swaps passed");

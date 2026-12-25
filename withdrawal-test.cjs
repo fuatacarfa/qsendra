@@ -117,6 +117,21 @@ const lp = "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98",
       );
       await p.goto(process.env.APP_URL);
       await p.click('[data-page="Portfolio"]');
+      if (mode === "normal") {
+        const toggle = p.locator(".insights input[type=checkbox]");
+        const keys = () => p.evaluate(() => Object.keys(localStorage).filter(k=>k.startsWith("qs-history-19480-")));
+        assert.deepEqual(await keys(), []);
+        await toggle.check();
+        await p.waitForSelector(".insGraph .valueBar");
+        assert.deepEqual(await keys(), ["qs-history-19480-" + owner.toLowerCase()]);
+        await p.click('[data-page="Overview"]');
+        await p.click('[data-page="Portfolio"]');
+        await p.waitForSelector(".insGraph .valueBar");
+        assert.equal(await p.locator(".insGraph .valueBar").count(),1);
+        await toggle.uncheck();
+        assert.deepEqual(await keys(), []);
+        assert.equal(sent.length,0);
+      }
       await p.click(".removeLP");
       await p.click(".assetChoices button:last-child");
       await p.click(".lpSettings .outline");

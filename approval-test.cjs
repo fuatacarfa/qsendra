@@ -161,6 +161,11 @@ const assert = require("node:assert/strict"),
       }
       await p.waitForSelector('.txProgress[data-state="Confirmed"]');
       assert.equal(await p.locator(".receiptNotice:visible,.toast:visible").count(),0);
+      if(i===0){
+        await p.waitForSelector(".txProgress .lpSuccess");
+        assert.equal(await p.innerText(".txProgress .primary"),"Bitti");
+        await p.click(".txProgress .primary");
+      }
       await p.waitForSelector('.txProgress',{state:"hidden"});
 
     }

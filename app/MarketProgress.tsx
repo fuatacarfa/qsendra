@@ -1,3 +1,4 @@
+import { TokenIcon } from "./Markets";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
@@ -46,10 +47,10 @@ export default function MarketProgress({
   const end = useRef(finish);
   end.current = finish;
   useEffect(() => {
-    if (state !== "Confirmed") return;
+    if (state !== "Confirmed" || row?.market?.kind === "Liquidity") return;
     const timer = setTimeout(() => end.current(), 3200);
     return () => clearTimeout(timer);
-  }, [state]);
+  }, [state, row?.market?.kind]);
   useEffect(() => {
     if (!checking) return;
     const timer = setTimeout(() => check(false), 2500);
@@ -57,6 +58,12 @@ export default function MarketProgress({
   }, [checking]);
   if (!row?.market) return null;
   const m = row.market;
+  const deposited =
+    m.kind === "Liquidity" &&
+    state === "Confirmed" &&
+    !row.approval &&
+    !row.cancelled &&
+    !row.cancelling;
   const label = tr(
     row.cancelled
       ? "Cancelled"
@@ -128,6 +135,15 @@ export default function MarketProgress({
         </div>
         <div className="txSeal">{icon}</div>
         <h2 role="status">{result}</h2>
+        {deposited && (
+          <div className="lpSuccess">
+            <TokenIcon symbol={m.first} />
+            <TokenIcon symbol={m.second} />
+            <strong>
+              {m.first} / {m.second}
+            </strong>
+          </div>
+        )}
         {pending && (
           <small>
             {tr("Elapsed")} · {Math.max(0, Math.floor((now - row.time) / 1000))}{" "}
@@ -173,7 +189,7 @@ export default function MarketProgress({
             </button>
           )}
           <button className="primary" onClick={close}>
-            {tr(pending ? "Minimize" : "Close")}
+            {tr(pending ? "Minimize" : deposited ? "Done" : "Close")}
           </button>
         </div>
       </dialog>

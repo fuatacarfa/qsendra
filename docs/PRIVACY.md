@@ -24,3 +24,7 @@ The server privately caches blocks of up to 500 event paths. Both UTC summaries 
 Signing uses a decrypted wallet in browser memory for at most 15 minutes after authentication. Every transaction requires a separate confirmation. Losing the shared worker ends shared signing access. Without SharedWorker support, reloading requires a fresh unlock. Downloading an existing backup requires the password.
 
 If enabled, choosing WalletConnect starts a third-party relay session. The relay sees network metadata. Only share the pairing QR or URI with your own wallet. Opening a payment in MetaMask passes the validated public recipient and optional amount to MetaMask.
+
+## Optional portfolio history
+
+When enabled, this browser stores up to 30 UTC days of estimated USD totals under a network and address-specific key. Other users of the same browser profile may see these values. Hiding balances masks the chart and pauses collection. Turning off history removes the saved series for that account. The demo creates example values in memory. No portfolio history is uploaded.
