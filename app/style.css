@@ -3270,3 +3270,45 @@ dialog.queuePanel>.line:first-child{position:sticky;top:0;z-index:2;background:v
 .scanFrame video {display:block;border:0;max-height:60svh;object-fit:contain}
 .scanFrame span {position:absolute;inset:12%;border:2px solid white;border-radius:20px;box-shadow:0 0 0 70vmax #0914347a}
 @media(max-width:390px){.app .walletAddress {grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.app .walletAddress .identityQR{width:148px}.app .walletAddress button{margin:auto}}
+
+html[data-restoring=true] .app>.wrap{visibility:hidden}
+html[data-restoring=true] body{background:#e9edf2}
+html[data-restoring=true][data-theme=dark] body{background:#131519}
+html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:calc(50% - 17px);width:30px;height:30px;border-radius:50%;border:3px solid #789aff44;border-top-color:#577dff;animation:qsTurn 1s linear infinite}
+@keyframes qsTurn{to{transform:rotate(360deg)}}
+.modeBar .markets{order:-1;gap:4px;padding:4px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:17px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.app .modeBar .markets>button{border:0;min-height:42px;border-radius:12px;background:transparent;padding:9px 17px;font-weight:700;font-size:14px;color:var(--ink)}
+.app .modeBar .markets>button:first-child{background:linear-gradient(115deg,#1244d9,#315ff7);color:white;box-shadow:0 3px 10px #235bed30}
+.modeBar .markets>button svg{width:18px;height:18px}
+@media(min-width:651px){.app .modeBar:has(.markets){flex-direction:row;justify-content:space-between;gap:10px}}
+@media(max-width:650px){.app .modeBar .markets>button{padding:8px 4px;white-space:normal}.modeBar .markets{box-sizing:border-box}}
+.app .txProgress{width:min(440px,94vw);padding:22px;border-radius:26px;text-align:center;box-shadow:0 25px 90px #04102d40}
+.txTop,.txControls,.txPair,.txMini{display:flex;align-items:center;gap:10px}
+.txTop{justify-content:space-between;font-size:16px}
+.txTop button,.txSeal{display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent);width:40px;height:40px}
+.txProgress .txSeal{width:68px;height:68px;margin:20px auto;color:var(--blue);background:color-mix(in srgb,currentColor 10%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,currentColor 4%,transparent)}
+.txSeal svg{width:32px;height:32px}
+.txProgress[data-state=Confirmed] .txSeal{color:#14a780}
+.txProgress[data-state=Failed] .txSeal{color:#ef5656}
+.txProgress h2{font-size:20px;line-height:1.4;margin:20px 0}
+.txPair{justify-content:center;flex-wrap:wrap;background:color-mix(in srgb,var(--blue) 7%,transparent);border-radius:16px;padding:17px;overflow-wrap:anywhere;font-size:15px}
+.txProgress a{display:inline-flex;align-items:center;color:var(--blue);font-size:13px;margin:20px auto}
+.txProgress p{font-size:13px;color:var(--soft)}
+.txControls button{flex:1;white-space:normal;justify-content:center;border:1px solid var(--line);border-radius:14px;min-height:48px;padding:10px;font-size:14px}
+.app .txMini{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:4vw;max-width:92vw;z-index:90;background:var(--ink);color:var(--bg);padding:14px 20px;white-space:normal;border-radius:25px;box-shadow:0 8px 32px #11204236;font-size:14px}
+.app .txMini svg{flex:none;width:18px}
+.app .positionList .assetChoices button[aria-pressed=true],.app .lpSettings .outline{background:#204edd;color:#fff;border-color:transparent}
+.app .positionList .lpSettings{padding:16px;gap:14px;border-radius:18px}
+.app .positionList .lpSettings input{margin:0}
+@media(prefers-reduced-motion:reduce){html[data-restoring=true] body:before{animation:none}}
+.app dialog.txProgress[open]{position:fixed;inset:0;margin:auto;display:block;height:fit-content;max-height:94dvh;animation:fade .16s ease-out}
+.txProgress .txTop button{padding:0}
+.txProgress .txPair b{min-width:0}
+.txProgress .txControls button{display:flex;align-items:center;gap:6px}
+.txProgress .txControls svg{flex:none}
+.app .positionList .lpSettings .assetChoices{border:0;margin:0;padding:0}
+.app .positionList .lpSettings .assetChoices button{min-width:0;padding:9px 3px;white-space:normal}
+@media(max-width:420px){.app .positionList .lpSettings{padding:12px}.app .positionList .lpSettings .assetChoices button{font-size:12px}}
+.app .txControls{align-items:stretch}
+.app .txControls button{height:auto;margin:0;font-size:13px;padding:9px 6px;line-height:1.35;min-width:0}
+.app .txControls button:first-child:not(:last-child){flex:1.24}

@@ -151,11 +151,10 @@ async function call(method, params) {
       10000000000000000n,
     );
     console.log("cancel and local EVM transfer OK");
-    await p.waitForSelector('button[aria-label="Close"]:visible');
-    await p.keyboard.press("Escape");
-    await p.waitForSelector('button[aria-label="Close"]:visible', {
-      state: "hidden",
-    });
+    // Signed transfers now leave the review dialog and settle in Activity.
+    await p.waitForSelector("dialog[open]", { state: "hidden" });
+    await p.waitForSelector("button.row .Confirmed");
+    await p.waitForSelector('.queueToggle b[data-count="0"]');
     const reviewAgain = async () => {
       await p.fill("#recipient", dest);
       await p.fill("#amount", broadcasts === 1 ? "0.02" : "0.03");

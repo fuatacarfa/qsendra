@@ -1,4 +1,4 @@
-# Qsendra · 1.9.4
+# Qsendra · 1.9.5
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,22 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.5 · Market confirmations and network checks
+
+Swap, liquidity and approval submissions open a progress card. Minimize it to continue using the dashboard and reopen it from the bottom corner. A successful receipt closes the card after a short confirmation. Approval only authorizes spending. Review the actual swap or liquidity transaction separately.
+
+On refresh, a verified session restores the last dashboard tab. Payment links still open the transfer form. In Portfolio, select a withdrawal percentage and review the details before confirming.
+
+An expired trade no longer blocks a fresh quote after the latest block passes its deadline. If an older swap has no verified expiry and is missing from the RPC for the current check, a fresh review after five minutes requires explicit acceptance of the risk that both swaps could execute. Qsendra never resends automatically.
+
+[Confirmation card](docs/confirmation.webp) · [Withdrawal controls](docs/withdrawal.webp)
+
+[About](https://qsendra.vercel.app/about) links to [GitHub Issues](https://github.com/fuatacarfa/qsendra/issues) and [X](https://x.com/0xFAlpha) for feedback. Please use [private reporting](https://qsendra.vercel.app/security#report) for security issues. Never share keys, passwords or backups.
+
+Hiding a pending transfer or liquidity withdrawal preserves duplicate checks. A stale network pauses withdrawal confirmation. Analytics keeps the last successful snapshot visible and flags refresh failures. Updates cover English, Turkish, Spanish, Portuguese, Chinese, Indonesian and Russian.
+
+[About screenshot](docs/about.webp) · [Security screenshot](docs/security.webp) · [Analytics screenshot](docs/analytics.webp) · [Test guide](docs/TESTS.md)
 
 ## 1.9.4 · QR payments
 
@@ -24,29 +40,29 @@ Removing an entry hides it from the pending drawer on this device. Qsendra conti
 
 These screenshots use simulated wallet and network data. Run `APP_URL=http://localhost:3000 node release193-test.cjs` against a local production build to reproduce the recovery test.
 
-![Qsendra home](docs/home.png)
+![Qsendra home](docs/home.webp)
 
 ## Payment dashboard
 
-![Qsendra simulation in dark mode](docs/payments-dark.png)
+![Qsendra simulation in dark mode](docs/payments-dark.webp)
 
-[Light mode](docs/demo.png) · [Mobile home](docs/home390.png) · [Mobile dashboard](docs/demo390.png) · [QR light](docs/qr-light.png) · [QR dark](docs/qr-dark.png)
+[Light mode](docs/demo.webp) · [Mobile home](docs/home390.png) · [Mobile dashboard](docs/demo390.png) · [QR light](docs/qr-light.png) · [QR dark](docs/qr-dark.png)
 
 ## Wallet and markets
 
 Portfolio lists tQMS (native QMS on testnet), USDT, WETH, WBTC, WQMS and USDC. Token artwork comes from [Qwap Testnet](https://testnet.qwap.xyz/). Converting tQMS to WQMS or back uses the wrapper contract at a 1:1 ratio, plus network fees. Both forms share the same Qwap pools. Withdrawals from these pools return the native asset.
 
-These mobile screens use sample balances and pools in Simulation.
+These screens use sample balances and pools in Simulation.
 
 | Wallet | Swap | Liquidity |
 | --- | --- | --- |
-| ![Wallet with sample address](docs/wallet.png) | ![Simulated tQMS swap](docs/swap.png) | ![Simulated liquidity contribution](docs/liquidity.png) |
+| ![Wallet with sample address](docs/wallet.webp) | ![Simulated tQMS swap](docs/swap.webp) | ![Simulated liquidity contribution](docs/liquidity.webp) |
 
-![Portfolio with simulated USD estimate](docs/portfolio.png)
+![Portfolio with simulated USD estimate](docs/portfolio.webp)
 
-[Mobile portfolio](docs/portfolio390.png) · [Dark portfolio](docs/portfolio-dark.png) · [Mobile dark portfolio](docs/portfolio390-dark.png) · [Remove liquidity in Simulation](docs/withdrawal.png)
+[Mobile portfolio](docs/portfolio390.png) · [Dark portfolio](docs/portfolio-dark.png) · [Mobile dark portfolio](docs/portfolio390-dark.png) · [Remove liquidity in Simulation](docs/withdrawal.webp)
 
-[Favorite contacts in dark mode](docs/contacts.png)
+[Contacts in simulation](docs/contacts.webp)
 
 [Mobile wallet menu](docs/wallet-entry.png) · [Create a wallet](docs/wallet-create.png)
 
@@ -60,8 +76,8 @@ The dashboard shows the estimated USD value of the native balance. Portfolio lis
 
 ## Activity
 
-![Sample transfer, swap and liquidity history](docs/activity.png)
-[Analytics screenshot](docs/analytics.png) · Browse confirmed transactions in groups of 15.
+![Simulated activity and filters](docs/activity.webp)
+[Analytics screenshot](docs/analytics.webp) · Browse confirmed transactions in groups of 15.
 
 Activity combines native payments with swaps and liquidity deposits submitted through Qsendra in this browser. Filter by type or search by token symbol. Qwap pool events provide settlement amounts for new trades, deposits and withdrawals. An approximation sign indicates a quote when no matching event is available. Token approvals are separate permissions and do not count as trades. Simulation history resets on reload.
 

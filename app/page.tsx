@@ -1,4 +1,5 @@
 "use client";
+import MarketProgress from "./MarketProgress";
 import Queue from "./Queue";
 import Requests from "./Requests";
 import { endShared } from "./sharedSession";
@@ -21,7 +22,7 @@ import Markets from "./Markets";
 import Receipt from "./Receipt";
 import QmsMark from "./QmsMark";
 import Wordmark from "./Wordmark";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import {
   ArrowDown,
   ArrowUpRight as Outbound,
@@ -84,6 +85,7 @@ function Scanner({ read }: { read: (s: string) => void }) {
       id = 0;
     async function scan() {
       const { default: decode } = await import("jsqr");
+      if (done) return;
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
@@ -98,6 +100,10 @@ function Scanner({ read }: { read: (s: string) => void }) {
       await v.play();
       function frame() {
         if (done) return;
+        if (!v.videoWidth || !v.videoHeight || v.readyState < 2) {
+          id = window.setTimeout(frame, 180);
+          return;
+        }
         c.width = 640;
         c.height = (640 * v.videoHeight) / v.videoWidth;
         g.drawImage(v, 0, 0, c.width, c.height);
@@ -111,9 +117,11 @@ function Scanner({ read }: { read: (s: string) => void }) {
       }
       frame();
     }
-    scan().catch(() =>
-      set("Camera unavailable. Allow camera access or paste the address."),
-    );
+    scan().catch(() => {
+      stream?.getTracks().forEach((t) => t.stop());
+      if (!done)
+        set("Camera unavailable. Allow camera access or paste the address.");
+    });
     return () => {
       done = true;
       clearTimeout(id);
@@ -147,11 +155,15 @@ export default function Home() {
         if (active) forget();
       }
     }
-    restore();
+    restore().finally(() => {
+      if (active) externalDone(true);
+    });
     return () => {
       active = false;
     };
   }, []);
+  const [externalReady, externalDone] = useState(demo);
+  const [vaultReady, vaultDone] = useState(demo);
   function forget() {
     try {
       selectWallet();
@@ -163,6 +175,10 @@ export default function Home() {
     ),
     [dark, setDark] = useState(false),
     [key, restart] = useState(0);
+  useLayoutEffect(() => {
+    if (account || (externalReady && vaultReady))
+      delete document.documentElement.dataset.restoring;
+  }, [account, externalReady, vaultReady]);
   useEffect(() => {
     if (!demo) resumeReports();
   }, []);
@@ -213,6 +229,7 @@ export default function Home() {
   return (
     <div className={dark ? "app dark" : "app"}>
       <Dashboard
+        restored={() => vaultDone(true)}
         key={key}
         account={account}
         login={(a) => {
@@ -255,17 +272,19 @@ export default function Home() {
   );
 }
 function Dashboard({
+  restored,
   account,
   login,
   theme,
 }: {
   account: string;
   login: (s: string) => void;
+  restored: () => void;
   theme: React.ReactNode;
 }) {
   const { tr, lang } = useLanguage();
   const openVault = () => window.dispatchEvent(new Event("qs-open-vault"));
-  const [page, go] = useState("Overview"),
+  const [page, setPage] = useState("Overview"),
     [modal, show] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
@@ -276,6 +295,49 @@ function Dashboard({
     [choosing, chooseContact] = useState(false),
     [receive, setReceive] = useState(false),
     [fee, setFee] = useState("");
+  const viewKey = (demo ? "qs-demo-tab:" : "qs-tab:") + account;
+  function go(next: string) {
+    setPage(next);
+    if (account)
+      try {
+        sessionStorage.setItem(viewKey, next);
+      } catch {}
+  }
+  useLayoutEffect(() => {
+    if (!account) return;
+    try {
+      const last = sessionStorage.getItem(viewKey);
+      if (
+        last &&
+        ["Overview", "Activity", "Portfolio", "Contacts"].includes(last) &&
+        !location.search &&
+        performance
+          .getEntriesByType("navigation")
+          .some((e) => (e as PerformanceNavigationTiming).type === "reload")
+      )
+        setPage(last);
+    } catch {}
+  }, [account]);
+  const [tracking, follow] = useState("");
+  const progressKey = "qs-progress:" + account;
+  useEffect(() => {
+    if (!account || demo) return;
+    try {
+      const id = sessionStorage.getItem(progressKey);
+      if (!id) return;
+      const row = read<Tx[]>("qs-tx-" + account, []).find(
+        (t) => t.hash === id || t.previous === id,
+      );
+      if (
+        row?.market &&
+        row.status === "Pending" &&
+        row.from === account &&
+        !row.archived
+      )
+        follow(id);
+      else sessionStorage.removeItem(progressKey);
+    } catch {}
+  }, [account]);
   const requestedHash = useRef("");
   const [retryTrade, retryMarket] = useState<Tx>();
   const [local, setLocal] = useState<Tx[]>([]),
@@ -474,7 +536,12 @@ function Dashboard({
                       ? "Approval confirmed. Review the transaction again."
                       : "Confirmed",
               );
-              if (!t.approval) notify(verified.hash);
+              if (
+                !t.approval &&
+                !verified.cancelled &&
+                verified.status === "Confirmed"
+              )
+                notify(verified.hash);
             }
             setLocal((prev) => {
               const updated = prev.map((r) =>
@@ -804,7 +871,6 @@ function Dashboard({
       items.some(
         (t) =>
           t.status === "Pending" &&
-          !t.archived &&
           !t.market &&
           t.from === account &&
           t.to === recipient &&
@@ -1082,7 +1148,12 @@ function Dashboard({
     </div>
   );
   const record = (row: Tx) => {
-    if (!demo) say("Pending");
+    if (!demo && row.market && !row.previous) {
+      follow(row.hash);
+      try {
+        sessionStorage.setItem(progressKey, row.hash);
+      } catch {}
+    } else if (!demo) say("Pending");
     const existing = read<Tx[]>(localKey, local);
     const updated = [
       row,
@@ -1162,6 +1233,27 @@ function Dashboard({
   );
   return (
     <div className="wrap">
+      {tracking && (
+        <MarketProgress
+          key={tracking}
+          row={local.find(
+            (t) => t.hash === tracking || t.previous === tracking,
+          )}
+          warning={networkWarning}
+          hidden={hidden}
+          finish={() => {
+            follow("");
+            try {
+              sessionStorage.removeItem(progressKey);
+            } catch {}
+          }}
+          refresh={() => {
+            requestedHash.current =
+              local.find((t) => t.previous === tracking)?.hash || tracking;
+            refresh((n) => n + 1);
+          }}
+        />
+      )}
       <div className="modeBar">
         <div className="modeTabs" role="group" aria-label={tr("Payment mode")}>
           {demo ? (
@@ -1193,7 +1285,10 @@ function Dashboard({
           blocked={blocked || busy}
           stop={() => blockWallet(true)}
           refresh={(completed, hash) => {
-            if (!completed) refresh((x) => x + 1);
+            if (!completed) {
+              requestedHash.current = hash;
+              refresh((x) => x + 1);
+            }
             if (completed) done(hash);
           }}
           connect={() => show("Connect wallet")}
@@ -1268,7 +1363,10 @@ function Dashboard({
             const next = local.map((t) =>
               t.hash === row.hash ? { ...t, archived: true } : t,
             );
-            save(localKey, next);
+            if (!save(localKey, next)) {
+              say("Browser storage unavailable.");
+              return;
+            }
             setLocal(next);
           }}
           retry={(t) => {
@@ -1619,6 +1717,7 @@ function Dashboard({
         )}
         {account && page === "Portfolio" && (
           <Portfolio
+            networkWarning={networkWarning}
             rows={local}
             lastMarket={marketHash}
             key={account}
@@ -1737,7 +1836,9 @@ function Dashboard({
           </a>
         </div>
       </footer>
-      {!demo && <VaultPanel login={login} account={account} />}
+      {!demo && (
+        <VaultPanel restored={restored} login={login} account={account} />
+      )}
       {!modal && message}
       <dialog
         ref={dialog}
@@ -1838,7 +1939,9 @@ function Dashboard({
             {!demo && (
               <div className="fundWallet">
                 <div>
-                  <strong>tQMS Faucet</strong>
+                  <strong>
+                    tQMS · {tr("Faucet ↗").replace("↗", "").trim()}
+                  </strong>
                   <small>
                     {tr("Copy your address and paste it into the QMS faucet.")}
                   </small>
@@ -1858,7 +1961,7 @@ function Dashboard({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Faucet <ExternalLink />
+                    {tr("Faucet ↗").replace("↗", "").trim()} <ExternalLink />
                   </a>
                 </div>
               </div>

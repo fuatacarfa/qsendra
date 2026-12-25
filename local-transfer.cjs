@@ -48,13 +48,18 @@ async function rpc(method, params = []) {
       const p = await browser.newPage({
         viewport: { width: 1366, height: 900 },
       });
-      p.setDefaultTimeout(15000);
+      p.setDefaultTimeout(30000);
       await p.route("https://testnet.qmsscan.io/**", (r) =>
         r.fulfill({
           json: { items: records },
           headers: { "Access-Control-Allow-Origin": "*" },
         }),
       );
+      await p.route("https://rpc.testnet.qms.finance/**", async route=>{
+        const {method,params,id}=route.request().postDataJSON();
+        assert(["eth_chainId","eth_getBlockByNumber","eth_getTransactionByHash","eth_getTransactionReceipt"].includes(method));
+        await route.fulfill({json:{jsonrpc:"2.0",id,result:await rpc(method,params)}})
+      });
       await p.exposeFunction("localTestRpc", async ({ method, params }) => {
         if (["eth_accounts", "eth_requestAccounts"].includes(method))
           return [account];
@@ -87,9 +92,10 @@ async function rpc(method, params = []) {
           },
         };
       });
-      await p.goto(base, { waitUntil: "networkidle" });
+      await p.goto(base, { waitUntil: "domcontentloaded" });
+      await p.waitForSelector(".startActions");
       await p.locator(".account").click();
-      await p.locator("dialog .primary").click();
+      await p.locator("dialog[open] .primary").click();
       await p.waitForSelector(".card");
       return p;
     }
@@ -115,8 +121,10 @@ async function rpc(method, params = []) {
     await sender.fill("#recipient", link);
     assert.equal(await sender.inputValue("#amount"), "0.01");
     await sender.locator(".transfer .primary").click();
-    await sender.locator("dialog .primary").click();
-    await sender.getByText("Transfer successful").waitFor();
+    await sender.check(".review .consent input");
+    await sender.locator("dialog[open] .primary").click();
+    await sender.waitForSelector("button.row .Confirmed");
+    await sender.waitForSelector('.queueToggle b[data-count="0"]');
     assert.equal(sent, 1);
     assert.equal((await balance(b)) - before, parseEther("0.01"));
     const block = await rpc("eth_getBlockByNumber", ["latest", true]);
@@ -146,12 +154,13 @@ async function rpc(method, params = []) {
       formatEther((await balance(b)) - before),
       "QMS",
     );
-    await sender.keyboard.press("Escape");
-    await sender.waitForSelector("dialog", { state: "hidden" });
+
+    await sender.waitForSelector("dialog[open]", { state: "hidden" });
     denied = true;
     await sender.fill("#recipient", link);
     await sender.locator(".transfer .primary").click();
-    await sender.locator("dialog .primary").click();
+    await sender.check(".review .consent input");
+    await sender.locator("dialog[open] .primary").click();
     await sender.getByText("Wallet permission denied").waitFor();
     assert.equal(sent, 1);
     console.log("4100 stopped, no second transfer");

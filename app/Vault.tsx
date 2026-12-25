@@ -40,9 +40,11 @@ function strong(value: string) {
 const sessionKey = "qs-vault-view",
   idleMs = 15 * 60_000;
 export default function VaultPanel({
+  restored,
   login,
   account,
 }: {
+  restored: () => void;
   login: (a: string) => void;
   account: string;
 }) {
@@ -138,7 +140,7 @@ export default function VaultPanel({
       sessionStorage.removeItem(sessionKey);
       const v = readVault();
       if (!v || internal || account || sessionStorage.getItem("qs-active"))
-        return;
+        return restored();
       let live = true;
       const epoch = generation.current;
       void (async () => {
@@ -158,11 +160,17 @@ export default function VaultPanel({
         start(info.signer, info.remaining);
         setInternalProvider(m.provider(v.address, prompt));
         login(v.address);
-      })().catch(() => {});
+      })()
+        .catch(() => {})
+        .finally(() => {
+          if (live) restored();
+        });
       return () => {
         live = false;
       };
-    } catch {}
+    } catch {
+      restored();
+    }
   }, []);
   const [visible, setVisible] = useState([false, false, false]);
   function wipe() {
@@ -581,7 +589,7 @@ export default function VaultPanel({
                 </strong>
                 <small>{tr("To")}</small>
                 <code>{ask.review.to}</code>
-                <small>{tr("Network fee")} · MAX</small>
+                <small>{tr("Maximum fee")}</small>
                 <b>{ask.review.fee} tQMS</b>
               </div>
             </>

@@ -191,8 +191,22 @@
     "Transaksi belum ditemukan di QMS.",
     "Транзакция пока не найдена в QMS."
   ],
-  "Not found on QMS": ["QMS ağında bulunamadı","No encontrada en QMS","Não encontrada na QMS","QMS 上未找到","Tidak ditemukan di QMS","Не найдено в QMS"],
-  "Remove from this list": ["Bu listeden kaldır","Quitar de esta lista","Remover desta lista","从此列表移除","Hapus dari daftar ini","Убрать из списка"],
+  "Not found on QMS": [
+    "QMS ağında bulunamadı",
+    "No encontrada en QMS",
+    "Não encontrada na QMS",
+    "QMS 上未找到",
+    "Tidak ditemukan di QMS",
+    "Не найдено в QMS"
+  ],
+  "Remove from this list": [
+    "Bu listeden kaldır",
+    "Quitar de esta lista",
+    "Remover desta lista",
+    "从此列表移除",
+    "Hapus dari daftar ini",
+    "Убрать из списка"
+  ],
   "Stop tracking here": [
     "Bu ekranda takibi bırak",
     "Dejar de seguir aquí",
@@ -2601,14 +2615,6 @@
     "Laporkan kerentanan",
     "Сообщить об уязвимости"
   ],
-  "Contact us privately on X. Never send passwords, keys or backups.": [
-    "X üzerinden özel mesaj gönder. Parolanı, anahtarlarını veya yedeklerini asla paylaşma.",
-    "Escríbenos por privado en X. Nunca envíes contraseñas, claves ni copias de seguridad.",
-    "Envie uma mensagem privada no X. Nunca envie senhas, chaves ou backups.",
-    "请通过 X 私信联系我们。切勿发送密码、密钥或备份。",
-    "Hubungi kami lewat pesan pribadi di X. Jangan kirim kata sandi, kunci, atau cadangan.",
-    "Напишите нам в личные сообщения в X. Никогда не отправляйте пароли, ключи или резервные копии."
-  ],
   "Price impact is unavailable. You may receive significantly less.": [
     "Fiyat etkisi hesaplanamadı. Eline beklediğinden çok daha az geçebilir.",
     "No se pudo calcular el impacto en el precio. Podrías recibir mucho menos.",
@@ -2632,5 +2638,125 @@
     "解锁 15 分钟后自动锁定。刷新页面不会重置计时。",
     "Terkunci 15 menit setelah dibuka. Memuat ulang tidak mengatur ulang waktu.",
     "Блокируется через 15 минут после разблокировки. Обновление страницы не сбрасывает таймер."
+  ],
+  "Report security issues privately on GitHub or by direct message on X. Never share passwords, keys or backups.": [
+    "Güvenlik sorunlarını GitHub üzerinden özel olarak veya X’te doğrudan mesajla bildir. Parolanı, anahtarlarını veya yedeklerini asla paylaşma.",
+    "Informa en privado por GitHub o por mensaje directo en X. Nunca compartas contraseñas, claves ni copias de seguridad.",
+    "Relate problemas em privado no GitHub ou por mensagem direta no X. Nunca compartilhe senhas, chaves ou backups.",
+    "请通过 GitHub 私密报告或 X 私信报告安全问题。切勿分享密码、密钥或备份。",
+    "Laporkan masalah keamanan secara privat di GitHub atau melalui pesan langsung di X. Jangan bagikan kata sandi, kunci, atau cadangan.",
+    "Сообщайте о проблемах безопасности приватно через GitHub или в личных сообщениях в X. Никогда не передавайте пароли, ключи и резервные копии."
+  ],
+  "Contact": [
+    "İletişim",
+    "Contacto",
+    "Contato",
+    "联系我们",
+    "Kontak",
+    "Контакты"
+  ],
+  "Share feedback on GitHub or X. Report security issues privately.": [
+    "Önerilerini GitHub veya X üzerinden iletebilirsin. Güvenlik sorunlarını özel olarak bildir.",
+    "Comparte sugerencias en GitHub o X. Informa de problemas de seguridad en privado.",
+    "Envie sugestões pelo GitHub ou X. Relate problemas de segurança em privado.",
+    "通过 GitHub 或 X 提供反馈。请私下报告安全问题。",
+    "Sampaikan saran melalui GitHub atau X. Laporkan masalah keamanan secara privat.",
+    "Оставьте отзыв на GitHub или в X. О проблемах безопасности сообщайте приватно."
+  ],
+  "Min.": [
+    "En az",
+    "Mín.",
+    "Mín.",
+    "最低",
+    "Min.",
+    "Мин."
+  ],
+  "MAX": [
+    "Tümü",
+    "MÁX.",
+    "MÁX.",
+    "全部",
+    "MAKS",
+    "МАКС."
+  ],
+  "Maximum fee": [
+    "Azami ücret",
+    "Comisión máxima",
+    "Taxa máxima",
+    "最高手续费",
+    "Biaya maksimum",
+    "Макс. комиссия"
+  ],
+  "Nonce": [
+    "İşlem sırası",
+    "Nonce",
+    "Nonce",
+    "交易序号",
+    "Nonce",
+    "Номер транзакции"
+  ],
+  "Token": [
+    "Varlık",
+    "Token",
+    "Token",
+    "代币",
+    "Token",
+    "Токен"
+  ],
+  "Last successful update": [
+    "Son başarılı güncelleme",
+    "Última actualización correcta",
+    "Última atualização bem-sucedida",
+    "上次成功更新",
+    "Pembaruan terakhir yang berhasil",
+    "Последнее успешное обновление"
+  ],
+  "Waiting for network confirmation": [
+    "Ağ onayı bekleniyor",
+    "Esperando confirmación de la red",
+    "Aguardando confirmação da rede",
+    "等待网络确认",
+    "Menunggu konfirmasi jaringan",
+    "Ожидается подтверждение сети"
+  ],
+  "Minimize": [
+    "Küçült",
+    "Minimizar",
+    "Minimizar",
+    "最小化",
+    "Minimalkan",
+    "Свернуть"
+  ],
+  "Liquidity withdrawn": [
+    "Likidite çekildi",
+    "Liquidez retirada",
+    "Liquidez retirada",
+    "已移除流动性",
+    "Likuiditas ditarik",
+    "Ликвидность выведена"
+  ],
+  "Liquidity added": [
+    "Likidite eklendi",
+    "Liquidez añadida",
+    "Liquidez adicionada",
+    "已添加流动性",
+    "Likuiditas ditambahkan",
+    "Ликвидность добавлена"
+  ],
+  "Swap confirmed": [
+    "Takas onaylandı",
+    "Intercambio confirmado",
+    "Troca confirmada",
+    "兑换已确认",
+    "Pertukaran dikonfirmasi",
+    "Обмен подтверждён"
+  ],
+  "The earlier swap is missing but may still confirm. Both swaps could execute. Continue?": [
+    "Önceki takas ağda bulunamadı ama hâlâ onaylanabilir. İki takas da gerçekleşebilir. Devam edilsin mi?",
+    "El intercambio anterior no aparece y aún puede confirmarse. Ambos podrían ejecutarse. ¿Continuar?",
+    "A troca anterior não foi encontrada e ainda pode ser confirmada. Ambas podem ocorrer. Continuar?",
+    "找不到之前的兑换，但仍可能得到确认。两笔兑换都可能执行。继续吗？",
+    "Pertukaran sebelumnya tidak ditemukan tetapi masih bisa dikonfirmasi. Keduanya mungkin terlaksana. Lanjutkan?",
+    "Предыдущий обмен не найден, но ещё может подтвердиться. Могут пройти оба обмена. Продолжить?"
   ]
 }

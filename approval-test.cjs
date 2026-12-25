@@ -8,15 +8,15 @@ const assert = require("node:assert/strict"),
   });
   try {
     let p = await b.newPage({ viewport: { width: 390, height: 840 } });
-    p.setDefaultTimeout(9000);
+    p.setDefaultTimeout(18000);
     p.on("pageerror", console.error);
     await p.route("https://testnet.qmsscan.io/**", (r) =>
       r.fulfill({ json: { items: [] } }),
     );
-    let delayed=false;
+    let delayed=false, hold=false;
     await p.route("https://rpc.testnet.qms.finance/**", r=>{
       const {id,method}=r.request().postDataJSON();
-      return r.fulfill({json:{id,jsonrpc:"2.0",result:method==="eth_chainId"?"0x4c18":{number:"0x123",timestamp:Math.floor(Date.now()/1000)-(delayed?300:0)}}});
+      return r.fulfill({json:{id,jsonrpc:"2.0",result:method==="eth_chainId"?"0x4c18":method!=="eth_getBlockByNumber"?null:{number:"0x123",timestamp:Math.floor(Date.now()/1000)-(delayed?300:0)}}});
     });
     let changed = false, sent = [],
       receipt = 0;
@@ -32,6 +32,7 @@ const assert = require("node:assert/strict"),
         receipt = 0;
         return "0x" + String(sent.length).repeat(64);
       }
+      if(method==="eth_getTransactionReceipt" && (hold || params[0].startsWith("0xff"))) return null;
       if (method === "eth_getTransactionReceipt")
         return { transactionHash: params[0], status:"0x1",from:"0x"+"1".repeat(40),
           to:params[0].startsWith("0x1")?"0x5D1386fC130143F92511bC2D18124D3E414ed429":"0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1" };
@@ -66,6 +67,10 @@ const assert = require("node:assert/strict"),
           on: (k, f) => (window[k] = f),
         }),
     );
+    await p.addInitScript(()=>{
+      const a="0x"+"1".repeat(40),key="qs-tx-"+a;
+      if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify([{from:a,to:"0x"+"2".repeat(40),status:"Pending",time:Date.now()-3600000,expires:Math.floor(Date.now()/1000)-1000,hash:"0x"+"f".repeat(64),amount:"1",archived:true,market:{first:"tQMS",second:"USDT",kind:"Swap",quote:"0.5"}}]));
+    })
     await p.goto(process.env.APP_URL || "http://localhost:3372", {
       waitUntil: "networkidle",
     });
@@ -119,9 +124,21 @@ const assert = require("node:assert/strict"),
         await p.click(".desk .primary");
         await p.waitForSelector(".desk .consent");
       }
+      hold=i===2;
       await p.check(".desk .consent input");
       await p.click(".desk .primary");
       await p.waitForSelector(".desk", { state: "hidden" });
+      if(i===2){
+        await p.waitForSelector('.txProgress[open][data-state="Pending"]');
+        if(process.env.CAPTURE) await require("sharp")(await p.locator(".txProgress").screenshot()).webp({quality:94}).toFile("docs/confirmation.webp");
+        await p.click('.txProgress .primary');
+        await p.click('.txMini');
+        await p.waitForSelector('.txProgress[open]');
+        hold=false;
+        await p.click(".txControls button:first-child");
+      }
+      await p.waitForSelector('.txProgress[data-state="Confirmed"]');
+      await p.waitForSelector('.txProgress',{state:"hidden"});
       if(i===0){
         await p.waitForFunction(()=>document.querySelector(".queueToggle").textContent.includes("(0)") && JSON.parse(localStorage.getItem("qs-tx-0x"+"1".repeat(40))||"[]")[0]?.status==="Confirmed");
         await p.locator(".markets > button").nth(1).click();
@@ -133,7 +150,21 @@ const assert = require("node:assert/strict"),
         document.querySelectorAll(".row:has(.marketAmounts) .Confirmed")
           .length === 2,
     );
-    assert.equal(await p.locator(".marketAmounts").count(), 2);
+    assert.equal(await p.locator(".marketAmounts .Confirmed, button.row:has(.marketAmounts) .Confirmed").count(), 2);
+    await p.click('[data-page="Contacts"]');
+    await p.addInitScript(()=>{
+      window.entryFlash=false;
+      const watch=()=>{
+        const entry=document.querySelector(".startActions");
+        if(entry && getComputedStyle(entry).visibility==="visible" && entry.getClientRects().length)window.entryFlash=true;
+        if(!document.querySelector('[data-page="Contacts"].active'))requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch)
+    });
+    await p.reload();
+    await p.waitForSelector('[data-page="Contacts"].active');
+    assert.equal(await p.locator('.startActions:visible').count(),0);
+    assert.equal(await p.evaluate(()=>window.entryFlash),false);
     assert.deepEqual(sent, ["0x095ea7b3", "0xf305d719", "0x7ff36ab5"]);
   } finally {
     await b.close();

@@ -331,7 +331,7 @@ export default function Queue({
                   <RefreshCw size={14} />
                   {tr("Check again")}
                 </button>
-                {!t.previous && !unseen.includes(t) && (
+                {!t.previous && !unseen.includes(t) && missing !== t.hash && (
                   <>
                     {t.value != null && (
                       <button
@@ -381,35 +381,38 @@ export default function Queue({
                     </button>
                   </>
                 )}
-                {proposalInfo?.hash === t.hash && t.status === "Pending" && (
-                  <section className="lpEstimate">
-                    <strong>
-                      {tr(proposalInfo.cancel ? "Cancel" : "Speed up")} · Nonce{" "}
-                      {Number(proposalInfo.tx.nonce)}
-                    </strong>
-                    <span>
-                      {tr("To")} · {proposalInfo.tx.to}
-                    </span>
-                    <span>
-                      {tr("Network fee")} MAX · {proposalInfo.fee} tQMS
-                    </span>
-                    <small>
-                      {tr(
-                        "Only one transaction can confirm. Cancellation is not guaranteed.",
-                      )}
-                    </small>
-                    <button
-                      className="primary"
-                      disabled={working || blocked}
-                      onClick={() => act(t, "confirm")}
-                    >
-                      {tr("Confirm in wallet")}
-                    </button>
-                    <button onClick={() => review(undefined)}>
-                      {tr("Back")}
-                    </button>
-                  </section>
-                )}
+                {proposalInfo?.hash === t.hash &&
+                  !unseen.includes(t) &&
+                  !warning &&
+                  t.status === "Pending" && (
+                    <section className="lpEstimate">
+                      <strong>
+                        {tr(proposalInfo.cancel ? "Cancel" : "Speed up")} ·{" "}
+                        {tr("Nonce")} {Number(proposalInfo.tx.nonce)}
+                      </strong>
+                      <span>
+                        {tr("To")} · {proposalInfo.tx.to}
+                      </span>
+                      <span>
+                        {tr("Maximum fee")} · {proposalInfo.fee} tQMS
+                      </span>
+                      <small>
+                        {tr(
+                          "Only one transaction can confirm. Cancellation is not guaranteed.",
+                        )}
+                      </small>
+                      <button
+                        className="primary"
+                        disabled={working || blocked}
+                        onClick={() => act(t, "confirm")}
+                      >
+                        {tr("Confirm in wallet")}
+                      </button>
+                      <button onClick={() => review(undefined)}>
+                        {tr("Back")}
+                      </button>
+                    </section>
+                  )}
               </div>
             )}
             {t.status === "Failed" && !t.cancelling && !t.legacy && (

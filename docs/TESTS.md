@@ -1,10 +1,19 @@
-# Qsendra 1.7.0 verification
+# Qsendra 1.9.5 verification
 
 Build and start the app as described in the [README](../README.md). Browser tests use Chromium at /usr/bin/chromium. PDF text checks need Poppler. Run from the repository root in a second terminal.
 
 ```sh
 export APP_URL=http://127.0.0.1:3120
 npm test
+node release195-test.cjs
+node release194-test.cjs
+node release193-test.cjs
+node release191-test.cjs
+node release190-test.cjs
+node release172-test.cjs
+node release171-test.cjs
+node replacement-test.cjs
+LOCAL_PORT=3120 ANVIL="$(command -v anvil)" node local-transfer.cjs
 node demo-test.cjs
 node modes-test.cjs
 node mode-position-test.cjs

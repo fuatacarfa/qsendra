@@ -69,7 +69,7 @@ export default function GuideView({
                 : undefined
             }
           >
-            <small>QSENDRA / 1.9.4</small>
+            <small>QSENDRA / 1.9.5</small>
             <h1>{guide.title}</h1>
             <p>{guide.lead}</p>
             {section === "github" &&
@@ -93,12 +93,43 @@ export default function GuideView({
                 </p>
               </div>
             )}
+            {section === "about" && (
+              <div id="contact">
+                <h2>{tr("Contact")}</h2>
+                <p>
+                  {tr(
+                    "Share feedback on GitHub or X. Report security issues privately.",
+                  )}
+                </p>
+                <div className="reportLinks">
+                  <a
+                    className="blue"
+                    href="https://github.com/fuatacarfa/qsendra/issues"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    className="blue"
+                    href="https://x.com/0xFAlpha"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    X · @0xFAlpha ↗
+                  </a>
+                  <a className="blue" href="/security#report">
+                    {tr("Security")} →
+                  </a>
+                </div>
+              </div>
+            )}
             {section === "security" && (
               <div id="report">
                 <h2>{tr("Report a vulnerability")}</h2>
                 <p>
                   {tr(
-                    "Contact us privately on X. Never send passwords, keys or backups.",
+                    "Report security issues privately on GitHub or by direct message on X. Never share passwords, keys or backups.",
                   )}
                 </p>
                 <div className="reportLinks">
@@ -108,7 +139,7 @@ export default function GuideView({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    @0xFAlpha ↗
+                    X · @0xFAlpha ↗
                   </a>
                   <a
                     className="blue"

@@ -145,9 +145,13 @@ const { chromium } = require("playwright"),
         .locator(".positionList article")
         .screenshot({ path: "/tmp/lp-mobile.png" });
     }
+    if(process.env.WITHDRAW_CAPTURE) {
+      await click(".assetChoices button:last-child");
+      await require("sharp")(await p.locator(".positionList article:has(.lpSettings)").screenshot()).webp({quality:94}).toFile("docs/withdrawal.webp");
+    }
     await p.selectOption(".lpSettings select", "100");
     await p.fill(".lpSettings input", "37");
-    await click(".lpSettings button");
+    await click(".lpSettings .outline");
     await p.waitForSelector(".reviewing .lpEstimate");
     assert.match(await p.innerText(".reviewing"), /Slippage 1%/);
     assert.match(await p.innerText(".reviewing"), /Approval fee only/);
@@ -155,6 +159,8 @@ const { chromium } = require("playwright"),
     await click(".portfolioBack");
     await p.selectOption(".lpSettings select", "50");
     await click(".assetChoices button:last-child");
+    assert.equal(await p.locator(".lpSettings input").inputValue(),"100");
+    await click(".lpSettings .outline");
     await p.waitForSelector(".reviewing .lpEstimate");
     assert.equal(await p.innerText(".reviewing .lpEstimate strong"), "0%");
     const back = await p.locator(".portfolioBack").boundingBox();
@@ -164,9 +170,13 @@ const { chromium } = require("playwright"),
       await p.screenshot({ path: "/tmp/withdrawQ.png", fullPage: true });
     await click(".portfolioBack");
     await click(".assetChoices button:last-child");
+    assert.equal(await p.locator(".lpSettings input").inputValue(),"100");
+    await click(".lpSettings .outline");
     await click(".assetSheet .primary");
     await p.waitForSelector(".assetSheet :text('Approval confirmed')");
     await click(".assetChoices button:last-child");
+    assert.equal(await p.locator(".lpSettings input").inputValue(),"100");
+    await click(".lpSettings .outline");
     await click(".assetSheet .primary");
     await p.waitForSelector(".reviewing", { state: "hidden" });
     await click('[data-page="Portfolio"]');

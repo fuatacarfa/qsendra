@@ -20,6 +20,7 @@ import { guard, pause } from "./network";
 import { prepare, report } from "./report";
 
 export default function Portfolio({
+  networkWarning,
   account,
   lastMarket,
   hidden,
@@ -30,6 +31,7 @@ export default function Portfolio({
   stop,
   done,
 }: {
+  networkWarning: string;
   account: string;
   lastMarket: string;
   hidden: boolean;
@@ -137,7 +139,6 @@ export default function Portfolio({
     if (
       rows.some(
         (t) =>
-          !t.archived &&
           t.status === "Pending" &&
           t.market?.kind === "Remove liquidity" &&
           t.market.first === p.pair[0] &&
@@ -162,6 +163,7 @@ export default function Portfolio({
       if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
       if (demo) track(hash);
       set(undefined);
+      if (!demo && q.approval) msg("Pending");
       report(ticket, hash);
       if (!demo || !q.approval)
         record({
@@ -191,6 +193,19 @@ export default function Portfolio({
       setBusy(false);
     }
   }
+  useEffect(() => {
+    if (demo || message !== "Pending" || !expanded) return;
+    const pos = positions.find((p) => p.id === expanded);
+    const latest = rows.find(
+      (t) =>
+        t.market?.kind === "Remove liquidity" &&
+        t.market.first === pos?.pair[0] &&
+        t.market.second === pos?.pair[1],
+    );
+    if (latest?.status === "Confirmed" && latest.approval)
+      msg("Approval confirmed. Review the transaction again.");
+    if (latest?.status === "Failed") msg("Failed");
+  }, [rows, expanded, message, positions]);
   const approval = useRef(false);
   async function poll(hash: string, isApproval: boolean) {
     approval.current = isApproval;
@@ -345,6 +360,18 @@ export default function Portfolio({
                             onChange={(e) => setPercent(Number(e.target.value))}
                           />
                         </label>
+                        <div className="assetChoices">
+                          {[25, 50, 75, 100].map((x) => (
+                            <button
+                              key={x}
+                              disabled={busy || blocked || !!pending}
+                              aria-pressed={percent === x}
+                              onClick={() => setPercent(x)}
+                            >
+                              {x === 100 ? tr("MAX") : x + "%"}
+                            </button>
+                          ))}
+                        </div>
                         <button
                           className="outline"
                           disabled={busy || blocked || !!pending}
@@ -352,20 +379,6 @@ export default function Portfolio({
                         >
                           {tr("Review details")} · {percent}%
                         </button>
-                      </div>
-                      <div className="assetChoices">
-                        {[25, 50, 75, 100].map((x) => (
-                          <button
-                            key={x}
-                            disabled={busy || blocked || !!pending}
-                            onClick={() => {
-                              setPercent(x);
-                              void preview(p, x);
-                            }}
-                          >
-                            {x === 100 ? "MAX" : x + "%"}
-                          </button>
-                        ))}
                       </div>
                     </>
                   )}
@@ -398,14 +411,15 @@ export default function Portfolio({
         ) : (
           <>
             <b>
-              {review.p.pair.join(" / ")} · {fmt(review.n, "tQMS")} LP
+              {percent}% · {review.p.pair.join(" / ")} · {fmt(review.n, "tQMS")}{" "}
+              LP
             </b>
             {review.p.pair.map((s, i) => (
               <article key={s}>
                 {fmt(review.q.outputs[i], s)} {s}
                 <br />
                 <small>
-                  Min. {fmt(review.q.limits[i], s)} {s}
+                  {tr("Min.")} {fmt(review.q.limits[i], s)} {s}
                 </small>
               </article>
             ))}
@@ -434,7 +448,9 @@ export default function Portfolio({
             </p>
             <button
               className="primary"
-              disabled={busy || blocked || hidden}
+              disabled={
+                busy || blocked || hidden || (!demo && !!networkWarning)
+              }
               onClick={confirm}
             >
               {review.q.approval
@@ -449,6 +465,9 @@ export default function Portfolio({
               {tr("Back")}
             </button>
           </>
+        )}
+        {!demo && (review || expanded) && networkWarning && (
+          <p role="alert">{networkWarning}</p>
         )}
         <p role="status">{message ? tr(message) : busy ? "…" : ""}</p>
         {pending && (

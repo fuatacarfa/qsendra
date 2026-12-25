@@ -18,8 +18,16 @@ import {
   poolFor,
   decimals,
 } from "./qwap";
-import { guard, pause } from "./network";
-import { type Tx, demo, request, check, explorer, short } from "./payments";
+import { guard, pause, head, health } from "./network";
+import {
+  type Tx,
+  lookupMarket,
+  demo,
+  request,
+  check,
+  explorer,
+  short,
+} from "./payments";
 import { Layers } from "lucide-react";
 export function TokenIcon({ symbol }: { symbol: string }) {
   return (
@@ -198,21 +206,63 @@ export default function Markets({
     say("");
     try {
       if (pending) return;
-      if (
-        rows.some(
-          (t) =>
-            t.status === "Pending" &&
-            t.market?.kind === (pool ? "Liquidity" : "Swap") &&
-            t.market.first === pair[0] &&
-            t.market.second === pair[1] &&
-            parseUnits(t.amount, decimals(pair[0])) ===
-              parseUnits(values[0], decimals(pair[0])),
-        )
-      ) {
-        say(
-          "An identical transfer is pending. Check Activity before sending again.",
-        );
-        return;
+      const duplicates = rows.filter(
+        (t) =>
+          t.status === "Pending" &&
+          t.market?.kind === (pool ? "Liquidity" : "Swap") &&
+          t.market.first === pair[0] &&
+          t.market.second === pair[1] &&
+          parseUnits(t.amount, decimals(pair[0])) ===
+            parseUnits(values[0], decimals(pair[0])),
+      );
+      if (duplicates.length) {
+        if (demo)
+          return say(
+            "An identical transfer is pending. Check Activity before sending again.",
+          );
+        const latest = await head();
+        if (health(latest.time) === "Stalled") throw Error(pause);
+        for (const old of duplicates) {
+          const info = await lookupMarket(old.hash, account);
+          if (info.receipt) {
+            refresh(false, old.hash);
+            return say("Check wallet activity");
+          }
+          if (
+            !old.approval &&
+            !old.previous &&
+            old.expires &&
+            latest.time > old.expires * 1000
+          )
+            continue;
+          if (
+            !old.previous &&
+            !old.approval &&
+            !wrapping &&
+            !pool &&
+            info.missing &&
+            old.time > 0 &&
+            latest.time - old.time > 300000
+          ) {
+            if (
+              quote &&
+              !window.confirm(
+                tr(
+                  "The earlier swap is missing but may still confirm. Both swaps could execute. Continue?",
+                ),
+              )
+            )
+              return;
+            if (!quote)
+              say(
+                "The earlier swap is missing but may still confirm. Both swaps could execute. Continue?",
+              );
+            continue;
+          }
+          return say(
+            "An identical transfer is pending. Check Activity before sending again.",
+          );
+        }
       }
       if (!quote) {
         await guard();
@@ -480,7 +530,7 @@ export default function Markets({
                                 }}
                               >
                                 {percent === 100
-                                  ? "MAX"
+                                  ? tr("MAX")
                                   : lang === "tr"
                                     ? "%" + percent
                                     : percent + "%"}
@@ -596,9 +646,11 @@ export default function Markets({
                     (quote.approval === pair[0] ? values[0] : quote.output) +
                     " " +
                     quote.approval +
-                    " · Min. " +
+                    " · " +
+                    tr("Min.") +
+                    " " +
                     quote.minimum
-                  : "Min. " + quote.minimum}
+                  : tr("Min.") + " " + quote.minimum}
               </p>
               {(unknownImpact || impact > 0.03) && (
                 <p className="impactWarning" role="alert">

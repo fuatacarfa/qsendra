@@ -33,13 +33,13 @@ export default function Analytics() {
     const timer = setInterval(update, 15000);
     document.addEventListener("visibilitychange", update);
     const c = new AbortController();
-    fail(false);
+    if (data?.daily.length !== days) fail(false);
     set((prev) => (prev?.daily.length === days ? prev : null));
     fetch(
       "/api/analytics?days=" +
         days +
         (requested > 1 ? "&page=" + requested : ""),
-      { signal: c.signal },
+      { signal: AbortSignal.any([c.signal, AbortSignal.timeout(12000)]) },
     )
       .then((r) => {
         if (!r.ok) throw Error();
@@ -47,6 +47,14 @@ export default function Analytics() {
       })
       .then((v) => {
         if (!c.signal.aborted) {
+          if (
+            v.daily?.length !== days ||
+            !Array.isArray(v.recent) ||
+            !Array.isArray(v.counts) ||
+            v.page !== requested
+          )
+            throw Error();
+          fail(false);
           const last = Math.max(1, Math.ceil(v.total / 15));
           if (requested > last) go(last);
           else set(v);
@@ -122,7 +130,7 @@ export default function Analytics() {
   const amount = (wei: string) => {
     const n = Number(formatEther(wei));
     return n > 0 && n < 0.000001
-      ? "<0.000001"
+      ? "<" + (0.000001).toLocaleString(lang, { maximumFractionDigits: 6 })
       : n.toLocaleString(lang, { maximumFractionDigits: 6 });
   };
   return (
@@ -196,6 +204,12 @@ export default function Analytics() {
             <RefreshCw />
           </button>
         </div>
+        {error && data && (
+          <p role="alert">
+            {tr("Unable to refresh. Try again.")} ·{" "}
+            {tr("Last successful update")} {fmt(data.now, true)} UTC
+          </p>
+        )}
         {data && (
           <>
             <p>

@@ -3,6 +3,12 @@ export const themeInit = `try{document.documentElement.dataset.theme=localStorag
 
 // A slow first download can leave server-rendered buttons visible before React starts.
 export const walletEntryInit = `if(location.pathname==="/"){
+  try{
+    if(sessionStorage.getItem("qs-active")||localStorage.getItem("qsendra-testnet-v1")){
+      document.documentElement.dataset.restoring="true";
+      setTimeout(()=>delete document.documentElement.dataset.restoring,10000)
+    }
+  }catch{}
   const capture=e=>{
     const button=e.target.closest?.("button[data-wallet-entry]");
     if(!button || !e.isTrusted)return;
