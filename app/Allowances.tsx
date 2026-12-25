@@ -27,7 +27,15 @@ export default function Allowances({
     [data, set] = useState<Record<string, string>>({}),
     [busy, wait] = useState(false),
     [msg, say] = useState("");
+  const [shown, expand] = useState(false);
   const live = useRef(false);
+  const latest = rows.find(
+    (t) => t.approval && !t.market && t.from === account,
+  );
+  useEffect(() => {
+    if (shown && !busy && !blocked) void act();
+  }, [shown, latest?.status, latest?.hash, blocked]);
+
   useEffect(() => {
     live.current = true;
     return () => {
@@ -51,13 +59,18 @@ export default function Allowances({
                   name.endsWith(" LP") ? 18 : decimals(name),
                 ),
               ];
-            } catch {
+            } catch (e: any) {
+              if (Number(e.code) === 4100) throw e;
               return [to, "—"];
             }
           }),
         );
         await check(account);
         set(Object.fromEntries(result));
+        if (result.some(([, v]) => v === "—"))
+          say("Unable to refresh. Try again.");
+        else if (!result.some(([, v]) => Number(v) > 0))
+          say("No active Qwap permissions.");
         return;
       }
       const name = contracts.find(([, to]) => to === target)?.[0];
@@ -73,14 +86,17 @@ export default function Allowances({
       if (
         !live.current ||
         !(await decide(
-          [
-            tr("Revoke"),
-            name,
-            account,
-            router,
-            tr("Network fee") + " ≈ " + fee + " tQMS",
-          ].join("\n"),
+          tr("Revoke") + " · " + name,
           tr,
+          [
+            [tr("Wallet address"), account],
+            [tr("Token contract"), target],
+            ["Qwap · " + tr("Spender"), router],
+            [tr("Network fee"), "≈ " + fee + " tQMS"],
+          ],
+          tr(
+            "This sets the Qwap allowance to zero. Your tokens and liquidity stay in place.",
+          ),
         ))
       )
         return;
@@ -99,7 +115,7 @@ export default function Allowances({
         status: "Pending",
       });
       set({});
-      say("");
+      say("Pending");
     } catch (e: any) {
       if (Number(e.code) === 4100) stop();
       say(Number(e.code) === 4001 ? "Request cancelled." : "Data unavailable");
@@ -108,8 +124,16 @@ export default function Allowances({
     }
   }
   return (
-    <details className="qsBadge permissions">
+    <details
+      className="qsBadge walletAccess"
+      onToggle={(e) => expand(e.currentTarget.open)}
+    >
       <summary>Qwap · {tr("Spending permissions")}</summary>
+      <p>
+        {tr(
+          "Only Qwap can use these allowances. Revoking is optional and costs a network fee.",
+        )}
+      </p>
       <code>{router}</code>
       <button
         className="outline"
@@ -118,32 +142,31 @@ export default function Allowances({
       >
         {busy ? "…" : tr("Refresh")}
       </button>
-      <span role="status">{tr(msg)}</span>
+      <span role="status">
+        {tr(latest?.status === "Pending" ? "Pending" : msg)}
+      </span>
       {contracts.map(
         ([name, to]) =>
-          data[to] && (
+          Number(data[to]) > 0 && (
             <div key={to}>
               <span>
                 {name} · {short(to)}
                 <br />
                 {data[to]}
               </span>
-              {Number(data[to]) > 0 && (
-                <button
-                  className="outline"
-                  disabled={
-                    busy ||
-                    blocked ||
-                    rows.some(
-                      (t) =>
-                        t.to === to && t.approval && t.status === "Pending",
-                    )
-                  }
-                  onClick={() => act(to)}
-                >
-                  {tr("Revoke")}
-                </button>
-              )}
+              <button
+                className="outline"
+                disabled={
+                  busy ||
+                  blocked ||
+                  rows.some(
+                    (t) => t.to === to && t.approval && t.status === "Pending",
+                  )
+                }
+                onClick={() => act(to)}
+              >
+                {tr("Revoke")}
+              </button>
             </div>
           ),
       )}

@@ -71,7 +71,21 @@ const { chromium } = require("playwright"),
             if (method === "eth_accounts") return [from];
             if (method === "eth_chainId") return "0x4c18";
             if (method === "eth_getBalance") return "0x2386f26fc10000";
-            if (method === "eth_call") return "0x" + "1".padStart(64, "0");
+            if (method === "eth_call") {
+              const { data, to } = params[0],
+                word = (n) => n.toString(16).padStart(64, "0");
+              if (data.startsWith("0xdd62ed3e"))
+                return (
+                  "0x" + word(to.toLowerCase().startsWith("0x9e8529") ? 200 : 0)
+                );
+              if (window.slow) await new Promise((r) => setTimeout(r, 300));
+              if (window.bad && to.toLowerCase().startsWith("0x5d138"))
+                throw Error("offline");
+              if (data.startsWith("0x0902f1ac"))
+                return "0x" + word(1000000) + word(1000000) + word(1);
+              if (data.startsWith("0x18160ddd")) return "0x" + word(1000000);
+              return "0x" + word(10);
+            }
             if (method === "eth_estimateGas") return "0x10000";
             if (method === "eth_gasPrice") return "0x10";
             if (method === "eth_sendTransaction") {
@@ -85,12 +99,80 @@ const { chromium } = require("playwright"),
       { from, hash },
     );
     await p.goto(base);
-    await p.click('[data-page="Portfolio"]');
-    await p.click(".permissions summary");
-    await p.click(".permissions > button");
-    const revoke = p.locator(".permissions div button").first();
-    if(process.env.SHOTS){await revoke.waitFor();await p.locator(".permissions").screenshot({path:"/tmp/permissions197.png"})}
+    const tab = async (name) => p.click('[data-page="' + name + '"]');
+    await p.evaluate(() => (window.slow = true));
+    for (const dest of [
+      "Activity",
+      "Overview",
+      "Contacts",
+      "Overview",
+      "Activity",
+      "Contacts",
+      "Activity",
+      "Overview",
+    ]) {
+      await tab("Portfolio");
+      assert.equal(await p.locator(".assetSheet").count(), 1);
+      await tab(dest);
+      assert.equal(
+        await p.locator(".assetSheet,.portfolioList,.walletAccess").count(),
+        0,
+      );
+      assert.equal(
+        await p.locator('[data-page="' + dest + '"].active').count(),
+        1,
+      );
+    }
+    await p.waitForTimeout(400);
+    assert.equal(await p.locator(".assetSheet").count(), 0);
+    await p.evaluate(() => (window.slow = false));
+    await tab("Portfolio");
+    const refresh = p.locator(".assetSheet h2 button").last();
+    await p.waitForSelector(".assetSheet h2 button:last-child:enabled");
+    assert.equal(await p.locator(".assetLine").count(), 6);
+    const total = await p.innerText(".portfolioAmount strong");
+    assert(total.includes("$"), total);
+    await p.evaluate(() => (window.bad = true));
+    await refresh.click();
+    await p.waitForSelector(".portfolioWarning span");
+    assert.equal(await p.innerText(".portfolioAmount strong"), total);
+    assert.equal(
+      await p.locator(".assetLine b").filter({ hasText: "—" }).count(),
+      0,
+    );
+    await tab("Contacts");
+    await tab("Portfolio");
+    await p.waitForSelector(".portfolioWarning");
+    assert.equal(
+      await p
+        .locator(".assetLine b")
+        .filter({ hasText: "Kullanılamıyor" })
+        .count(),
+      1,
+    );
+    await p.evaluate(() => (window.bad = false));
+    await refresh.click();
+    await p.waitForSelector(".portfolioWarning", { state: "hidden" });
+    assert.equal(await p.innerText(".portfolioAmount strong"), total);
+    console.log(
+      "Eight tab cycles, delayed reads, partial outage and recovery passed",
+    );
+    await p.click(".account");
+    await p.click(".walletAccess summary");
+    const revoke = p.locator(".walletAccess div button").first();
+    await revoke.waitFor();
+    assert.equal(await p.locator(".walletAccess div button").count(), 1);
     await revoke.click();
+    const heights = await p
+      .locator(".decision,.decision button")
+      .evaluateAll((ns) => ns.map((n) => n.offsetHeight));
+    assert(
+      heights[0] < 640 && heights.slice(1).every((h) => h >= 44 && h < 84),
+      String(heights),
+    );
+    assert.equal(await p.locator(".decision dd").count(), 4);
+    if (process.env.SHOTS)
+      await p.locator(".decision").screenshot({ path: "/tmp/revoke199.png" });
     await p.click(".decision .outline");
     assert.equal(await p.evaluate(() => window.sent.length), 0);
     await revoke.click();

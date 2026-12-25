@@ -3339,9 +3339,9 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .app .decision button{min-width:0;white-space:normal;height:auto;padding:12px 8px}
 .app .qsBadge{font-variant-numeric:tabular-nums;font-size:13px;line-height:1.65;overflow-wrap:anywhere;background:linear-gradient(110deg,#668bff19,#668bff06);padding:12px 16px;margin:10px 0;border:1px solid var(--line);border-radius:16px;color:var(--ink);max-width:100%;min-width:0}
 .app .qsBadge summary{cursor:pointer;font-weight:750;padding:5px 0}
-.app .permissions code{display:block;margin:12px 0;overflow-wrap:anywhere}
-.permissions>div,.trendRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
-.permissions>div span{min-width:0;overflow-wrap:anywhere}
+.app .walletAccess code{display:block;margin:12px 0;overflow-wrap:anywhere}
+.walletAccess>div,.trendRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.walletAccess>div span{min-width:0;overflow-wrap:anywhere}
 .trendRow>div{flex:auto;padding:10px;border-radius:12px;background:var(--bg)}
 .trendRow b{font-size:20px}
 .app .verifyBox{padding:clamp(20px,5vw,52px);width:min(100%,680px);margin:auto;min-height:100vh;overflow-wrap:anywhere}
@@ -3359,7 +3359,7 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .verifyTop a{color:var(--ink)}
 .app .verifyBox code{white-space:normal;overflow-wrap:anywhere}
 .app .qsBadge .outline:disabled,.verifyBox .primary:disabled{opacity:.58}
-@media(prefers-reduced-motion:no-preference){.app .permissions>button:disabled,.app .verifyBox .primary:disabled{animation:qsPulse 1s alternate infinite}@keyframes qsPulse{to{opacity:.85}}}
+@media(prefers-reduced-motion:no-preference){.app .walletAccess>button:disabled,.app .verifyBox .primary:disabled{animation:qsPulse 1s alternate infinite}@keyframes qsPulse{to{opacity:.85}}}
 
 /* Keep confirmations out of the dashboard layout */
 .app .receiptNotice{position:fixed;z-index:12;inset:auto max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) auto;display:flex;align-items:center;gap:12px;width:min(344px,calc(100vw - 32px));padding:13px 14px 14px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--bg) 96%,#20be91);color:var(--ink);box-shadow:0 12px 40px #08112b24;overflow:hidden}
@@ -3393,3 +3393,27 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .app .walletPanel .walletAddress code{font-size:12px;overflow-wrap:anywhere;white-space:normal}
 .app .walletPanel p,.app .walletPanel .lockHint{font-size:12px;line-height:1.5;margin:0;color:var(--soft)}
 @media(max-width:350px){.app .walletPanel .walletAddress{grid-template-columns:1fr}.app .walletPanel .walletAddress .identityQR{width:135px;margin:auto}}
+
+.app dialog.decision[open]{
+  inset:0;margin:auto;height:fit-content;min-height:0;max-height:calc(100dvh - 32px);
+  width:min(436px,calc(100vw - 28px));overflow:auto;overscroll-behavior:contain;
+  padding:clamp(16px,5vw,24px);grid-auto-rows:max-content;align-content:start;
+}
+.app .decision[open] p{color:var(--ink);font-size:16px;line-height:1.45;margin:0 0 4px}
+.app .decision dl,.app .decision small{grid-column:1/-1;margin:0;min-width:0}
+.app .decision dl{background:color-mix(in srgb,var(--blue) 5%,var(--bg));border:1px solid var(--line);border-radius:15px;padding:14px}
+.app .decision dt,.app .decision small,.portfolioWarning{color:var(--soft);font-size:13px;line-height:1.5}
+.app .decision dd{margin:3px 0 12px;font:600 13px/1.45 monospace;overflow-wrap:anywhere;user-select:all}
+.app .decision dd:last-child{margin:0;color:var(--blue);font-family:inherit}
+.app .decision button{margin:4px 0 0;min-height:46px;font-size:14px}
+.app .portfolioAmount strong small{font-size:16px;letter-spacing:0;line-height:1.5}
+.portfolioWarning{padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-top:10px}
+.portfolioWarning span{display:block;font-weight:700}
+
+.app .walletPanel .walletAccess{margin:0;padding:10px 14px}
+.app .walletAccess summary{font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.app .walletPanel .walletAccess p{display:block;margin:8px 0}
+.app .walletAccess code{font-size:12px;white-space:normal}
+.app .walletPanel .walletAccess button{font-size:13px;min-height:40px}
+.app .walletAccess [role=status]{display:block;color:var(--soft)}
+.app .walletAccess>div:last-child{border-bottom:none}

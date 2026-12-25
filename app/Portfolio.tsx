@@ -11,14 +11,69 @@ import {
   decimals,
   position,
   withdrawal,
-  walletFunds,
+  tokens,
+  read,
   router,
   type Position,
 } from "./qwap";
-import { check, request, demo, explorer, type Tx } from "./payments";
+import {
+  check,
+  request,
+  demo,
+  explorer,
+  internal,
+  injected,
+  type Tx,
+} from "./payments";
 import { guard, pause } from "./network";
 import { prepare, report } from "./report";
 
+// Reuse only unfinished reads when changing tabs. Never share a signing request.
+function fetchSnapshot(account: string) {
+  // Token balances are independent of pool data and require no gas quotes.
+  const funds = Promise.allSettled(
+    assets.map(async (s) =>
+      s === "tQMS"
+        ? BigInt(await request("eth_getBalance", [account, "latest"]))
+        : BigInt((await read(tokens[s], "balanceOf", [account]))[0]),
+    ),
+  );
+  const poolsRead = Promise.allSettled(
+    Object.keys(pools).map(async (k) => {
+      const p = await position(account, k);
+      if (p.balance > p.total) throw Error();
+      return p;
+    }),
+  );
+  return { funds, poolsRead };
+}
+let reading:
+  | {
+      account: string;
+      lastMarket: string;
+      wallet: unknown;
+      result: ReturnType<typeof fetchSnapshot>;
+    }
+  | undefined;
+function portfolioReads(account: string, lastMarket: string) {
+  const wallet = internal ?? injected();
+  if (
+    !demo &&
+    reading &&
+    reading.account === account &&
+    reading.lastMarket === lastMarket &&
+    reading.wallet === wallet
+  )
+    return reading.result;
+  const result = fetchSnapshot(account);
+  if (!demo) {
+    reading = { account, lastMarket, wallet, result };
+    void Promise.all([result.funds, result.poolsRead]).finally(() => {
+      if (reading?.result === result) reading = undefined;
+    });
+  }
+  return result;
+}
 export default function Portfolio({
   networkWarning,
   account,
@@ -47,7 +102,10 @@ export default function Portfolio({
   const [usd, setUsd] = useState<number | null>(null);
   const panel = useRef<HTMLElement>(null);
   const { lang, tr } = useLanguage();
-  const [balances, setBalances] = useState<bigint[]>([]),
+  const [updated, stamp] = useState(0),
+    [loading, load] = useState(true),
+    [partial, markPartial] = useState(false);
+  const [balances, setBalances] = useState<(bigint | undefined)[]>([]),
     [positions, setPositions] = useState<Position[]>([]),
     [busy, setBusy] = useState(false),
     [message, msg] = useState(""),
@@ -79,43 +137,56 @@ export default function Portfolio({
     set(undefined);
     setBusy(true);
     msg("");
-    setPrices({});
+    load(true);
     expand("");
-    setUsd(null);
-    setBalances([]);
-    setPositions([]);
     try {
-      const data = await Promise.allSettled(
-        Object.keys(pools).map((k) => position(account, k)),
+      await check(account);
+      if (!panel.current) return;
+      const { funds, poolsRead } = portfolioReads(account, lastMarket);
+      const coins = await funds;
+      if (!panel.current) return;
+      const raw = coins.map((r) =>
+        r.status === "fulfilled" ? r.value : undefined,
       );
-      setPrices(
-        spotPrices(
-          data.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])),
-        ),
+      if (!updated) {
+        await check(account);
+        if (!panel.current) return;
+        setBalances(raw);
+      }
+      const data = await poolsRead;
+      if (!panel.current) return;
+      await check(account);
+      if (!panel.current) return;
+      const failures = [...coins, ...data].filter(
+        (r) => r.status === "rejected",
       );
-      setPositions(
-        data.flatMap((r) =>
-          r.status === "fulfilled" && r.value.balance ? [r.value] : [],
-        ),
+      if (failures.some((f) => Number(f.reason?.code) === 4100)) {
+        stop();
+        return;
+      }
+      const valid = data.flatMap((r) =>
+        r.status === "fulfilled" ? [r.value] : [],
       );
-      if (data.some((r) => r.status === "rejected"))
-        msg("Unable to refresh. Try again.");
-      const funds = await Promise.all(
-        [0, 2, 4].map((i) => walletFunds(account, assets.slice(i, i + 2))),
-      );
-      const raw = funds.flatMap((f) => f.raw);
+      const incomplete = failures.length > 0;
+      markPartial(incomplete);
+      if (incomplete && updated) return;
       setBalances(raw);
-      if (data.every((r) => r.status === "fulfilled"))
-        setUsd(
-          estimateUSD(
-            raw,
-            data.map((r) => r.value),
-          ),
-        );
+      setPrices(spotPrices(valid));
+      setPositions(valid.filter((r) => r.balance > BigInt(0)));
+      if (!incomplete) {
+        setUsd(estimateUSD(raw as bigint[], valid));
+        stamp(Date.now());
+      }
     } catch (e) {
-      error(e);
+      if (panel.current) {
+        markPartial(true);
+        if (Number((e as any)?.code) === 4100) stop();
+      }
     } finally {
-      setBusy(false);
+      if (panel.current) {
+        load(false);
+        setBusy(false);
+      }
     }
   }
   useEffect(() => {
@@ -272,7 +343,17 @@ export default function Portfolio({
             <div className="portfolioUSD">
               <span>{tr("Estimated total")}</span>
               <div className="portfolioAmount">
-                <strong>{hidden ? "••••" : dollars(usd, lang)}</strong>
+                <strong>
+                  {hidden ? (
+                    "••••"
+                  ) : usd != null ? (
+                    dollars(usd, lang)
+                  ) : (
+                    <small>
+                      {tr(loading ? "Loading balances…" : "Unavailable")}
+                    </small>
+                  )}
+                </strong>
                 <span>USD</span>
               </div>
               <small>
@@ -280,9 +361,20 @@ export default function Portfolio({
                 {tr("Including liquidity positions")}
               </small>
             </div>
+            {partial && (
+              <div className="portfolioWarning" role="alert">
+                {tr("Unable to refresh. Try again.")}{" "}
+                {updated > 0 && (
+                  <span>
+                    {tr("Last successful update")} ·{" "}
+                    {new Date(updated).toLocaleTimeString(lang)}
+                  </span>
+                )}
+              </div>
+            )}
             <h3>{tr("My positions")}</h3>
             <div className="positionList">
-              {!positions.length && !busy && !message && (
+              {!positions.length && !busy && !partial && !message && (
                 <small>{tr("No positions available to withdraw.")}</small>
               )}
               {positions.map((p) => (
@@ -316,7 +408,7 @@ export default function Portfolio({
                     ))}
                     <button
                       className="removeLP"
-                      disabled={busy || blocked || !!pending}
+                      disabled={busy || blocked || !!pending || partial}
                       aria-expanded={!hidden && expanded === p.id}
                       onClick={() => {
                         if (hidden) {
@@ -390,12 +482,18 @@ export default function Portfolio({
                 <div className="assetLine" key={s}>
                   <TokenIcon symbol={s} />
                   {s}
-                  <b>{balances[i] != null ? fmt(balances[i], s) : "—"}</b>
+                  <b>
+                    {balances[i] != null
+                      ? fmt(balances[i], s)
+                      : loading
+                        ? "…"
+                        : tr("Unavailable")}
+                  </b>
                   <small className="coinUSD">
                     {hidden
                       ? "••••"
                       : balances[i] == null
-                        ? "—"
+                        ? ""
                         : dollars(
                             balances[i] === BigInt(0)
                               ? 0

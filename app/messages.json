@@ -2950,5 +2950,53 @@
     "钱包安全",
     "Keamanan dompet",
     "Безопасность кошелька"
+  ],
+  "Loading balances…": [
+    "Bakiyeler yükleniyor…",
+    "Cargando saldos…",
+    "Carregando saldos…",
+    "正在加载余额…",
+    "Memuat saldo…",
+    "Загрузка балансов…"
+  ],
+  "Token contract": [
+    "Token sözleşmesi",
+    "Contrato del token",
+    "Contrato do token",
+    "代币合约",
+    "Kontrak token",
+    "Контракт токена"
+  ],
+  "Spender": [
+    "Harcama yetkisi verilen sözleşme",
+    "Contrato autorizado",
+    "Contrato autorizado",
+    "获授权合约",
+    "Kontrak yang diizinkan",
+    "Авторизованный контракт"
+  ],
+  "This sets the Qwap allowance to zero. Your tokens and liquidity stay in place.": [
+    "Qwap’ın bu token için harcama izni sıfırlanır. Tokenların ve likidite pozisyonun korunur.",
+    "El permiso de Qwap se reduce a cero. Conservas tus tokens y tu liquidez.",
+    "A permissão do Qwap será zerada. Seus tokens e sua liquidez permanecem intactos.",
+    "这会将 Qwap 的授权额度设为零。代币和流动性仓位保持不变。",
+    "Izin Qwap diatur ke nol. Token dan posisi likuiditas Anda tetap utuh.",
+    "Лимит Qwap станет нулевым. Токены и ликвидность останутся на месте."
+  ],
+  "No active Qwap permissions.": [
+    "Açık Qwap iznin yok.",
+    "No hay permisos activos de Qwap.",
+    "Não há permissões ativas do Qwap.",
+    "没有有效的 Qwap 授权。",
+    "Tidak ada izin Qwap aktif.",
+    "Нет активных разрешений Qwap."
+  ],
+  "Only Qwap can use these allowances. Revoking is optional and costs a network fee.": [
+    "Bu izinler yalnızca Qwap için geçerlidir. İzni kaldırmak isteğe bağlıdır ve ağ ücreti gerektirir.",
+    "Estos permisos solo se aplican a Qwap. Revocarlos es opcional y requiere una comisión de red.",
+    "Estas permissões valem apenas para o Qwap. Revogá-las é opcional e requer uma taxa de rede.",
+    "这些授权仅适用于 Qwap。你可以选择撤销，但需支付网络费用。",
+    "Izin ini hanya berlaku untuk Qwap. Pencabutan bersifat opsional dan memerlukan biaya jaringan.",
+    "Разрешения действуют только для Qwap. Их можно отозвать за комиссию сети."
   ]
 }

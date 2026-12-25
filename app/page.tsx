@@ -1816,7 +1816,7 @@ function Dashboard({
             networkWarning={networkWarning}
             rows={local}
             lastMarket={marketHash}
-            key={account}
+            key={"portfolio:" + account}
             account={account}
             hidden={hidden}
             toggle={() => hide(!hidden)}
@@ -1824,16 +1824,6 @@ function Dashboard({
             stop={() => blockWallet(true)}
             record={record}
             done={done}
-          />
-        )}
-        {!hidden && !demo && account && page === "Portfolio" && (
-          <Allowances
-            key={account}
-            account={account}
-            blocked={blocked || busy}
-            rows={local}
-            record={record}
-            stop={() => blockWallet(true)}
           />
         )}
         {account && (page === "Overview" || page === "Activity") && (
@@ -2096,6 +2086,16 @@ function Dashboard({
                 </span>
                 <ArrowRight />
               </button>
+            )}
+            {!hidden && !demo && account && (
+              <Allowances
+                key={"allowances:" + account}
+                account={account}
+                blocked={blocked || busy}
+                rows={local}
+                record={record}
+                stop={() => blockWallet(true)}
+              />
             )}
             {!demo && (
               <div className="fundWallet">
