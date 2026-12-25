@@ -1,4 +1,4 @@
-# Qsendra · 1.9.7
+# Qsendra · 1.9.8
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,18 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.8 · Quiet confirmations and legacy swap review
+
+A [five-second notification](docs/notice198.webp) opens the confirmed transaction in Activity without moving the dashboard. To get a PDF later, select **Activity → confirmed transaction → Download receipt**. The wallet panel now groups wallet security, account actions and network links. Portfolio totals appear above permission controls.
+
+Earlier Qwap releases set a five-minute swap deadline before signing but omitted the deadline from local records. For matching legacy router swaps, Qsendra skips the repeated warning only when a fresh network check finds neither a transaction nor a receipt and the latest block is more than six minutes past the saved submission time. This leaves history and confirmation checks intact. It never cancels or resubmits a transaction. Follow any remaining warnings and check the explorer.
+
+| Wallet | Activity | Legacy swap review |
+| --- | --- | --- |
+| ![Wallet security shortcut](docs/wallet198.webp) | ![Dark activity and date range](docs/activity198.webp) | ![Expired missing swaps no longer trigger a duplicate prompt](docs/review198.webp) |
+
+Screenshots show local test wallets or simulated balances.
 
 ## 1.9.7 · Transaction checks, receipts and Qwap permissions
 
@@ -32,7 +44,7 @@ Connect a wallet to access Swap and Liquidity, or try them in the demo. The home
 
 If an earlier swap cannot be found, [review the warning](docs/review.webp) and check the explorer before continuing. Both swaps could settle. A changed quote requires fresh consent.
 
-After confirmation, select **Download receipt** on the dashboard or open a confirmed transaction in Activity. Recipients can download their own copy once the explorer indexes the transfer. Qsendra does not send PDFs automatically. Swap and liquidity receipts distinguish quoted amounts from settled amounts.
+Open a confirmed transaction in Activity to select **Download receipt**. Recipients can download their own copy once the explorer indexes the transfer. Qsendra does not send PDFs automatically. Swap and liquidity receipts distinguish quoted amounts from settled amounts.
 
 ## 1.9.5 · Market confirmations and network checks
 
