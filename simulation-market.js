@@ -1,6 +1,8 @@
 // Bundled only by demo.cjs. No RPC transport, signing or persistence.
 import { abi, tokens, poolFor, decimals, assets, factory } from "./app/qwap";
-import { parseUnits } from "ethers";
+import { pools as pairs } from "./app/qwap";
+import { spotPrices } from "./app/valuation";
+import { formatUnits, parseUnits } from "ethers";
 const symbol = (address) =>
   assets.find((a) => a !== "tQMS" && tokens[a] === address);
 const shares = {},
@@ -77,6 +79,36 @@ export function marketRead(tx) {
   }
   return abi.encodeFunctionResult(name, result);
 }
+globalThis.simLP = {};
+function recordMove(id, add, units, a, b, x, y) {
+  const pair = Object.keys(pairs)
+    .find((k) => pairs[k] === id)
+    .split("-");
+  const reserves = Object.entries(pairs).map(([key, address]) => {
+    const symbols = key.split("-");
+    return {
+      pair: symbols,
+      ratio: symbols.map((t) => pools[address][t === "tQMS" ? "WQMS" : t]),
+    };
+  });
+  const prices = spotPrices(reserves);
+  const amounts = pair.map((t) =>
+    formatUnits((t === "tQMS" ? "WQMS" : t) === a ? x : y, decimals(t)),
+  );
+  const usd = amounts.reduce(
+    (sum, n, i) => sum + Number(n) * prices[pair[i]],
+    0,
+  );
+  const list = (globalThis.simLP[id] ??= []);
+  list.push({
+    hash: String(list.length),
+    time: Date.now(),
+    add,
+    units,
+    amounts,
+    usd,
+  });
+}
 export function marketWrite(tx, native) {
   const { name, args } = abi.parseTransaction(tx);
   const fee = 21000000000000n;
@@ -119,6 +151,7 @@ export function marketWrite(tx, native) {
     shares[id] -= n;
     supply[id] -= n;
     permissions[id] -= n;
+    recordMove(id, false, n, a, b, x, y);
   } else if (name.startsWith("addLiquidity")) {
     const eth = name === "addLiquidityETH";
     const a = symbol(args[0]),
@@ -137,6 +170,7 @@ export function marketWrite(tx, native) {
     supply[id] += minted;
     r[a] += x;
     r[b] += y;
+    recordMove(id, true, minted, a, b, x, y);
   } else {
     const eth = name === "swapExactETHForTokens";
     const path = args[eth ? 1 : 2],

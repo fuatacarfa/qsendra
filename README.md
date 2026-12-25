@@ -20,6 +20,12 @@ Review liquidity shows both amounts, rate and outstanding approvals. Each requir
 
 Each UTC day is selectable by pointer, keyboard or touch. A dash means no saved observation. On testnet, open Breakdown and choose Pool comparison to request a separate rolling 7 or 30 day model. QMS Explorer resolves the starting block. QMS RPC supplies Qwap reserves and LP supply at both blocks. Missing, stale or inconsistent data suppresses results. For constant-product pools with relative price ratio r, fee-free impermanent loss is 2√r/(1+r) − 1. LP vs holding compares one LP unit with its starting token quantities valued at the final pool price. It includes changes in reserves per LP and cannot isolate trading fees, personal returns or compounded yield. No wallet address is needed for this comparison.
 
+[Compact deposit](docs/compact-lp.webp) · [Swap with duplicate warning](docs/compact-swap.webp)
+
+Open LP history on an active position to load up to 50 LP transfers for that wallet and pool. We reconcile supported Qwap router deposits and withdrawals with receipts and LP balances. Estimated USD uses end-of-block reserve prices at each movement, assumed dollar pegs and current portfolio prices for remaining assets. Each withdrawal realizes its proceeds less the proportional average cost. Unrealized P/L equals current value less remaining cost. Gas is excluded. Pagination, external LP transfers or unavailable historical state suppress the estimate. Simulation tracks session activity only.
+
+The [Qwap pair contract](https://testnet.qmsscan.io/address/0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98) charges 0.30% on swap inputs. Before showing fee APY we need a verified observation window (proposed minimum 30 days), swap volume, liquidity changes, protocol dilution and a compounding assumption. Growth in the geometric mean of reserves per LP can help cross-check fees but donations can distort it.
+
 [Mobile portfolio](docs/beta2-mobile.webp) · [Desktop portfolio](docs/beta2-portfolio.webp) · [Deposit review](docs/beta2-review.webp)
 
 ## Beta 1 · Invoice payments

@@ -27,7 +27,7 @@ const { chromium } = require("playwright"),
       if (approval) {
         await p.waitForSelector(".desk .lpEstimate");
         assert.match(await p.innerText(".desk"), /Approval fee only/);
-        assert.match(await p.innerText(".desk"), /Min\. /);
+        assert.match(await p.innerText(".desk"), /Min\.\s+\d[\d.]* tQMS \+ [\d.]+ USDT/);
       }
       await p.check(".desk .consent input");
       await click(".desk .primary");
@@ -87,6 +87,10 @@ const { chromium } = require("playwright"),
     await click("header nav button");
     await click('[data-page="Portfolio"]');
     const button = p.locator(".removeLP");
+    await p.click(".lpHistory summary");
+    await p.waitForSelector(".lpRecords");
+    assert.match(await p.innerText(".lpHistory"), /Unrealized P.L/);
+    await p.click(".lpHistory summary");
     async function checkLabel() {
       const [text, foreground, background] = await button.evaluate((e) => [
         e.innerText,

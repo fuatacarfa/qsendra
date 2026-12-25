@@ -3583,3 +3583,28 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .dayReading small{flex-basis:100%;min-height:15px}
 .dayReading{min-height:49px;align-content:start}
 }
+.lpHistory{font-size:13px;padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
+.lpHistory summary,.afterFunds summary{color:var(--blue);font-weight:650;cursor:pointer}
+.lpHistory small{display:block;margin-top:8px}
+.lpRecords{max-height:180px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+.lpRecords a{color:var(--blue)}
+.desk[data-review]>section{padding:14px 20px 18px}
+.desk[data-review] .depositSteps{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 18px}
+.desk[data-review] .depositSteps li{font-size:12px;gap:5px}
+.desk[data-review] .depositSteps span{height:19px;flex-basis:19px}
+.desk[data-review] .lpReview{gap:5px;padding:4px 0;font-size:13px}
+.desk[data-review] .lpReview>div{padding-bottom:5px}
+.desk[data-review] .lpReview b{font-size:17px}
+.desk[data-review] .marketInfo{margin:6px 0;font-size:12px}
+.desk[data-review] .approvalSteps{padding:6px 10px;font-size:12px;line-height:1.35;gap:1px;margin:6px 0;border-radius:10px}
+.desk[data-review] .approvalSteps b{font-size:12px}
+.desk .reviewTimer,.afterFunds{font-size:12px;color:var(--soft);padding:3px 0;overflow-wrap:anywhere}
+.quoteData{font-size:13px;display:grid;gap:5px;padding:7px 0;line-height:1.4;overflow-wrap:anywhere}
+.quoteData>div,.quoteData .lpEstimate{display:flex;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
+.quoteData .lpEstimate{margin:0;padding:0;border:none;background:none;font-size:13px}
+.quoteData .lpEstimate strong,.quoteData .lpEstimate small{font-size:13px}
+.quoteData .lpEstimate span{font-size:12px;color:var(--soft)}
+.desk[data-review] section>label.consent{font-size:13px;line-height:1.4;margin:7px 0 10px}
+.desk[data-review] section>p[role=status]:empty{display:none}
+.desk[data-review] section>p[role=status]{margin:5px 0;font-size:13px}
+.desk[data-review] section>.primary{margin-top:4px;min-height:44px;padding:11px}

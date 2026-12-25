@@ -637,6 +637,7 @@ export default function Markets({
       </button>
       <dialog
         className="desk"
+        data-review={!!quote || undefined}
         data-liquidity={pool || undefined}
         onClose={() => {
           continuation.current = null;
@@ -731,17 +732,18 @@ export default function Markets({
               <X />
             </button>
           </div>
-          {pool && quote && (
+          {quote && (
             <div className="lpReview">
               <div>
                 <button type="button" disabled={busy} onClick={clear}>
                   ← {tr("Back")}
                 </button>
-                <strong>{tr("Review liquidity")}</strong>
+                <strong>{tr(pool ? "Review liquidity" : "Swap")}</strong>
               </div>
               {pair.map((s, i) => (
                 <div key={s}>
                   <b>
+                    {!pool && <small>{i ? "↓" : "↑"} </small>}
                     {hidden
                       ? "••••"
                       : localized(i ? quote.output : values[0], lang)}{" "}
@@ -758,10 +760,10 @@ export default function Markets({
                 )}{" "}
                 {pair[1]}
               </small>
-              {!quote.approval && <strong>✓ {tr("Approved")}</strong>}
+              {pool && !quote.approval && <strong>✓ {tr("Approved")}</strong>}
             </div>
           )}
-          <fieldset hidden={pool && !!quote} disabled={busy || !!pending}>
+          <fieldset hidden={!!quote} disabled={busy || !!pending}>
             <div className="tabs">
               <button
                 className={!pool ? "active" : ""}
@@ -952,27 +954,14 @@ export default function Markets({
               {quote?.approval ? (
                 <>
                   <b>
-                    {!pool && "1 · "}
                     {tr("Token approval")} · {quote.approval}
                   </b>
-                  {tr(
-                    pool && !demo && permissions.length === 1
-                      ? "Approve access first. If amounts stay the same, your wallet will then ask you to sign the deposit."
-                      : "Approval only. Confirm the transaction separately.",
-                  )}
+                  {tr("Approval only. Confirm the transaction separately.")}
                 </>
               ) : pending && !approved ? (
                 tr("Waiting for network confirmation")
               ) : (
-                <>
-                  <b>
-                    ✓ {tr("Token approval")} · {approvedAsset}
-                  </b>
-                  {tr(
-                    "Permission granted. The transaction has not been sent yet.",
-                  )}
-                  {!pool && <b>2 · {tr("Swap")}</b>}
-                </>
+                tr("Permission granted. The transaction has not been sent yet.")
               )}
             </div>
           )}
@@ -992,33 +981,49 @@ export default function Markets({
           )}
           {quote && (
             <>
-              <div className="qsBadge">
-                {tr("Review window")} ·{" "}
+              <div className="reviewTimer">
+                ⏱ {tr("Review window")} ·{" "}
                 {Math.max(0, quote.end - 15 - Math.floor(time / 1000))} s{" "}
                 {change && " · Δ " + change}
-                {!hidden &&
-                  funds &&
-                  quote.fee !== "—" &&
-                  !quote.approval &&
-                  pair.map((s, i) => {
-                    const d = decimals(s),
-                      balance = funds.raw[i],
-                      after =
-                        balance +
-                        (i && !pool ? BigInt(1) : -BigInt(1)) *
-                          parseUnits(i ? quote.output : values[0], d) -
-                        (s === "tQMS" ? parseUnits(quote.fee, 18) : BigInt(0));
-                    return (
-                      <div key={s}>
-                        {s} · {formatUnits(balance, d)} → ≈{" "}
-                        {formatUnits(after, d)}
-                      </div>
-                    );
-                  })}
               </div>
-              <p>
-                {tr(quote.approval ? "Approval fee only" : "Network fee")} ≈{" "}
-                {quote.fee === "—" ? "—" : localized(quote.fee, lang)} tQMS
+              {!hidden && funds && quote.fee !== "—" && !quote.approval && (
+                <details className="afterFunds">
+                  <summary>{tr("Available balance")}</summary>
+                  {!hidden &&
+                    funds &&
+                    quote.fee !== "—" &&
+                    !quote.approval &&
+                    pair.map((s, i) => {
+                      const d = decimals(s),
+                        balance = funds.raw[i],
+                        after =
+                          balance +
+                          (i && !pool ? BigInt(1) : -BigInt(1)) *
+                            parseUnits(i ? quote.output : values[0], d) -
+                          (s === "tQMS"
+                            ? parseUnits(quote.fee, 18)
+                            : BigInt(0));
+                      return (
+                        <div key={s}>
+                          {s} · {formatUnits(balance, d)} → ≈{" "}
+                          {formatUnits(after, d)}
+                        </div>
+                      );
+                    })}
+                </details>
+              )}
+              <div className="quoteData">
+                <div>
+                  {tr(quote.approval ? "Approval fee only" : "Network fee")} ≈{" "}
+                  <b title={quote.fee}>
+                    {quote.fee === "—"
+                      ? "—"
+                      : Number(quote.fee).toLocaleString(lang, {
+                          maximumSignificantDigits: 6,
+                        })}{" "}
+                    tQMS
+                  </b>
+                </div>
                 {!hidden && "projection" in quote && quote.projection && (
                   <span className="lpEstimate">
                     <small>{tr("Estimated share after transaction")}</small>
@@ -1033,39 +1038,24 @@ export default function Markets({
                     </span>
                   </span>
                 )}
-                <br />
                 {!pool && (
-                  <>
-                    1 {pair[0]} ≈{" "}
-                    {(Number(quote.output) / Number(values[0])).toLocaleString(
-                      lang,
-                      { maximumSignificantDigits: 7 },
-                    )}{" "}
-                    {pair[1]}
-                    <br />
-                    {tr("Price impact")} ·{" "}
-                    {quote.impact === null
-                      ? "—"
-                      : quote.impact.toLocaleString(lang, {
-                          style: "percent",
-                          maximumFractionDigits: 3,
-                        })}
-                    <br />
-                  </>
+                  <div>
+                    {tr("Price impact")}
+                    <b>
+                      {quote.impact === null
+                        ? "—"
+                        : quote.impact.toLocaleString(lang, {
+                            style: "percent",
+                            maximumFractionDigits: 3,
+                          })}
+                    </b>
+                  </div>
                 )}
-                {quote.route} ·{" "}
-                {quote.approval
-                  ? tr("Token approval") +
-                    " " +
-                    (quote.approval === pair[0] ? values[0] : quote.output) +
-                    " " +
-                    quote.approval +
-                    " · " +
-                    tr("Min.") +
-                    " " +
-                    quote.minimum
-                  : tr("Min.") + " " + quote.minimum}
-              </p>
+                {!pool && <div>{quote.route}</div>}
+                <div>
+                  {tr("Min.")} <b>{quote.minimum}</b>
+                </div>
+              </div>
               {(unknownImpact || impact > 0.03) && (
                 <p className="impactWarning" role="alert">
                   {unknownImpact

@@ -1,3 +1,4 @@
+import LpHistory from "./LpHistory";
 import Insights from "./Insights";
 import { dollars, spotPrices, estimateUSD } from "./valuation";
 import { useState, useRef, useEffect } from "react";
@@ -605,6 +606,9 @@ export default function Portfolio({
                           {tr("Remove liquidity")}
                         </button>
                       </div>
+                      {!hidden && !partial && expanded !== p.id && (
+                        <LpHistory key={updated} {...{ p, account, prices }} />
+                      )}
                       {!hidden && expanded === p.id && (
                         <>
                           <div className="lpSettings">

@@ -3359,5 +3359,53 @@
     "LP 相对持有",
     "LP vs menyimpan",
     "LP относительно хранения"
+  ],
+  "LP history & P/L": [
+    "LP geçmişi ve kâr/zarar",
+    "Historial y resultado LP",
+    "Histórico e resultado LP",
+    "LP 历史与盈亏",
+    "Riwayat dan laba/rugi LP",
+    "История и результат LP"
+  ],
+  "Remaining cost": [
+    "Kalan maliyet",
+    "Coste restante",
+    "Custo restante",
+    "剩余成本",
+    "Biaya tersisa",
+    "Остаточная стоимость"
+  ],
+  "Realized P/L": [
+    "Gerçekleşen kâr/zarar",
+    "Resultado realizado",
+    "Resultado realizado",
+    "已实现盈亏",
+    "Laba/rugi terealisasi",
+    "Реализованная прибыль/убыток"
+  ],
+  "Unrealized P/L": [
+    "Açık pozisyon kâr/zararı",
+    "Resultado no realizado",
+    "Resultado não realizado",
+    "未实现盈亏",
+    "Laba/rugi belum terealisasi",
+    "Нереализованная прибыль/убыток"
+  ],
+  "Estimated USD · Average cost · Gas excluded": [
+    "Tahmini USD · Ortalama maliyet · Ağ ücretleri hariç",
+    "USD estimado · Coste medio · Sin gas",
+    "USD estimado · Custo médio · Sem gás",
+    "估算美元 · 平均成本 · 不含网络费",
+    "Estimasi USD · Biaya rata-rata · Tanpa gas",
+    "Оценка в USD · Средняя стоимость · Без газа"
+  ],
+  "Could not verify the full cost basis.": [
+    "Maliyet geçmişi tam doğrulanamadı.",
+    "No se pudo verificar el coste completo.",
+    "Não foi possível verificar o custo total.",
+    "无法验证完整成本。",
+    "Biaya lengkap tidak dapat diverifikasi.",
+    "Не удалось проверить полную себестоимость."
   ]
 }
