@@ -1,4 +1,4 @@
-# Qsendra · 1.9.3
+# Qsendra · 1.9.4
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,10 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.4 · QR payments
+
+Receive and share payment codes with a high-contrast card, an address shortcut and scalable SVG downloads. Wallet addresses, pairing codes and invoice exports keep their original payloads.
 
 ## 1.9.3 · Network recovery
 
@@ -26,7 +30,7 @@ These screenshots use simulated wallet and network data. Run `APP_URL=http://loc
 
 ![Qsendra simulation in dark mode](docs/payments-dark.png)
 
-[Light mode](docs/demo.png) · [Mobile home](docs/home390.png) · [Mobile dashboard](docs/demo390.png) · [QR payment request](docs/receive.png)
+[Light mode](docs/demo.png) · [Mobile home](docs/home390.png) · [Mobile dashboard](docs/demo390.png) · [QR light](docs/qr-light.png) · [QR dark](docs/qr-dark.png)
 
 ## Wallet and markets
 

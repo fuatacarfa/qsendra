@@ -3243,3 +3243,30 @@ dialog.queuePanel>.line:first-child{position:sticky;top:0;z-index:2;background:v
 .queuePanel .unseenTitle {font-size:14px;margin:0 0 16px;color:var(--text);font-weight:750}
 .queuePanel article [role=status] p,.desk .marketPause {line-height:1.55;font-size:13px;white-space:normal;overflow-wrap:anywhere}
 .queuePanel article [role=status] button:not(.primary){min-height:40px;padding:8px 12px;border-radius:12px}
+
+/* Payment codes */
+.app .request {width:100%;grid-template-columns:minmax(0,1fr);gap:12px}
+.app .qrAmount {margin:0;font-size:13px;font-weight:650;text-align:left}
+.qrAmount>span {display:block;position:relative}
+.app .request .qrAmount input {margin:7px 0 0;border-radius:15px;height:54px;font-size:20px;font-weight:650;padding:0 110px 0 16px;background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.qrAmount b,.app .qrAddress {display:flex;align-items:center;gap:8px;border-radius:99px;color:var(--ink);font-size:14px}
+.qrAmount b {position:absolute;right:10px;top:50%;transform:translateY(-50%);background:var(--bg);padding:7px 11px;pointer-events:none}
+.app .qrAmount svg,.app .qrAddress svg {width:16px;height:16px}
+.qrStage,.app .walletAddress {background:radial-gradient(ellipse at 50% 4%,#8066ff22,transparent 77%),linear-gradient(135deg,#448aff16,#5064ff08);border:1px solid color-mix(in srgb,var(--blue) 19%,transparent);border-radius:22px}
+.qrStage {position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:center;gap:14px;width:100%;padding:22px 12px;margin:0 auto 14px}
+.request .qrStage {margin:0;padding-bottom:15px}
+.qrWaves {position:absolute;z-index:-1;inset:0;width:100%;height:100%;fill:none;stroke:var(--blue);opacity:.24;stroke-width:.85;pointer-events:none}
+.qrStage .qr,.app .walletAddress .identityQR {background:white;border:0;border-radius:18px;box-shadow:0 0 0 5px #ffffff38,0 10px 30px #10277524}
+.qrStage .qr {width:min(100%,clamp(184px,26svh,236px));height:auto;aspect-ratio:1}
+.app .qrAddress {padding:8px 15px;min-height:40px;background:var(--bg);box-shadow:0 2px 9px #0714310d;font-variant-numeric:tabular-nums}
+.app .qrAddress svg:last-child {color:var(--blue);margin-left:4px}
+.app .request>.primary {border-radius:15px;min-height:50px;white-space:normal}
+.qrExports {display:flex;flex-wrap:wrap;gap:9px;width:100%}
+.app .qrExports button {flex:1 1 116px;border-radius:14px;min-height:44px;border:1px solid var(--line);justify-content:center;font-size:14px;padding:9px;white-space:normal}
+.app .qrExports button:hover,.app .qrAddress:hover {color:var(--blue);border-color:var(--blue)}
+.app .walletAddress {grid-template-columns:clamp(118px,30vw,148px) minmax(0,1fr);padding:16px;gap:18px}
+.app .walletAddress .identityQR {width:100%;height:auto;border-radius:12px}
+.scanFrame {position:relative;overflow:hidden;border-radius:22px;background:#101b39}
+.scanFrame video {display:block;border:0;max-height:60svh;object-fit:contain}
+.scanFrame span {position:absolute;inset:12%;border:2px solid white;border-radius:20px;box-shadow:0 0 0 70vmax #0914347a}
+@media(max-width:390px){.app .walletAddress {grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.app .walletAddress .identityQR{width:148px}.app .walletAddress button{margin:auto}}

@@ -50,7 +50,7 @@ import {
   CheckCircle2,
   Star,
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
+import QRCard from "./QRCard";
 import { formatEther, parseEther } from "ethers";
 import {
   Tx,
@@ -121,7 +121,14 @@ function Scanner({ read }: { read: (s: string) => void }) {
     };
   }, []);
   const { tr } = useLanguage();
-  return error ? <p>{tr(error)}</p> : <video muted playsInline ref={video} />;
+  return error ? (
+    <p>{tr(error)}</p>
+  ) : (
+    <div className="scanFrame">
+      <video muted playsInline ref={video} />
+      <span aria-hidden="true" />
+    </div>
+  );
 }
 type Contact = { name: string; addr: string; favorite?: boolean };
 export default function Home() {
@@ -965,19 +972,24 @@ function Dashboard({
   const primary = account ? "Review transfer" : "Connect wallet";
   const requestPanel = (
     <div className="request">
-      <label>
+      <label className="qrAmount">
         {tr("Amount (optional)")}
-        <input
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          inputMode="decimal"
-          maxLength={60}
-          placeholder="0.00"
-          value={receiveAmount}
-          onChange={(e) => setReceiveAmount(e.target.value.replace(",", "."))}
-        />
+        <span>
+          <input
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            inputMode="decimal"
+            maxLength={60}
+            placeholder="0.00"
+            value={receiveAmount}
+            onChange={(e) => setReceiveAmount(e.target.value.replace(",", "."))}
+          />
+          <b>
+            <QmsMark /> tQMS
+          </b>
+        </span>
       </label>
       {!account ? (
         <button className="primary" disabled={busy} onClick={() => run(send)}>
@@ -986,61 +998,74 @@ function Dashboard({
       ) : valid ? (
         <>
           {demo && <small>{tr("Preview only · No payment possible")}</small>}
-          <QRCodeSVG
-            className="qr"
-            marginSize={4}
-            size={180}
+          <QRCard
+            title={tr(
+              !demo && modal === "My QR code" && !receiveAmount
+                ? "Wallet address"
+                : "Payment link",
+            )}
             value={
               !demo && modal === "My QR code" && !receiveAmount ? account : link
             }
-          />
-          <button onClick={() => copy(account)}>
-            {short(account)} <Copy />
-          </button>
+          >
+            <button
+              className="qrAddress"
+              aria-label={tr("Copy address") + " " + short(account)}
+              onClick={() => copy(account)}
+            >
+              <QmsMark /> {short(account)} <Copy />
+            </button>
+          </QRCard>
           <button className="primary" onClick={() => copy(link)}>
             <Link2 />
             {tr("Copy payment link")}
           </button>
-          <button
-            onClick={() =>
-              download(
-                "Qsendra.svg",
-                new XMLSerializer().serializeToString(
-                  document.querySelector("dialog[open] .qr") ||
-                    document.querySelector(".qr")!,
-                ),
-                "image/svg+xml",
-              )
-            }
-          >
-            <Download />
-            {tr("Save QR")}
-          </button>
-          {receiveAmount && (
+          <div className="qrExports">
             <button
               onClick={(e) => {
-                const qr = e.currentTarget
-                  .parentElement!.querySelector(".qr")!
+                const code = e.currentTarget
+                  .closest(".request")!
+                  .querySelector(".qr")!
                   .cloneNode(true) as SVGElement;
-                for (const [k, v] of Object.entries({
-                  x: 155,
-                  y: 135,
-                  width: 290,
-                  height: 290,
-                }))
-                  qr.setAttribute(k, String(v));
-                const stamp = new Date().toISOString();
+                code.setAttribute("width", "1024");
+                code.setAttribute("height", "1024");
                 download(
-                  "Qsendra-" + Date.now() + ".svg",
-                  `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="510"><rect width="600" height="510" rx="24" fill="#101b39"/><g fill="white" font-family="sans-serif" text-anchor="middle"><text x="300" y="48" font-size="22">Qsendra · ${demo ? tr("Simulation") : "QMS Testnet"} · ${tr("Invoice")}</text><text x="300" y="102" font-size="${Math.min(32, 790 / (receiveAmount.length + 5))}">${display(receiveAmount, lang)} tQMS</text>${new XMLSerializer().serializeToString(qr)}<text x="300" y="455">${account}</text><text x="300" y="485">${stamp}</text></g></svg>`,
+                  "Qsendra.svg",
+                  new XMLSerializer().serializeToString(code),
                   "image/svg+xml",
                 );
               }}
             >
               <Download />
-              {tr("Invoice")} · QR
+              {tr("Save QR")}
             </button>
-          )}
+            {receiveAmount && (
+              <button
+                onClick={(e) => {
+                  const qr = e.currentTarget
+                    .closest(".request")!
+                    .querySelector(".qr")!
+                    .cloneNode(true) as SVGElement;
+                  for (const [k, v] of Object.entries({
+                    x: 155,
+                    y: 135,
+                    width: 290,
+                    height: 290,
+                  }))
+                    qr.setAttribute(k, String(v));
+                  const stamp = new Date().toISOString();
+                  download(
+                    "Qsendra-" + Date.now() + ".svg",
+                    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="510"><rect width="600" height="510" rx="24" fill="#101b39"/><rect x="145" y="125" width="310" height="310" rx="20" fill="white"/><g fill="white" font-family="sans-serif" text-anchor="middle"><text x="300" y="48" font-size="22">Qsendra · ${demo ? tr("Simulation") : "QMS Testnet"} · ${tr("Invoice")}</text><text x="300" y="102" font-size="${Math.min(32, 790 / (receiveAmount.length + 5))}">${display(receiveAmount, lang)} tQMS</text>${new XMLSerializer().serializeToString(qr)}<text x="300" y="455">${account}</text><text x="300" y="485">${stamp}</text></g></svg>`,
+                    "image/svg+xml",
+                  );
+                }}
+              >
+                <Download />
+                {tr("Invoice")} · QR
+              </button>
+            )}
+          </div>
         </>
       ) : (
         <p>{tr("Enter a positive tQMS amount.")}</p>
@@ -1875,13 +1900,11 @@ function Dashboard({
               </button>
             </div>
             <div className="walletAddress">
-              <QRCodeSVG
+              <QRCard
+                identity
                 value={
                   demo ? "https://qsendra.invalid/?to=" + account : account
                 }
-                marginSize={4}
-                size={128}
-                className="identityQR"
                 title={tr("Wallet address")}
               />
               <div>
@@ -1957,12 +1980,7 @@ function Dashboard({
               wcId &&
               (pairUri ? (
                 <div style={{ textAlign: "center" }}>
-                  <QRCodeSVG
-                    value={pairUri}
-                    marginSize={4}
-                    size={220}
-                    style={{ maxWidth: "100%", height: "auto" }}
-                  />
+                  <QRCard value={pairUri} title="WalletConnect" />
                   <a className="outline" href={pairUri} rel="noreferrer">
                     {tr("Connect wallet")} ↗
                   </a>

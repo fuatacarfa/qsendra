@@ -70,6 +70,10 @@ export default function Requests({ account, link, amount, choose }: {
       line(link, 463, 12);
       line(tr(demo ? "Preview only · No payment possible" : "Testnet only / No monetary value"), 773, 15, true);
       line(tr("Not proof of payment"), 799);
+      g.fillStyle="#eaf0ff";
+      g.beginPath(); g.roundRect(40,482,515,259,20); g.fill();
+      g.fillStyle="#fff";
+      g.beginPath(); g.roundRect(168,485,259,253,16); g.fill();
       page.drawImage(await doc.embedPng(canvas.toDataURL()), { x:0, y:0, width:595, height:842 });
       page.drawImage(await doc.embedPng(image), { x:174, y:107, width:247, height:247 });
       const a = document.createElement("a");
@@ -86,7 +90,7 @@ export default function Requests({ account, link, amount, choose }: {
       <label>{tr("Description")}<input maxLength={96} autoComplete="off" value={note}
         onChange={e => describe(e.target.value.replace(/[\u202a-\u202e\u2066-\u2069]/g, ""))} /></label>
       <label>{tr("Due date")}<input type="date" value={due} onChange={e => setDue(e.target.value)} /></label>
-      <div hidden ref={qr}><QRCodeCanvas value={link} size={640} marginSize={4} /></div>
+      <div hidden ref={qr}><QRCodeCanvas value={link} size={880} level="M" fgColor="#101b39" marginSize={4} /></div>
       <small>{tr("Not proof of payment")} · {tr(demo ? "Saved until reload" : "Saved on this device")}</small>
       <button className="outline" disabled={!amount || busy} onClick={invoice}>
         {busy ? tr("Preparing PDF…") : tr("Invoice") + " · PDF"}
