@@ -18,7 +18,7 @@ import {
   poolFor,
   decimals,
 } from "./qwap";
-import { type Tx, demo, request, check, explorer, short } from "./payments";
+import { lookupMarket, type Tx, demo, request, check, explorer, short } from "./payments";
 import { Layers } from "lucide-react";
 export function TokenIcon({ symbol }: { symbol: string }) {
   return (
@@ -70,6 +70,9 @@ export default function Markets({
   const [signing, sign] = useState(false);
   const [approvalStep, setApprovalStep] = useState(false);
   const [denied, deny] = useState(false);
+  const [retry, recheck] = useState(0);
+  const [notFound, markMissing] = useState("");
+  const [checking, setChecking] = useState(false);
   const receiptKey = "qs-market-pending-" + account;
   useEffect(() => {
     if (demo || !account) return;
@@ -86,19 +89,36 @@ export default function Markets({
     if (!pending || blocked || !account) return;
     let live = true,
       timer: number | undefined;
+    let attempts = 0;
     async function poll() {
+      attempts++;
+      setChecking(true);
       try {
         await check(account);
-        const result = await request("eth_getTransactionReceipt", [pending]);
+        let result = await request("eth_getTransactionReceipt", [pending]).catch((e) => {
+          if (demo || Number(e?.code) === 4100) throw e;
+          return null;
+        });
+        if (!live) return;
+        if (!result && !demo && (attempts >= 3 || retry)) {
+          const lookup = await lookupMarket(pending, account);
+          if (!live) return;
+          result = lookup.receipt;
+          markMissing(lookup.missing ? pending : "");
+          say(lookup.missing ? "Transaction not found on QMS yet." : "Pending");
+        }
         if (!live) return;
         if (
           result?.transactionHash?.toLowerCase() === pending.toLowerCase() &&
+          (!result.from || result.from.toLowerCase() === account.toLowerCase()) &&
           ["0x1", "0x0"].includes(result.status)
         ) {
           try {
             if (!demo) sessionStorage.removeItem(receiptKey);
           } catch {}
           track("");
+          markMissing("");
+          recheck(0);
           const completed = result.status === "0x1" && !approvalStep;
           refresh(completed, pending);
           if (completed) {
@@ -119,15 +139,21 @@ export default function Markets({
           stop();
           return;
         }
+        if (live) {
+          markMissing("");
+          say("Unable to refresh. Try again.");
+        }
+      } finally {
+        if (live) setChecking(false);
       }
-      if (live) timer = window.setTimeout(poll, 3500);
+      if (live) timer = window.setTimeout(poll, attempts < 3 ? 3500 : 20000);
     }
     poll();
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [pending, blocked, account, approvalStep, receiptKey]);
+  }, [pending, blocked, account, approvalStep, receiptKey, retry]);
   const wrapping = !pool && tokens[pair[0]] === tokens[pair[1]],
     target = wrapping ? tokens.WQMS : router;
   const missing = pool && !poolFor(pair[0], pair[1]);
@@ -654,7 +680,32 @@ export default function Markets({
                   ? tr("No verified pool on this network.")
                   : tr(msg || (error ? "Unavailable" : ""))}
           </p>
-          <button
+          {pending && !demo && (
+            <div className="pendingTools">
+              <code>{short(pending)}</code>
+              <button className="outline" disabled={checking || blocked}
+                onClick={() => recheck((n) => n + 1)}>
+                {tr(checking ? "Please wait…" : "Check again")}
+              </button>
+              {notFound === pending && (
+                <>
+                  <small>{tr("No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.")}</small>
+                  <button className="outline" disabled={checking || blocked} onClick={() => {
+                    if (!window.confirm(tr("Stop tracking here? This does not cancel the transaction. Do not send it again."))) return;
+                    try { sessionStorage.removeItem(receiptKey); } catch {}
+                    markMissing("");
+                    recheck(0);
+                    track("");
+                    setValues(["", ""]);
+                    refresh(false, pending);
+                    say("Check wallet activity");
+                    ref.current?.close();
+                  }}>{tr("Stop tracking here")}</button>
+                </>
+              )}
+            </div>
+          )}
+          {(!pending || demo) && <button
             type="button"
             className="primary"
             onClick={action}
@@ -680,7 +731,7 @@ export default function Markets({
                         : "Confirm in wallet"
                       : "Review details",
             )}
-          </button>
+          </button>}
         </section>
       </dialog>
     </div>

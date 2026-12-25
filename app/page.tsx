@@ -1,4 +1,5 @@
 "use client";
+import Requests from "./Requests";
 import { endShared } from "./sharedSession";
 import { useBackdrop } from "./useBackdrop";
 import { prepare, report, resumeReports } from "./report";
@@ -959,6 +960,7 @@ function Dashboard({
       ) : (
         <p>{tr("Enter a positive tQMS amount.")}</p>
       )}
+      {account && <Requests key={account} account={account} link={link} amount={valid ? receiveAmount : ""} choose={setReceiveAmount} />}
     </div>
   );
   const record = (row: Tx) => {

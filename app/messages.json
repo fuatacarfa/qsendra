@@ -1,4 +1,116 @@
 {
+  "Description": [
+    "Açıklama",
+    "Descripción",
+    "Descrição",
+    "说明",
+    "Deskripsi",
+    "Описание"
+  ],
+  "Due date": [
+    "Son ödeme tarihi",
+    "Vencimiento",
+    "Vencimento",
+    "到期日",
+    "Jatuh tempo",
+    "Срок оплаты"
+  ],
+  "Not proof of payment": [
+    "Ödeme belgesi değildir",
+    "No acredita el pago",
+    "Não comprova o pagamento",
+    "非付款凭证",
+    "Bukan bukti pembayaran",
+    "Не подтверждает оплату"
+  ],
+  "Saved requests": [
+    "Kayıtlı talepler",
+    "Solicitudes guardadas",
+    "Pedidos salvos",
+    "已保存请求",
+    "Permintaan tersimpan",
+    "Сохранённые запросы"
+  ],
+  "Saved on this device": [
+    "Bu cihazda saklanır",
+    "Se guarda en este dispositivo",
+    "Salvo neste dispositivo",
+    "保存在此设备上",
+    "Disimpan di perangkat ini",
+    "На этом устройстве"
+  ],
+  "Save request": [
+    "Talebi kaydet",
+    "Guardar solicitud",
+    "Salvar pedido",
+    "保存请求",
+    "Simpan permintaan",
+    "Сохранить запрос"
+  ],
+  "New request": [
+    "Yeni talep",
+    "Nueva solicitud",
+    "Novo pedido",
+    "新请求",
+    "Permintaan baru",
+    "Новый запрос"
+  ],
+  "Date range": [
+    "Tarih aralığı",
+    "Intervalo de fechas",
+    "Período",
+    "日期范围",
+    "Rentang tanggal",
+    "Диапазон дат"
+  ],
+  "Oldest first": [
+    "Önce en eski",
+    "Más antiguos primero",
+    "Mais antigos primeiro",
+    "最早优先",
+    "Terlama dahulu",
+    "Сначала старые"
+  ],
+  "Clear filters": [
+    "Filtreleri temizle",
+    "Borrar filtros",
+    "Limpar filtros",
+    "清除筛选",
+    "Hapus filter",
+    "Сбросить фильтры"
+  ],
+  "Check again": [
+    "Tekrar kontrol et",
+    "Volver a comprobar",
+    "Verificar novamente",
+    "重新查询",
+    "Periksa lagi",
+    "Проверить снова"
+  ],
+  "Transaction not found on QMS yet.": [
+    "İşlem henüz QMS ağında bulunamadı.",
+    "QMS aún no muestra la transacción.",
+    "Transação ainda não encontrada na QMS.",
+    "QMS 暂未找到交易。",
+    "Transaksi belum ditemukan di QMS.",
+    "Транзакция пока не найдена в QMS."
+  ],
+  "Stop tracking here": [
+    "Bu ekranda takibi bırak",
+    "Dejar de seguir aquí",
+    "Parar de acompanhar aqui",
+    "停止在此跟踪",
+    "Berhenti melacak di sini",
+    "Не отслеживать здесь"
+  ],
+  "Stop tracking here? This does not cancel the transaction. Do not send it again.": [
+    "Bu ekranda takip bırakılsın mı? İşlem iptal olmaz. Tekrar gönderme.",
+    "¿Dejar de seguir aquí? No se cancela la transacción. No la reenvíes.",
+    "Parar de acompanhar aqui? A transação não será cancelada. Não reenvie.",
+    "停止在此跟踪？交易不会被取消。请勿重复发送。",
+    "Berhenti melacak? Transaksi tidak dibatalkan. Jangan kirim ulang.",
+    "Прекратить отслеживание? Транзакция не отменится. Не отправляйте повторно."
+  ],
   "Estimated share after transaction": [
     "İşlem sonrası tahmini pay",
     "Participación estimada tras la operación",

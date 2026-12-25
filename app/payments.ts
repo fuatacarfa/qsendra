@@ -178,7 +178,12 @@ export async function historyPage(account: string, cursor: string) {
 }
 export async function verify(t: Tx): Promise<Tx> {
   await check(t.from);
-  const r = await request("eth_getTransactionReceipt", [t.hash]);
+  let r = await request("eth_getTransactionReceipt", [t.hash]).catch((e) => {
+    if (!t.market || demo || Number(e?.code) === 4100) throw e;
+    return null;
+  });
+  if (!r && t.market && !demo && Date.now() - t.time > 15000)
+    r = (await lookupMarket(t.hash, t.from)).receipt;
   if (!r) return t;
   if (t.market) {
     if (
@@ -271,3 +276,31 @@ export function receipt(t: Tx, tr: (s: string) => string) {
 }
 
 export const demo = process.env.QSENDRA_DEMO === "1";
+
+// Read-only secondary lookup when the wallet cannot supply a receipt.
+export async function lookupMarket(hash: string, owner: string) {
+  if (demo || !/^0x[0-9a-f]{64}$/i.test(hash)) throw Error();
+  async function query(method: string, params: string[], id: number) {
+    const response = await fetch(rpc, {
+      method: "POST", credentials: "omit", redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = await response.json();
+    if (!response.ok || data.id !== id || data.error || !("result" in data)) throw Error();
+    return data.result;
+  }
+  const [network, receipt] = await Promise.all([
+    query("eth_chainId", [], 1), query("eth_getTransactionReceipt", [hash], 2),
+  ]);
+  if (network !== chain) throw Error();
+  if (receipt === null) {
+    const tx = await query("eth_getTransactionByHash", [hash], 3);
+    return { receipt: null, missing: tx === null };
+  }
+  if (receipt.transactionHash?.toLowerCase() !== hash.toLowerCase() ||
+      address(receipt.from) !== address(owner) || !receipt.blockHash ||
+      !["0x0", "0x1"].includes(receipt.status)) throw Error();
+  return { receipt, missing: false };
+}

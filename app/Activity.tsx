@@ -53,6 +53,9 @@ export default function Activity({
   compact: boolean;
 }) {
   const { tr, lang } = useLanguage();
+  const [since, fromDate] = useState("");
+  const [until, toDate] = useState("");
+  const [oldest, setOldest] = useState(false);
   const [status, setStatus] = useState("All");
   const [filter, setFilter] = useState("All"),
     [search, setSearch] = useState(""),
@@ -77,12 +80,16 @@ export default function Activity({
       (filter === "All" ||
         kind(t) === filter ||
         (filter === "Liquidity" && kind(t) === "Remove liquidity")) &&
+      (!since || t.time >= Date.parse(since)) &&
+      (!until || t.time < Date.parse(until) + day) &&
       (!days || Date.now() - t.time < days * 86400000) &&
-      [t.from, t.to, t.hash, tr(kind(t)), t.market?.first, t.market?.second]
+      [t.from, t.to, t.hash, tr(kind(t)), t.amount, t.market?.first ?? "tQMS",
+       ...contacts.filter(c => c.addr === t.from || c.addr === t.to).map(c => c.name), t.market?.first, t.market?.second]
         .join(" ")
         .toLowerCase()
         .includes(search.toLowerCase().trim()),
   );
+  if (!compact) list.sort((a,b) => oldest ? a.time - b.time : b.time - a.time);
   const start = Math.min(
     page * 8,
     Math.max(0, Math.floor((list.length - 1) / 8) * 8),
@@ -232,10 +239,28 @@ export default function Activity({
               days={days}
               choose={(d) => {
                 setDays(d);
+                fromDate("");
+                toDate("");
                 setPage(0);
               }}
             />
           </div>
+          <details className="historyRange">
+            <summary>{tr("Date range")} · UTC · {list.length}</summary>
+            <div>
+              <label>{tr("From")}<input type="date" max={until || undefined} value={since}
+                onChange={e => { fromDate(e.target.value); setDays(0); setPage(0); }} /></label>
+              <label>{tr("To")}<input type="date" min={since || undefined} value={until}
+                onChange={e => { toDate(e.target.value); setDays(0); setPage(0); }} /></label>
+              <label><input type="checkbox" checked={oldest} onChange={e => {
+                setOldest(e.target.checked); setPage(0);
+              }} /> {tr("Oldest first")}</label>
+              <button className="blue" onClick={() => {
+                fromDate(""); toDate(""); setOldest(false); setDays(0);
+                setSearch(""); setFilter("All"); setStatus("All"); setPage(0);
+              }}>{tr("Clear filters")}</button>
+            </div>
+          </details>
           <div className="row labels">
             <span>{tr("Type")}</span>
             <span>{tr("Address / Pair")}</span>

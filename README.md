@@ -1,4 +1,4 @@
-# Qsendra · 1.8.0
+# Qsendra · 1.9.0
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -132,6 +132,10 @@ To change your password, open the wallet menu, choose Qsendra Wallet and select 
 New and replacement passwords require at least 12 characters. Older encrypted wallets still open with their original passwords. When restoring the same address, confirm replacement to use the backup password on this device. Keep a separate verified backup before removing the browser copy. Device passkeys may also need removal in the OS credential manager.
 
 The language defaults to the browser language on first use. Select an injected wallet through EIP-6963 or open the site in MetaMask on a phone. Swap review warns above 3% price impact and requires a second checkbox above 10%. The simulation exercises the interface with sample assets and never requests external wallet access or reports analytics.
+
+## 1.9.0
+
+Receive saves up to 50 local requests per address. Invoice references, descriptions and due dates stay off payment links. PDFs are testnet requests only. Activity supports UTC date ranges, contact search and ordering. Missing swap receipts are checked against QMS RPC. Releasing a missing swap from the panel never cancels or resubmits it.
 
 ## 1.8.0
 
