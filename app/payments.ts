@@ -87,8 +87,25 @@ export function selectWallet(provider?: Injected) {
 export function injected(): Injected | undefined {
   return chosen ?? (window as any).ethereum;
 }
-export const request = (method: string, params: unknown[] = []) =>
-  internal ? internal(method, params) : injected()!.request({ method, params });
+export async function request(method: string, params: unknown[] = []) {
+  const wallet = injected();
+  if (!internal && !wallet) throw Error("Wallet changed. Reconnect to QMS Testnet.");
+  const operation = internal ? internal(method, params) : wallet!.request({ method, params });
+  // Only bound read requests. A signing prompt must never be retried on timeout.
+  if (!/^eth_(get|call$|accounts$|chainId$|estimateGas$|gasPrice$|blockNumber$)/.test(method))
+    return operation;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(Error("Unable to refresh. Try again.")), 12000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export async function connect() {
   const [selected] = await request("eth_requestAccounts");
   return address(selected);

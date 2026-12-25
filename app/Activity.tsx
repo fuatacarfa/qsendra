@@ -53,6 +53,7 @@ export default function Activity({
   compact: boolean;
 }) {
   const { tr, lang } = useLanguage();
+  const [status, setStatus] = useState("All");
   const [filter, setFilter] = useState("All"),
     [search, setSearch] = useState(""),
     [days, setDays] = useState(0),
@@ -72,6 +73,7 @@ export default function Activity({
   );
   const list = items.filter(
     (t) =>
+      (status === "All" || t.status === status) &&
       (filter === "All" ||
         kind(t) === filter ||
         (filter === "Liquidity" && kind(t) === "Remove liquidity")) &&
@@ -191,6 +193,14 @@ export default function Activity({
               })}
             </div>
           </section>
+          <div className="statusChoices" role="group" aria-label={tr("Status")}>
+            {["All", "Pending", "Confirmed", "Failed"].map((value) => (
+              <button key={value} type="button" aria-pressed={status === value}
+                onClick={() => { setStatus(value); setPage(0); }}>
+                {tr(value)}
+              </button>
+            ))}
+          </div>
           <div className="filters">
             <div className="tabs">
               {["All", "Sent", "Received", "Swap", "Liquidity"].map((x) => (

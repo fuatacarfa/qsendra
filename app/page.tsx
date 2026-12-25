@@ -288,11 +288,17 @@ function Dashboard({
         sessionStorage.removeItem("qs-active");
       } catch {}
   }, [blocked]);
+  const [syncError, setSyncError] = useState(false);
   const [uncertain, flag] = useState(false);
   const lock = useRef(false);
   const backdrop = useBackdrop(dismiss);
   function dismiss() {
     if (leaving) return;
+    if (busy && modal === "Connect wallet" && pairing.current) {
+      pairing.current.abort();
+      show("");
+      return;
+    }
     if (busy) {
       say("A wallet request is open. Finish or cancel it in your wallet.");
       return;
@@ -398,8 +404,9 @@ function Dashboard({
           local.length > saved.length ? local : saved,
         );
         const queue = rows.filter((t) => t.status === "Pending").slice(0, 6);
+        let incomplete = false;
         for (const t of queue) {
-          const verified = await verify(t).catch(() => t);
+          const verified = await verify(t).catch(() => { incomplete = true; return t; });
           if (!alive) return;
           if (verified.status !== "Pending")
             setLocal((prev) => {
@@ -410,7 +417,9 @@ function Dashboard({
               return updated;
             });
         }
+        if (alive) setSyncError(incomplete);
       } catch (e: any) {
+        if (alive) setSyncError(true);
         if (alive && Number(e?.code) === 4100) blockWallet(true);
         if (alive) setBalance("");
       } finally {
@@ -419,6 +428,7 @@ function Dashboard({
     }
     sync();
     const id = setInterval(sync, 12000);
+    window.addEventListener("online", sync);
     let older = false,
       fetching = false;
     function updateHistory() {
@@ -460,6 +470,7 @@ function Dashboard({
     return () => {
       alive = false;
       clearInterval(id);
+      window.removeEventListener("online", sync);
       clearInterval(polling);
       window.removeEventListener("focus", updateHistory);
     };
@@ -497,6 +508,10 @@ function Dashboard({
       ) {
         blockWallet(true);
         show("Access denied");
+        return;
+      }
+      if ([4900, 4901].includes(Number(e?.code))) {
+        say("Wallet changed. Reconnect to QMS Testnet.");
         return;
       }
       if (Number(e?.code) === -32002) {
@@ -611,23 +626,38 @@ function Dashboard({
     if (!wcId) return;
     const c = new AbortController();
     pairing.current = c;
+    const expiry = setTimeout(() => c.abort(), 120000);
+    let remote: (Injected & { end: () => void }) | undefined;
     try {
       const module =
         process.env.QSENDRA_DEMO === "1" ? null : await import("./pair");
       if (!module) return;
-      const w = await module.pair(wcId, displayUri, c.signal);
       if (c.signal.aborted) return;
-      selectWallet(w);
+      remote = await Promise.race([
+        module.pair(wcId, (uri) => {
+          if (!c.signal.aborted && /^wc:[a-f0-9]+@2[?]/i.test(uri)) displayUri(uri);
+        }, c.signal),
+        new Promise<never>((_, reject) => c.signal.addEventListener("abort",
+          () => reject(Error("Request cancelled.")), { once: true })),
+      ]);
+      if (c.signal.aborted) { remote.end(); return; }
+      selectWallet(remote);
       const chosen = await connect();
       await check(chosen);
       if (!c.signal.aborted) {
         show("");
         login(chosen);
+      } else {
+        remote.end();
+        if (injected() === remote) selectWallet(undefined);
       }
     } catch (e) {
-      selectWallet(undefined);
+      remote?.end();
+      if (remote && injected() === remote) selectWallet(undefined);
       if (!c.signal.aborted) throw e;
     } finally {
+      clearTimeout(expiry);
+      pairing.current = null;
       displayUri("");
     }
   }
@@ -1107,6 +1137,14 @@ function Dashboard({
         </article>
       )}
       <main>
+        {account && syncError && !blocked && (
+          <div className="syncNotice" role="status">
+            {tr("Unable to refresh. Try again.")}
+            <button className="blue" disabled={busy} onClick={() => refresh((x) => x + 1)}>
+              {tr("Refresh")}
+            </button>
+          </div>
+        )}
         {blocked && (
           <p role="alert">
             {tr(
@@ -1550,7 +1588,7 @@ function Dashboard({
           <button
             aria-label={tr("Close")}
             title={tr("Close")}
-            disabled={busy}
+            disabled={busy && !pairUri}
             onClick={dismiss}
           >
             <X />
@@ -1778,13 +1816,15 @@ function Dashboard({
               wcId &&
               (pairUri ? (
                 <div style={{ textAlign: "center" }}>
-                  <QRCodeSVG value={pairUri} marginSize={4} size={220} />
+                  <QRCodeSVG value={pairUri} marginSize={4} size={220} style={{ maxWidth: "100%", height: "auto" }} />
+                  <a className="outline" href={pairUri} rel="noreferrer">
+                    {tr("Connect wallet")} ↗
+                  </a>
                   <p>
                     <button
                       className="blue"
                       onClick={() =>
-                        navigator.clipboard
-                          .writeText(pairUri)
+                        (navigator.clipboard?.writeText(pairUri) ?? Promise.reject())
                           .catch(() => say("Please try again."))
                       }
                     >

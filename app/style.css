@@ -3098,3 +3098,20 @@ main:has(> .assetSheet) { padding-top: clamp(22px, 2.5vw, 36px); }
   text-underline-offset: 4px;
   text-decoration-color: #ffffff66;
 }
+
+.statusChoices, .syncNotice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.statusChoices button, .syncNotice button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 14px;
+}
+.statusChoices button[aria-pressed="true"] {
+  background: #234cbd;
+  color: white;
+}

@@ -22,6 +22,7 @@ jobs:
           curl -fsS --retry 20 --retry-connrefused "$APP_URL" -o /dev/null
           export CHROMIUM="$(command -v google-chrome)"
           node release17-test.cjs
+          node release172-test.cjs
           node impact-test.cjs
           node theme-test.cjs
           node layout-test.cjs

@@ -1,4 +1,4 @@
-# Qsendra · 1.7.1
+# Qsendra · 1.7.2
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -132,6 +132,10 @@ To change your password, open the wallet menu, choose Qsendra Wallet and select 
 New and replacement passwords require at least 12 characters. Older encrypted wallets still open with their original passwords. When restoring the same address, confirm replacement to use the backup password on this device. Keep a separate verified backup before removing the browser copy. Device passkeys may also need removal in the OS credential manager.
 
 The language defaults to the browser language on first use. Select an injected wallet through EIP-6963 or open the site in MetaMask on a phone. Swap review warns above 3% price impact and requires a second checkbox above 10%. The simulation exercises the interface with sample assets and never requests external wallet access or reports analytics.
+
+## 1.7.2
+
+Filter Activity by status. Read-only wallet requests time out after 12 seconds and balances refresh when connectivity returns. WalletConnect supports same-device links and cancellable QR pairing when configured.
 
 ## 1.7.1
 
