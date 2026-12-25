@@ -1,4 +1,44 @@
 {
+  "Estimated LP growth": [
+    "Tahmini LP getirisi",
+    "Rendimiento LP estimado",
+    "Retorno LP estimado",
+    "预计 LP 收益",
+    "Estimasi imbal hasil LP",
+    "Оценка доходности LP"
+  ],
+  "Annualized estimate. Direct transfers may affect returns.": [
+    "Yıllık tahmin. Havuza doğrudan transferler getiriyi etkileyebilir.",
+    "Estimación anualizada. Las transferencias directas pueden alterar el rendimiento.",
+    "Estimativa anualizada. Transferências diretas podem afetar o retorno.",
+    "年化估算。直接转账可能影响收益。",
+    "Estimasi tahunan. Transfer langsung dapat memengaruhi hasil.",
+    "Годовая оценка. Прямые переводы могут влиять на доходность."
+  ],
+  "Estimated fee effect": [
+    "Tahmini ücret katkısı",
+    "Aporte estimado de comisiones",
+    "Contribuição estimada das taxas",
+    "预估手续费贡献",
+    "Estimasi kontribusi biaya",
+    "Оценка вклада комиссий"
+  ],
+  "Closed position history": [
+    "Kapanmış pozisyon geçmişi",
+    "Historial de posiciones cerradas",
+    "Histórico de posições encerradas",
+    "已平仓记录",
+    "Riwayat posisi ditutup",
+    "История закрытых позиций"
+  ],
+  "Open share only. Direct transfers can affect estimates.": [
+    "Yalnızca kalan pay. Doğrudan transferler tahmini etkileyebilir.",
+    "Solo la parte abierta. Las transferencias directas pueden afectar la estimación.",
+    "Só a parte aberta. Transferências diretas podem afetar a estimativa.",
+    "仅剩余份额。直接转账可能影响估算。",
+    "Hanya bagian aktif. Transfer langsung dapat memengaruhi estimasi.",
+    "Только остаток позиции. Прямые переводы могут влиять на оценку."
+  ],
   "Average fee": ["Ortalama ücret","Comisión media","Taxa média","平均手续费","Biaya rata-rata","Средняя комиссия"],
   "Active": [
     "Ağ aktif",

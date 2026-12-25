@@ -5,90 +5,9 @@ import { allocation, dollars } from "./valuation";
 import { day, history, summarize } from "./portfolioMetrics";
 import type { Position } from "./qwap";
 import type { Tx } from "./payments";
-import { comparePool } from "./poolHistory";
-import { pools } from "./qwap";
-import { TokenIcon } from "./Markets";
+import PoolComparison from "./PoolComparison";
 
-function PoolComparison({
-  period,
-  positions,
-}: {
-  period: number;
-  positions: Position[];
-}) {
-  const { tr, lang } = useLanguage();
-  const [id, choose] = useState(positions[0]?.id || pools["USDT-tQMS"]);
-  const [result, show] = useState<Awaited<
-    ReturnType<typeof comparePool>
-  > | null>();
-  const [busy, wait] = useState(false);
-  const fmt = (n: number) =>
-    n.toLocaleString(lang, {
-      style: "percent",
-      maximumFractionDigits: 5,
-      signDisplay: "exceptZero",
-    });
-  return (
-    <details className="poolBenchmark">
-      <summary>{tr("Pool comparison")}</summary>
-      <small>{tr("Pool model only. Excludes your deposits and gas.")}</small>
-      <div className="insRow">
-        <select
-          aria-label={tr("Liquidity")}
-          value={id}
-          disabled={busy}
-          onChange={(e) => {
-            choose(e.target.value);
-            show(undefined);
-          }}
-        >
-          {Object.entries(pools).map(([pair, address]) => (
-            <option key={address} value={address}>
-              {pair.replace("-", " / ")}
-            </option>
-          ))}
-        </select>
-        <button
-          disabled={busy}
-          onClick={async () => {
-            wait(true);
-            show(undefined);
-            try {
-              show(await comparePool(id, period));
-            } catch {
-              show(null);
-            } finally {
-              wait(false);
-            }
-          }}
-        >
-          {busy ? tr("Please wait…") : tr("Compare")} · {period} {tr("days")}
-        </button>
-      </div>
-      <div role="status">
-        {result === null ? (
-          <small>{tr("Unavailable")}</small>
-        ) : (
-          result && (
-            <>
-              <div className="insRow">
-                {tr("Impermanent loss (excl. fees)")}
-                <b>{fmt(result.il)}</b>
-              </div>
-              <div className="insRow">
-                {tr("LP vs holding")}
-                <b>{fmt(result.vsHold)}</b>
-              </div>
-              <small>
-                QMS Testnet · #{result.start} → #{result.end}
-              </small>
-            </>
-          )
-        )}
-      </div>
-    </details>
-  );
-}
+import { TokenIcon } from "./Markets";
 
 function read(key: string) {
   try {
@@ -335,7 +254,9 @@ export default function Insights({
                               )}
                             </span>
                             <span className="dayTick">
-                              {new Date(d * day).getUTCDate().toLocaleString(lang)}
+                              {new Date(d * day)
+                                .getUTCDate()
+                                .toLocaleString(lang)}
                             </span>
                           </button>
                         );
@@ -483,6 +404,7 @@ export default function Insights({
                 <PoolComparison
                   key={period}
                   period={period}
+                  account={partial ? undefined : account}
                   positions={positions}
                 />
               )}

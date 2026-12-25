@@ -3638,3 +3638,4 @@ img.coinGlyph{clip-path:circle(49.8%);object-fit:cover;flex-shrink:0}
 .desk .tradeHead strong{font-size:14px}
 .desk .tradeHead .chainBadge{font-size:10px}
 }
+.qsPanel .poolBenchmark{margin:14px 0;font-size:14px}.qsPanel .poolBenchmark summary{cursor:pointer;color:var(--blue)}.qsPanel .poolBenchmark .insRow{margin:10px 0}.poolBenchmark .insRow b{overflow-wrap:anywhere;max-width:100%}

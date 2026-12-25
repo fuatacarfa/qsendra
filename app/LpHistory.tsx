@@ -54,7 +54,9 @@ export default function LpHistory({
         }
       }}
     >
-      <summary>{tr("LP history & P/L")}</summary>
+      <summary>
+        {tr(p.balance ? "LP history & P/L" : "Closed position history")}
+      </summary>
       {loading && <small role="status">{tr("Please wait…")}</small>}
       {result === null && (
         <small role="status">
@@ -79,6 +81,26 @@ export default function LpHistory({
             {demo ? tr("Simulation") : "QMS Testnet"} ·{" "}
             {tr("Estimated USD · Average cost · Gas excluded")}
           </small>
+          {result.model && (
+            <>
+              <div className="insRow">
+                {tr("Estimated fee effect")}
+                <b>{usd(result.model.fees)}</b>
+              </div>
+              <div className="insRow">
+                {tr("Impermanent loss (excl. fees)")}
+                <b>
+                  {result.model.il.toLocaleString(lang, {
+                    style: "percent",
+                    maximumFractionDigits: 4,
+                  })}
+                </b>
+              </div>
+              <small>
+                {tr("Open share only. Direct transfers can affect estimates.")}
+              </small>
+            </>
+          )}
           <div className="lpRecords">
             {[...result.moves].reverse().map((m) => (
               <div key={m.hash}>

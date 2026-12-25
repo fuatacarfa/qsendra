@@ -163,14 +163,39 @@ export async function personal(
   prices: Record<string, number>,
   signal: AbortSignal,
 ) {
-  const current = value(
-    p.pair,
-    p.pair.map((s, i) =>
-      formatUnits((p.ratio[i] * p.balance) / p.total, decimals(s)),
-    ),
-    prices,
-  );
-  if (demo) return ledger((globalThis as any).simLP[p.id], p.balance, current);
+  if (p.balance === BigInt(0)) {
+    if (!Object.values(pools).includes(p.id)) throw Error();
+  }
+  const current =
+    p.balance === BigInt(0)
+      ? 0
+      : value(
+          p.pair,
+          p.pair.map((s, i) =>
+            formatUnits((p.ratio[i] * p.balance) / p.total, decimals(s)),
+          ),
+          prices,
+        );
+  function finish(moves: Move[]) {
+    const result = ledger(moves, p.balance, current);
+    const [x, y] = p.pair.map((s, i) =>
+      Number(formatUnits(p.ratio[i], decimals(s))),
+    );
+    return {
+      ...result,
+      model: demo
+        ? null
+        : attribution(
+            moves,
+            current,
+            x,
+            y,
+            prices[p.pair[0]],
+            prices[p.pair[1]],
+          ),
+    };
+  }
+  if (demo) return finish((globalThis as any).simLP[p.id]);
   if (
     !Object.values(pools).includes(p.id) ||
     !/^0x[0-9a-f]{40}$/i.test(owner) ||
@@ -212,5 +237,52 @@ export async function personal(
     "latest",
   ]);
   if (BigInt(raw) !== p.balance) throw Error();
-  return ledger(moves, p.balance, current);
+  return finish(moves);
+}
+
+// Fractional withdrawals retire the same fraction of every remaining lot.
+// Reprice each deposit along its fee-free constant-product curve.
+export function attribution(
+  moves: Move[],
+  current: number,
+  x: number,
+  y: number,
+  px: number,
+  py: number,
+) {
+  if (![current, x, y, px, py].every((n) => Number.isFinite(n) && n > 0))
+    return null;
+  let held = BigInt(0),
+    hold = 0,
+    noFee = 0,
+    curve = 0;
+  for (const m of moves) {
+    if (m.add) {
+      const [a, b] = m.amounts.map(Number);
+      if (!(a > 0 && b > 0)) return null;
+      hold += a / x + b / y;
+      const scale = Math.sqrt((a * b) / (x * y));
+      curve += 2 * scale;
+      noFee += scale * (x * px + y * py);
+      held += m.units;
+    } else {
+      if (m.units > held || held <= BigInt(0)) return null;
+      const left = Number(held - m.units) / Number(held);
+      hold *= left;
+      curve *= left;
+      noFee *= left;
+      held -= m.units;
+    }
+  }
+  const il = curve / hold - 1,
+    fees = current - noFee;
+  if (
+    !held ||
+    !Number.isFinite(il) ||
+    !Number.isFinite(fees) ||
+    il > 1e-9 ||
+    fees < -1e-9 * current
+  )
+    return null;
+  return { il: Math.min(0, il), fees: Math.max(0, fees) };
 }

@@ -28,7 +28,7 @@ async function snapshot(to: string, block: string): Promise<Snapshot> {
     BigInt(supply),
   ];
 }
-export async function comparePool(to: string, days: number) {
+async function measure(to: string, days: number) {
   if (!Object.values(pools).includes(to) || ![7, 30].includes(days))
     throw Error();
   const [network, head] = await Promise.all([
@@ -72,5 +72,56 @@ export async function comparePool(to: string, days: number) {
     snapshot(to, block),
     snapshot(to, head.number),
   ]);
-  return { ...benchmark(before, after), start: h, end: Number(head.number) };
+  const comparison = benchmark(before, after);
+  return {
+    ...comparison,
+    days,
+    start: h,
+    end: Number(head.number),
+    rates: annualize(before, after, end - Number(old.timestamp)),
+  };
+}
+
+// Net change of geometric liquidity per LP. Neutral to proportional mint/burn
+// and constant-product price moves. Donations and dilution can affect it.
+export function annualize(before: Snapshot, after: Snapshot, seconds: number) {
+  if (
+    !Number.isSafeInteger(seconds) ||
+    seconds < 604800 ||
+    seconds > 2592300 ||
+    [...before, ...after].some((v) => v <= BigInt(0))
+  )
+    return null;
+  const [a, b, s] = before.map(Number),
+    [x, y, t] = after.map(Number);
+  const growth = Math.sqrt((x / a) * (y / b)) * (s / t) - 1;
+  const periods = 31536000 / seconds;
+  const apy = Math.expm1(Math.log1p(growth) * periods);
+  if (!Number.isFinite(apy) || growth < -1e-12 || apy > 100) return null;
+  return {
+    growth: Math.max(0, growth),
+    apr: Math.max(0, growth * periods),
+    apy: Math.max(0, apy),
+  };
+}
+type Measurement = Awaited<ReturnType<typeof measure>>;
+const cache = new Map<string, { at: number; value: Measurement }>();
+async function readWindow(to: string, days: number) {
+  const key = to + days,
+    hit = cache.get(key);
+  if (hit && Date.now() - hit.at >= 0 && Date.now() - hit.at < 60000)
+    return hit.value;
+  const value = await measure(to, days);
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
+export async function comparePool(to: string, days: number) {
+  if (days === 30) {
+    try {
+      return await readWindow(to, 30);
+    } catch {
+      return readWindow(to, 7);
+    }
+  }
+  return readWindow(to, days);
 }

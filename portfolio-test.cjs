@@ -140,3 +140,52 @@ assert.throws(()=>ledger([sale],5n,10));
 assert.throws(()=>ledger([sale,...deposits],15n,200));
 assert.throws(()=>ledger([...deposits,deposits[0]],30n,200));
 console.log("Average cost, partial withdrawal and incomplete LP records passed");
+const { annualize } = load("app/poolHistory.ts");
+const week=7*86400;
+assert.equal(annualize(baseline,[200n,200n,20n],week).apy,0);
+assert.equal(annualize(baseline,[200n,50n,10n],week).apy,0);
+for(const days of [7,30]){
+const stats=annualize(baseline,[101n,101n,10n],days*86400);
+assert(Math.abs(stats.apy-(1.01**(365/days)-1))<1e-10);
+}
+assert.equal(annualize(baseline,baseline,week-1),null);
+assert.equal(annualize(baseline,[99n,99n,10n],week),null);
+const {attribution}=load("app/lpLedger.ts");
+const lot={...deposits[0],amounts:["10","10"]};
+const model=attribution([lot,sale],13,200,50,1,1);
+assert(Math.abs(model.il+0.2)<1e-10);
+assert.equal(model.fees,0.5);
+assert.equal(ledger([lot,{...sale,units:10n}],0n,0).realized,-10);
+console.log("Annualization, proportional exits and closed LP passed");
+async function windowCheck(){
+ const {comparePool}=load("app/poolHistory.ts"),{pools}=load("app/qwap.ts");
+ const now=Math.floor(Date.now()/1000),original=global.fetch;
+ let ready=false;
+ const word=n=>n.toString(16).padStart(64,"0");
+ global.fetch=async (url,options)=>{
+ let result;
+ if(!options.body){
+ const monthly=now-Number(new URL(url).searchParams.get("timestamp"))===30*86400;
+ result={blockNumber:monthly?(ready?1:0):2};
+ }else{
+ const {method,params}=JSON.parse(options.body);
+ if(method==="eth_chainId")result="0x4c18";
+ else if(method==="eth_getBlockByNumber"){
+ const n=params[0]==="latest"?3:Number(params[0]);
+ result={number:"0x"+n,timestamp:now-[0,30,7,0][n]*86400};
+ }else{
+ assert.equal(method,"eth_call");
+ result="0x"+(params[0].data==="0x18160ddd"?word(10):word(100)+word(100)+word(0));
+ }
+ }
+ return {ok:true,status:200,json:async()=>({id:191,result})}
+ };
+ try{
+ const read=()=>comparePool(pools["USDT-tQMS"],30);
+ assert.equal((await read()).days,7);
+ ready=true;
+ assert.equal((await read()).days,30);
+ console.log("Automatic 7 to 30 day transition passed");
+ }finally{global.fetch=original}
+}
+windowCheck().catch(e=>{console.error(e);process.exitCode=1});
