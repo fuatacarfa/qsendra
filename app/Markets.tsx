@@ -241,6 +241,15 @@ export default function Markets({
       if (!accept || (needsImpactConsent && !highAccepted)) return;
       await check(account);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
+      if (!pool && !wrapping && !quote.approval) {
+        const fresh = await plan(account, pair, values[0], false, bps);
+        if (fresh.approval || fresh.output !== quote.output ||
+            fresh.route !== quote.route || fresh.impact !== quote.impact) {
+          clear();
+          say("Quote changed. Review again.");
+          return;
+        }
+      }
       await request("eth_estimateGas", [quote.tx]);
       const ticket = demo ? undefined : await prepare(quote.tx);
       if (quote.end <= Date.now() / 1000 + 15) throw Error();
@@ -551,7 +560,16 @@ export default function Markets({
           {quote && (
             <>
               <p>
-                {tr("Network fee")} ≈ {quote.fee} tQMS
+                {tr(quote.approval ? "Approval fee only" : "Network fee")} ≈ {quote.fee} tQMS
+                {!hidden && "projection" in quote && quote.projection && (
+                  <span className="lpEstimate">
+                    <small>{tr("Estimated share after transaction")}</small>
+                    <strong>{quote.projection.share.toLocaleString(lang, {
+                      style: "percent", maximumSignificantDigits: 5,
+                    })}</strong>
+                    <span>≈ +{formatUnits(quote.projection.minted, 18)} LP</span>
+                  </span>
+                )}
                 <br />
                 {!pool && (
                   <>
@@ -578,7 +596,7 @@ export default function Markets({
                     " " +
                     (quote.approval === pair[0] ? values[0] : quote.output) +
                     " " +
-                    quote.approval
+                    quote.approval + " · Min. " + quote.minimum
                   : "Min. " + quote.minimum}
               </p>
               {(unknownImpact || impact > 0.03) && (

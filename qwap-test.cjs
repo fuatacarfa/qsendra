@@ -28,6 +28,7 @@ global.window = {
       if (d === "0xf215bff5")
         return enc("address", "0x9AA510295aC664A3d5A3182a3eFe959DE2B12c34");
       if (d === "0xe6a43905") return enc("address", pair.shift());
+      if (d === "0x18160ddd") return enc("uint256", 2n ** 90n);
       if (d === "0x0902f1ac")
         return codec.encode(
           ["uint112", "uint112", "uint32"],
@@ -49,7 +50,11 @@ global.window = {
           const direct = poolFor(a, b);
           if (l && !direct) continue;
           pair = direct ? [direct] : [poolFor(a, "tQMS"), poolFor("tQMS", b)];
-          const { tx } = await plan(acc, [a, b], "0.01", l);
+          const { tx, projection } = await plan(acc, [a, b], "0.01", l);
+          if (l) {
+            assert(projection.minted > 0n);
+            assert(projection.share > 0 && projection.share <= 1);
+          }
           if (a !== b && mod.exports.tokens[a] === mod.exports.tokens[b]) {
             assert.equal(tx.to, mod.exports.tokens.WQMS);
             assert.equal(

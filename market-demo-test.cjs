@@ -24,6 +24,11 @@ const { chromium } = require("playwright"),
     const click = (s) => p.locator(s).first().click();
     const submit = async (approval = false) => {
       await click(".desk .primary");
+      if (approval) {
+        await p.waitForSelector(".desk .lpEstimate");
+        assert.match(await p.innerText(".desk"), /Approval fee only/);
+        assert.match(await p.innerText(".desk"), /Min\. /);
+      }
       await p.check(".desk .consent input");
       await click(".desk .primary");
       if (approval) {
@@ -140,7 +145,18 @@ const { chromium } = require("playwright"),
         .locator(".positionList article")
         .screenshot({ path: "/tmp/lp-mobile.png" });
     }
+    await p.selectOption(".lpSettings select", "100");
+    await p.fill(".lpSettings input", "37");
+    await click(".lpSettings button");
+    await p.waitForSelector(".reviewing .lpEstimate");
+    assert.match(await p.innerText(".reviewing"), /Slippage 1%/);
+    assert.match(await p.innerText(".reviewing"), /Approval fee only/);
+    assert.doesNotMatch(await p.innerText(".reviewing .lpEstimate strong"), /^0%$/);
+    await click(".portfolioBack");
+    await p.selectOption(".lpSettings select", "50");
     await click(".assetChoices button:last-child");
+    await p.waitForSelector(".reviewing .lpEstimate");
+    assert.equal(await p.innerText(".reviewing .lpEstimate strong"), "0%");
     const back = await p.locator(".portfolioBack").boundingBox();
     const approve = await p.locator(".assetSheet .primary").boundingBox();
     assert(back.y - approve.y - approve.height >= 15);

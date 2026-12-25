@@ -3115,3 +3115,19 @@ main:has(> .assetSheet) { padding-top: clamp(22px, 2.5vw, 36px); }
   background: #234cbd;
   color: white;
 }
+
+.lpEstimate, .lpSettings {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  margin-block: 14px;
+  background: color-mix(in srgb, var(--blue) 7%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.lpEstimate strong { font-size: 20px; font-variant-numeric: tabular-nums }
+.lpSettings label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px }
+.lpSettings select { min-height: 44px; padding: 0 12px; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 12px }
+.lpSettings input[type=range] { width: 100%; min-height: 44px; accent-color: var(--blue) }
+.lpSettings button { min-height: 44px; justify-content: center }

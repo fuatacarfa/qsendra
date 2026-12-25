@@ -47,6 +47,8 @@ export default function Portfolio({
     [busy, setBusy] = useState(false),
     [message, msg] = useState(""),
     [pending, track] = useState("");
+  const [bps, setBps] = useState(50);
+  const [percent, setPercent] = useState(50);
   const [review, set] = useState<{
     p: Position;
     n: bigint;
@@ -113,7 +115,7 @@ export default function Portfolio({
     msg("");
     try {
       const n = (p.balance * BigInt(percent)) / BigInt(100);
-      set({ p, n, q: await withdrawal(account, p.pair.join("-"), n, 50) });
+      set({ p, n, q: await withdrawal(account, p.pair.join("-"), n, bps) });
     } catch (e) {
       error(e);
     } finally {
@@ -277,6 +279,8 @@ export default function Portfolio({
                           return;
                         }
                         msg("");
+                        setPercent(50);
+                        setBps(50);
                         expand(!hidden && expanded === p.id ? "" : p.id);
                       }}
                     >
@@ -285,12 +289,31 @@ export default function Portfolio({
                   </div>
                   {!hidden && expanded === p.id && (
                     <>
+                      <div className="lpSettings">
+                        <label>{tr("Slippage")}
+                          <select value={bps} disabled={busy || !!pending || blocked}
+                            onChange={(e) => setBps(Number(e.target.value))}>
+                            {[10, 50, 100].map((v) => <option key={v} value={v}>
+                              {(v / 100).toLocaleString(lang)}%
+                            </option>)}
+                          </select>
+                        </label>
+                        <label>{tr("Withdrawal amount")} · {percent}%
+                          <input type="range" min="1" max="100" value={percent}
+                            disabled={busy || blocked || !!pending}
+                            onChange={(e) => setPercent(Number(e.target.value))} />
+                        </label>
+                        <button className="outline" disabled={busy || blocked || !!pending}
+                          onClick={() => preview(p, percent)}>
+                          {tr("Review details")} · {percent}%
+                        </button>
+                      </div>
                       <div className="assetChoices">
                         {[25, 50, 75, 100].map((x) => (
                           <button
                             key={x}
                             disabled={busy || blocked || !!pending}
-                            onClick={() => preview(p, x)}
+                            onClick={() => { setPercent(x); void preview(p, x); }}
                           >
                             {x === 100 ? "MAX" : x + "%"}
                           </button>
@@ -338,10 +361,17 @@ export default function Portfolio({
                 </small>
               </article>
             ))}
-            <p>Qwap · {tr("Slippage")} 0.5%</p>
+            <div className="lpEstimate">
+              <small>{tr("Estimated share after transaction")}</small>
+              <strong>{hidden ? "••••" : review.q.share.toLocaleString(lang, {
+                style: "percent", maximumSignificantDigits: 5,
+              })}</strong>
+              <span>{tr("Remaining LP")} · {fmt(review.q.remaining, "tQMS")}</span>
+            </div>
+            <p>Qwap · {tr("Slippage")} {(review.q.bps / 100).toLocaleString(lang)}%</p>
             <small>{router}</small>
             <p>
-              {tr("Network fee")} ≈ {review.q.fee} tQMS
+              {tr(review.q.approval ? "Approval fee only" : "Network fee")} ≈ {review.q.fee} tQMS
             </p>
             <button
               className="primary"

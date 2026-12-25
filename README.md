@@ -1,4 +1,4 @@
-# Qsendra · 1.7.2
+# Qsendra · 1.8.0
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -132,6 +132,10 @@ To change your password, open the wallet menu, choose Qsendra Wallet and select 
 New and replacement passwords require at least 12 characters. Older encrypted wallets still open with their original passwords. When restoring the same address, confirm replacement to use the backup password on this device. Keep a separate verified backup before removing the browser copy. Device passkeys may also need removal in the OS credential manager.
 
 The language defaults to the browser language on first use. Select an injected wallet through EIP-6963 or open the site in MetaMask on a phone. Swap review warns above 3% price impact and requires a second checkbox above 10%. The simulation exercises the interface with sample assets and never requests external wallet access or reports analytics.
+
+## 1.8.0
+
+Swap reviews show minimum output even before approval and recheck price impact before submission. Liquidity reviews estimate LP units and pool share after deposits and withdrawals. Choose withdrawal slippage in Portfolio. Network fees apply to the current step only.
 
 ## 1.7.2
 

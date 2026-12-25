@@ -13,7 +13,7 @@ const assert = require("node:assert/strict"),
     await p.route("https://testnet.qmsscan.io/**", (r) =>
       r.fulfill({ json: { items: [] } }),
     );
-    let sent = [],
+    let changed = false, sent = [],
       receipt = 0;
     await p.exposeFunction("ro", async ({ method, params }) => {
       if (["eth_accounts", "eth_requestAccounts"].includes(method))
@@ -39,6 +39,7 @@ const assert = require("node:assert/strict"),
         return enc("address", "0x9AA510295aC664A3d5A3182a3eFe959DE2B12c34");
       if (d === "0xe6a43905")
         return enc("address", "0x9e8529d158E1FcCF8fb4187C1c732E7aAF01Ae98");
+      if (d === "0x18160ddd") return enc("uint256", 100000000);
       if (d === "0x0902f1ac")
         return AbiCoder.defaultAbiCoder().encode(
           ["uint112", "uint112", "uint32"],
@@ -48,7 +49,7 @@ const assert = require("node:assert/strict"),
       if (d === "0xd06ca61f") {
         const n = BigInt("0x" + data.slice(10, 74));
         if (n === 10n ** 18n) await new Promise((r) => setTimeout(r, 900));
-        return enc("uint256[]", [n, n / 2000000000000n]);
+        return enc("uint256[]", [n, n / 2000000000000n - (changed ? 1n : 0n)]);
       }
       throw Error(d);
     });
@@ -80,7 +81,7 @@ const assert = require("node:assert/strict"),
     assert.equal(await input.inputValue(), "9.99965");
     await p.locator(".desk .tabs button").last().click();
     await p.click('.assetFunds [data-percent="100"]');
-    await p.waitForTimeout(600);
+    await p.waitForFunction(() => document.querySelectorAll(".desk input")[1].value === "2.0");
     assert.equal(await input.inputValue(), "4.0");
     assert.equal(await out.inputValue(), "2.0");
 
@@ -97,6 +98,16 @@ const assert = require("node:assert/strict"),
       });
       assert(await p.isVisible(".desk"));
       assert.equal(sent.length, i);
+      if (i === 2) {
+        changed = true;
+        await p.check(".desk .consent input");
+        await p.click(".desk .primary");
+        await p.waitForSelector(".desk [role=status]:has-text('Fiyat değişti')");
+        assert.equal(sent.length, i);
+        changed = false;
+        await p.click(".desk .primary");
+        await p.waitForSelector(".desk .consent");
+      }
       await p.check(".desk .consent input");
       await p.click(".desk .primary");
       if (i === 0)

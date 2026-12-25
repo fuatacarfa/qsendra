@@ -1,4 +1,44 @@
 {
+  "Estimated share after transaction": [
+    "İşlem sonrası tahmini pay",
+    "Participación estimada tras la operación",
+    "Participação estimada após a operação",
+    "交易后预计份额",
+    "Estimasi porsi setelah transaksi",
+    "Ожидаемая доля после операции"
+  ],
+  "Remaining LP": [
+    "Kalan LP",
+    "LP restante",
+    "LP restante",
+    "剩余 LP",
+    "Sisa LP",
+    "Остаток LP"
+  ],
+  "Approval fee only": [
+    "Yalnızca onay ücreti",
+    "Solo comisión de aprobación",
+    "Apenas taxa de aprovação",
+    "仅授权费",
+    "Hanya biaya persetujuan",
+    "Только комиссия за одобрение"
+  ],
+  "Quote changed. Review again.": [
+    "Fiyat değişti. Tekrar incele.",
+    "El precio cambió. Revisa de nuevo.",
+    "O preço mudou. Revise novamente.",
+    "报价已变动，请重新确认。",
+    "Harga berubah. Periksa kembali.",
+    "Цена изменилась. Проверьте ещё раз."
+  ],
+  "Withdrawal amount": [
+    "Çekim oranı",
+    "Porcentaje de retiro",
+    "Percentual de saque",
+    "提取比例",
+    "Persentase penarikan",
+    "Доля вывода"
+  ],
   "Copy": [
     "Kopyala",
     "Copiar",
