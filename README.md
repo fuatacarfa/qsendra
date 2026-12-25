@@ -1,4 +1,4 @@
-# Qsendra · 1.9.6
+# Qsendra · 1.9.7
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,24 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.7 · Transaction checks, receipts and Qwap permissions
+
+Scan the QR in a non-demo PDF or open [Verify transaction](https://qsendra.vercel.app/verify). Qsendra compares the transaction and receipt returned by the QMS Testnet RPC. Check the recipient, network, amount and status yourself. For token swaps, compare the events in the explorer. The QR identifies a transaction. It cannot authenticate the rest of a PDF.
+
+In Portfolio, expand **Qwap → Spending permissions** and refresh to inspect the supported tokens and LP pairs. Revoking requests a wallet signature for a zero allowance to the Qwap router. A network fee applies. Refresh after confirmation. Other spenders and custom tokens are outside this view.
+
+| Verify a transaction | Review a swap | Track confirmation |
+| --- | --- | --- |
+| ![Mobile transaction verification](docs/verify.webp) | ![Swap review and duplicate warning](docs/review.webp) | ![Confirmation progress](docs/confirmation.webp) |
+
+These screenshots use test fixtures. [View the permission panel](docs/permissions.webp).
+
+- Pending transactions show elapsed time. A typical wait uses the median of at least three recent local observations of the same operation. Wallet, polling and network delays can affect the result.
+- Activity measures success within loaded history. The public analytics view covers confirmed transactions only. UTC comparisons include the partial current day. Network samples cover the current page session.
+- Payment requests support manual payment marks on this device. Confirm incoming transfers independently. CSV separates quoted and settled quantities when available.
+- Share a receipt using the system share sheet. Devices without file sharing can share the verification link. Simulation receipts remain offline.
+- Browser checks cover connection recovery, mobile QR codes, swap and liquidity flows, receipt generation and allowance revocation with test wallets.
 
 ## 1.9.6 · Swap review and receipts
 

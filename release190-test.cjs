@@ -15,7 +15,9 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
     await box.locator("input[type=date]").fill("2027-01-15");
     await box.getByText("Talebi kaydet").click();
     await box.getByText("Yeni talep").click();
-    await box.locator(".billRow button").first().click();
+    await box.locator(".billRow .qsBadge").click();
+    assert.equal(await box.locator(".billRow .qsBadge").getAttribute("aria-pressed"),"true");
+    await box.locator(".billRow button").nth(1).click();
     assert.equal(await p.inputValue("dialog[open] input[inputmode=decimal]"),"1.25");
     assert.equal(await box.locator("input").first().inputValue(),"Tasarım · Aralık");
     const [file] = await Promise.all([p.waitForEvent("download"),box.locator("button.outline").first().click()]);
@@ -66,10 +68,10 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
         // Automatic receipt recovery can remove the row before another click.
         await p.waitForFunction(a=>JSON.parse(localStorage.getItem("qs-tx-"+a)).some(t=>t.status==="Confirmed"),account);
       } else {
-        p.once("dialog",d=>d.accept());
         await p.locator(".queuePanel [role=status] button").click();
+        await p.click(".decision .primary");
       }
-      await p.waitForFunction(()=>document.querySelector(".queueToggle").textContent.includes("(0)"));
+      await p.waitForFunction(()=>document.querySelector(".queueToggle b")?.dataset.count==="0"||!document.querySelector(".queueToggle b"));
       assert.equal(await p.evaluate(()=>window.writes),0);
       assert.equal(await p.evaluate(a=>sessionStorage.getItem("qs-market-pending-"+a),account),null);
     }
