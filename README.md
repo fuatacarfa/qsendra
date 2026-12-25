@@ -1,4 +1,4 @@
-# Qsendra · 1.9.9
+# Qsendra · 1.9.10
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,22 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.10 · Two signatures, one liquidity flow
+
+**A token approval is permission, not a deposit.** For a first tQMS/USDT deposit, keep the liquidity panel open. After the permission confirms, Qsendra checks the allowance, pool quote and network again. When the route, amounts and minimums are unchanged, the wallet prompts separately for the deposit. A closed panel, hidden app at handoff, expired two-minute continuation or changed quote requires manual review. Another token may require its own permission. Each signature is optional and may incur a separate testnet fee. Rejecting the deposit leaves the confirmed permission in place. Manage it in Wallet → Qwap → Spending permissions.
+
+- Wallet review separates amounts, minimum received, spender or destination contract, and the maximum network fee. The local signer checks the transaction again before signing.
+- The notification bell shows up to 20 recent items for this account. Read markers live only in memory. The minimized progress indicator replaces duplicate trade banners. Receipts remain in Activity.
+- Analytics shows confirmed amounts from supported pool events. Approval values are spending limits. Missing event data displays a dash. Transfer totals still count native transfers only.
+- Network status and transaction lookups can fall back to the chain-checked QMS explorer RPC after transport outages. Signing and broadcasting are never retried through this fallback.
+- The offline demo shares the review card, activity view and notification center. It simulates confirmations locally, without contacting a wallet or network.
+
+| Simulated review | Notifications |
+| --- | --- |
+| ![Separate amount and minimum received](docs/wallet1910.webp) | ![Recent activity in the offline demo](docs/notices1910.webp) |
+
+[Liquidity after permission](docs/deposit1910.webp) · [Analytics with testnet receipt amounts](docs/amounts1910.webp)
 
 ## 1.9.9 · Portfolio stability and spending permissions
 
