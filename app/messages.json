@@ -2758,5 +2758,13 @@
     "找不到之前的兑换，但仍可能得到确认。两笔兑换都可能执行。继续吗？",
     "Pertukaran sebelumnya tidak ditemukan tetapi masih bisa dikonfirmasi. Keduanya mungkin terlaksana. Lanjutkan?",
     "Предыдущий обмен не найден, но ещё может подтвердиться. Могут пройти оба обмена. Продолжить?"
+  ],
+  "I accept the risk of a duplicate swap.": [
+    "İki takasın da gerçekleşme riskini kabul ediyorum.",
+    "Acepto el riesgo de duplicar el intercambio.",
+    "Aceito o risco de uma troca duplicada.",
+    "我接受重复兑换的风险。",
+    "Saya menerima risiko pertukaran ganda.",
+    "Я принимаю риск двойного обмена."
   ]
 }

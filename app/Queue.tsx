@@ -190,6 +190,11 @@ export default function Queue({
           }}
         >
           <summary>
+            {!account && (
+              <span className="modeTabs">
+                <strong>QMS Testnet</strong>
+              </span>
+            )}
             <i />
             {tr(status)}
             <ChevronDown size={14} />

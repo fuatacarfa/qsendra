@@ -6,7 +6,10 @@ import { demo, type Tx, explorer } from "./payments";
 async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
-  const title = tr(demo ? "Simulated receipt" : "Testnet transfer receipt");
+  const title = t.market
+    ? (demo ? tr("Simulated receipt") + " / " : "QMS Testnet / ") +
+      tr(t.market.kind)
+    : tr(demo ? "Simulated receipt" : "Testnet transfer receipt");
   doc.setTitle("Qsendra | " + title);
   const p = doc.addPage([595, 780]);
   let local;
@@ -59,7 +62,27 @@ async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
   text("QMS TESTNET   /   19480", 716, 10, numeric, soft, 431);
   line(685);
   text(lang === "en" ? title.toUpperCase() : title, 642, 12, bold, blue);
-  text(t.amount + " tQMS", 585, 38, numeric);
+  if (t.market) {
+    text(
+      t.amount +
+        " " +
+        t.market.first +
+        (t.market.kind === "Swap" ? "  ->  " : "  +  ") +
+        t.market.quote +
+        " " +
+        t.market.second,
+      603,
+      26,
+      numeric,
+    );
+    text(
+      t.market.actual ? "Settled amounts" : "Quoted amounts",
+      578,
+      12,
+      bold,
+      blue,
+    );
+  } else text(t.amount + " tQMS", 585, 38, numeric);
   text(
     demo
       ? "SIMULATION ONLY   /   No funds moved"
@@ -110,11 +133,16 @@ async function pdf(t: Tx, lang: string, tr: (s: string) => string) {
 export default function Receipt({ t }: { t: Tx }) {
   const { tr, lang } = useLanguage();
   const [url, set] = useState("");
-  const { hash, time, amount, from, to, fee } = t;
+  const { hash, time, amount, from, to, fee, market } = t;
   useEffect(() => {
     let active = true,
       link = "";
-    pdf({ hash, time, amount, from, to, fee, status: "Confirmed" }, lang, tr)
+    set("");
+    pdf(
+      { hash, time, amount, from, to, fee, market, status: "Confirmed" },
+      lang,
+      tr,
+    )
       .then((v) => {
         if (active) {
           link = v;
@@ -128,7 +156,20 @@ export default function Receipt({ t }: { t: Tx }) {
       active = false;
       if (link) URL.revokeObjectURL(link);
     };
-  }, [hash, time, amount, from, to, fee, lang]);
+  }, [
+    hash,
+    time,
+    amount,
+    from,
+    to,
+    fee,
+    lang,
+    market?.kind,
+    market?.first,
+    market?.second,
+    market?.actual,
+    market?.quote,
+  ]);
   if (url === "error")
     return <p role="alert">{tr("PDF unavailable. Copy the receipt below.")}</p>;
   return url ? (

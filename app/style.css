@@ -3312,3 +3312,27 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .app .txControls{align-items:stretch}
 .app .txControls button{height:auto;margin:0;font-size:13px;padding:9px 6px;line-height:1.35;min-width:0}
 .app .txControls button:first-child:not(:last-child){flex:1.24}
+
+/* Guest navigation and payment actions */
+.guestHome>main{padding-top:0}
+.guestHome>.queueBar{margin:14px 0 18px}
+.queueBar .statusDock{padding:3px;border-radius:17px;border-color:color-mix(in srgb,var(--ink) 10%,transparent);background:color-mix(in srgb,var(--ink) 3%,var(--bg));box-shadow:none}
+.queueBar .networkState summary,.queueBar .queueToggle{min-height:40px;border-radius:13px;font-size:13px;gap:8px;padding-inline:13px}
+.queueBar .networkState summary{font-weight:680}
+.queueBar .networkState summary i{background:var(--dot,#8493a7);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#8493a7) 15%,transparent)}
+.queueBar .modeTabs{padding:0 13px 0 0;border-radius:0;background:none;border-right:1px solid var(--line);margin-right:4px}
+.queueBar .modeTabs strong{font-size:12px;letter-spacing:.01em}
+.queueBar .networkState summary svg{width:15px}
+.queueBar .networkInfo{padding:18px;gap:12px;border-radius:19px}
+.app .desk .asset .assetValue{margin:7px 0 10px;gap:10px}
+.app .desk .assetValue input{padding:6px 10px;line-height:1.2;min-height:46px;border-radius:12px}
+.app .desk .assetValue input:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue) 55%,transparent);background:color-mix(in srgb,var(--blue) 5%,transparent);outline:0}
+.desk .swapRisk{font-size:13px;line-height:1.55;background:color-mix(in srgb,#ed991c 10%,var(--bg));border:1px solid #ed991c50;padding:14px;border-radius:16px;margin:14px 0}
+.desk .swapRisk p{margin:0 0 6px}
+.desk .swapRisk a{display:inline-block;margin-right:10px;color:var(--blue);text-decoration:underline}
+.desk .swapRisk .consent{margin-bottom:0;align-items:flex-start}
+.app .receiptReady{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,#149873 6%,var(--bg));margin:0 0 20px;font-size:14px}
+.receiptReady>svg{color:#149873}
+.app .receiptReady .primary{width:auto;margin-left:auto;font-size:14px;padding:10px 16px;min-height:44px}
+.app .receiptReady button:last-child{padding:8px}
+@media(max-width:590px){.app .receiptReady .primary{width:100%;order:2}.receiptReady button:last-child{margin-left:auto}.guestHome>.queueBar{margin:10px 0 14px}.queueBar .networkState summary{font-size:12px;padding-inline:9px}.queueBar .modeTabs{padding-right:9px}}

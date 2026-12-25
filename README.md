@@ -1,4 +1,4 @@
-# Qsendra · 1.9.5
+# Qsendra · 1.9.6
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,14 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## 1.9.6 · Swap review and receipts
+
+Connect a wallet to access Swap and Liquidity, or try them in the demo. The home screen now groups the network name and connection status together.
+
+If an earlier swap cannot be found, [review the warning](docs/review.webp) and check the explorer before continuing. Both swaps could settle. A changed quote requires fresh consent.
+
+After confirmation, select **Download receipt** on the dashboard or open a confirmed transaction in Activity. Recipients can download their own copy once the explorer indexes the transfer. Qsendra does not send PDFs automatically. Swap and liquidity receipts distinguish quoted amounts from settled amounts.
 
 ## 1.9.5 · Market confirmations and network checks
 

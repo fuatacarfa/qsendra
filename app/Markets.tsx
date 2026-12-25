@@ -179,6 +179,8 @@ export default function Markets({
     if (picker >= 0) pick(-1);
     else ref.current?.close();
   });
+  const [risk, setRisk] = useState<string[]>([]);
+  const [riskAccepted, acknowledge] = useState(false);
   const [highAccepted, confirmImpact] = useState(false);
   const impact = quote?.impact ?? 0;
   const unknownImpact = !pool && quote?.impact === null;
@@ -186,6 +188,8 @@ export default function Markets({
   const amounts = [amount, quote?.output ?? estimate];
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
+    setRisk([]);
+    acknowledge(false);
     setEstimate("");
     failed(false);
 
@@ -215,6 +219,7 @@ export default function Markets({
           parseUnits(t.amount, decimals(pair[0])) ===
             parseUnits(values[0], decimals(pair[0])),
       );
+      const unresolved: string[] = [];
       if (duplicates.length) {
         if (demo)
           return say(
@@ -222,8 +227,11 @@ export default function Markets({
           );
         const latest = await head();
         if (health(latest.time) === "Stalled") throw Error(pause);
-        for (const old of duplicates) {
-          const info = await lookupMarket(old.hash, account);
+        const checks = await Promise.all(
+          duplicates.map((old) => lookupMarket(old.hash, account)),
+        );
+        for (const [index, old] of duplicates.entries()) {
+          const info = checks[index];
           if (info.receipt) {
             refresh(false, old.hash);
             return say("Check wallet activity");
@@ -244,19 +252,7 @@ export default function Markets({
             old.time > 0 &&
             latest.time - old.time > 300000
           ) {
-            if (
-              quote &&
-              !window.confirm(
-                tr(
-                  "The earlier swap is missing but may still confirm. Both swaps could execute. Continue?",
-                ),
-              )
-            )
-              return;
-            if (!quote)
-              say(
-                "The earlier swap is missing but may still confirm. Both swaps could execute. Continue?",
-              );
+            unresolved.push(old.hash);
             continue;
           }
           return say(
@@ -264,7 +260,18 @@ export default function Markets({
           );
         }
       }
+      if (
+        quote &&
+        unresolved.length &&
+        (!riskAccepted || unresolved.some((h) => !risk.includes(h)))
+      ) {
+        setRisk(unresolved);
+        acknowledge(false);
+        return;
+      }
       if (!quote) {
+        setRisk(unresolved);
+        acknowledge(false);
         await guard();
         const result = await plan(account, pair, values[0], pool, bps);
         confirmImpact(false);
@@ -274,7 +281,11 @@ export default function Markets({
       }
       if (!accept || (needsImpactConsent && !highAccepted)) return;
       await check(account);
-      if (quote.end <= Date.now() / 1000 + 15) throw Error();
+      if (quote.end <= Date.now() / 1000 + 15) {
+        clear();
+        say("Quote changed. Review again.");
+        return;
+      }
       if (!pool && !wrapping && !quote.approval) {
         const fresh = await plan(account, pair, values[0], false, bps);
         if (
@@ -283,14 +294,22 @@ export default function Markets({
           fresh.route !== quote.route ||
           fresh.impact !== quote.impact
         ) {
-          clear();
+          setQuote(fresh);
+          setValues([values[0], fresh.output]);
+          agree(false);
+          confirmImpact(false);
+          acknowledge(false);
           say("Quote changed. Review again.");
           return;
         }
       }
       await request("eth_estimateGas", [quote.tx]);
       const ticket = demo ? undefined : await prepare(quote.tx);
-      if (quote.end <= Date.now() / 1000 + 15) throw Error();
+      if (quote.end <= Date.now() / 1000 + 15) {
+        clear();
+        say("Quote changed. Review again.");
+        return;
+      }
       await check(account);
       await guard();
       await check(account);
@@ -675,6 +694,34 @@ export default function Markets({
                     : tr("I accept a price impact above 10%.")}
                 </label>
               )}
+              {risk.length > 0 && (
+                <div className="swapRisk" role="group">
+                  <p>
+                    {tr(
+                      "The earlier swap is missing but may still confirm. Both swaps could execute. Continue?",
+                    )}
+                  </p>
+                  {risk.map((h) => (
+                    <a
+                      key={h}
+                      target="_blank"
+                      rel="noreferrer"
+                      href={explorer + "/tx/" + h}
+                    >
+                      {short(h)} ↗
+                    </a>
+                  ))}
+                  <label className="consent">
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      checked={riskAccepted}
+                      onChange={(e) => acknowledge(e.target.checked)}
+                    />
+                    {tr("I accept the risk of a duplicate swap.")}
+                  </label>
+                </div>
+              )}
               <label className="consent">
                 <input
                   type="checkbox"
@@ -714,7 +761,10 @@ export default function Markets({
                 busy ||
                 !!missing ||
                 (!pending && !!account && !values[0]) ||
-                (!!quote && (!accept || (needsImpactConsent && !highAccepted)))
+                (!!quote &&
+                  ((risk.length > 0 && !riskAccepted) ||
+                    !accept ||
+                    (needsImpactConsent && !highAccepted)))
               }
             >
               {tr(

@@ -52,7 +52,7 @@ const { chromium } = require("playwright"),
             });
           }),
         );
-        if (a[0] || b[0] || a.some((n, i) => i && Math.abs(n - b[i]) > 0.51))
+        if (a[0] || b[0] || a.length!==5 || b.length!==13 || a[1]<0 || b[1]<0 || b[5]+b[7]>width+1 || b[1]>=b[5])
           errors.push([lang, width, a, b]);
       }
     }

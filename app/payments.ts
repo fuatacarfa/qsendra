@@ -301,9 +301,12 @@ export function download(file: string, text: string, type = "text/plain") {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 export function receipt(t: Tx, tr: (s: string) => string) {
-  if (tr("From") !== "From")
+  if (t.market || tr("From") !== "From")
     return [
-      tr(demo ? "Simulated receipt" : "Testnet transfer receipt"),
+      t.market
+        ? (demo ? tr("Simulated receipt") + " / " : "QMS Testnet / ") +
+          tr(t.market.kind)
+        : tr(demo ? "Simulated receipt" : "Testnet transfer receipt"),
       tr(
         demo
           ? "SIMULATION ONLY / No funds moved"
@@ -312,7 +315,17 @@ export function receipt(t: Tx, tr: (s: string) => string) {
       "QMS Testnet · 19480",
       tr(t.status),
       new Date(t.time).toISOString(),
-      tr("Amount") + ": " + t.amount + " tQMS",
+      t.market
+        ? tr(t.market.actual ? "Settled amounts" : "Quoted amounts") +
+          " · " +
+          t.amount +
+          " " +
+          t.market.first +
+          (t.market.kind === "Swap" ? " → " : " + ") +
+          t.market.quote +
+          " " +
+          t.market.second
+        : tr("Amount") + ": " + t.amount + " tQMS",
       tr("From") + ": " + t.from,
       tr("To") + ": " + t.to,
       tr("Network fee") + ": " + (t.fee || tr("Unknown")) + " tQMS",

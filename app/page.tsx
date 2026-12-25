@@ -318,6 +318,7 @@ function Dashboard({
         setPage(last);
     } catch {}
   }, [account]);
+  const [receiptHash, offerReceipt] = useState("");
   const [tracking, follow] = useState("");
   const progressKey = "qs-progress:" + account;
   useEffect(() => {
@@ -526,6 +527,16 @@ function Dashboard({
           });
           if (!alive) return;
           if (verified.status !== "Pending") {
+            if (
+              !demo &&
+              verified.status === "Confirmed" &&
+              !verified.cancelled &&
+              !verified.approval &&
+              !verified.legacy &&
+              !verified.cancelling &&
+              !verified.archived
+            )
+              offerReceipt(verified.hash);
             if (!demo && (t.market || t.legacy)) {
               say(
                 verified.cancelled
@@ -1194,6 +1205,9 @@ function Dashboard({
     };
   }, [account, blocked, page, tick]);
   const [marketHash, notify] = useState("");
+  const readyReceipt =
+    receiptHash &&
+    items.find((t) => t.hash === receiptHash && t.status === "Confirmed");
   const confirmed = items.find((t) => t.hash === marketHash);
   function done(hash: string) {
     notify(hash);
@@ -1232,7 +1246,7 @@ function Dashboard({
     </div>
   );
   return (
-    <div className="wrap">
+    <div className={account ? "wrap" : "wrap guestHome"}>
       {tracking && (
         <MarketProgress
           key={tracking}
@@ -1254,46 +1268,52 @@ function Dashboard({
           }}
         />
       )}
-      <div className="modeBar">
-        <div className="modeTabs" role="group" aria-label={tr("Payment mode")}>
-          {demo ? (
-            <a
-              className="switchWallet"
-              href={
-                location.protocol === "file:"
-                  ? "https://qsendra.vercel.app/"
-                  : "/"
+      {account && (
+        <div className="modeBar">
+          <div
+            className="modeTabs"
+            role="group"
+            aria-label={tr("Payment mode")}
+          >
+            {demo ? (
+              <a
+                className="switchWallet"
+                href={
+                  location.protocol === "file:"
+                    ? "https://qsendra.vercel.app/"
+                    : "/"
+                }
+              >
+                <QmsMark /> QMS Testnet
+              </a>
+            ) : (
+              <strong aria-current="page">
+                <QmsMark /> QMS Testnet
+              </strong>
+            )}
+            {demo && <strong aria-current="page">{tr("Simulation")}</strong>}
+          </div>
+          <Markets
+            networkWarning={networkWarning}
+            rows={local}
+            retryTrade={retryTrade}
+            hidden={hidden}
+            record={record}
+            connecting={!!modal}
+            account={account}
+            blocked={blocked || busy}
+            stop={() => blockWallet(true)}
+            refresh={(completed, hash) => {
+              if (!completed) {
+                requestedHash.current = hash;
+                refresh((x) => x + 1);
               }
-            >
-              <QmsMark /> QMS Testnet
-            </a>
-          ) : (
-            <strong aria-current="page">
-              <QmsMark /> QMS Testnet
-            </strong>
-          )}
-          {demo && <strong aria-current="page">{tr("Simulation")}</strong>}
+              if (completed) done(hash);
+            }}
+            connect={() => show("Connect wallet")}
+          />
         </div>
-        <Markets
-          networkWarning={networkWarning}
-          rows={local}
-          retryTrade={retryTrade}
-          hidden={hidden}
-          record={record}
-          connecting={!!modal}
-          account={account}
-          blocked={blocked || busy}
-          stop={() => blockWallet(true)}
-          refresh={(completed, hash) => {
-            if (!completed) {
-              requestedHash.current = hash;
-              refresh((x) => x + 1);
-            }
-            if (completed) done(hash);
-          }}
-          connect={() => show("Connect wallet")}
-        />
-      </div>
+      )}
       <header>
         <button
           className="logo"
@@ -1394,6 +1414,19 @@ function Dashboard({
         </article>
       )}
       <main>
+        {!demo && account && readyReceipt && !hidden && (
+          <div className="receiptReady">
+            <CheckCircle2 size={19} />
+            <button onClick={() => open(readyReceipt)}>
+              {tr(readyReceipt.market?.kind || "Transfer")} ·{" "}
+              {short(readyReceipt.hash)}
+            </button>
+            <Receipt key={readyReceipt.hash + lang} t={readyReceipt} />
+            <button aria-label={tr("Close")} onClick={() => offerReceipt("")}>
+              <X size={16} />
+            </button>
+          </div>
+        )}
         {account && syncError && !blocked && (
           <div className="syncNotice" role="status">
             {tr("Unable to refresh. Try again.")}
@@ -2400,6 +2433,9 @@ function Dashboard({
                 {detail.status === "Confirmed" && <CheckCircle2 />}
                 {tr(detail.status)}
               </span>
+              {detail.status === "Confirmed" && (
+                <Receipt key={detail.hash + lang} t={detail} />
+              )}
               <dl>
                 {[
                   ["Network", demo ? tr("Simulation") : "QMS Testnet"],
@@ -2429,9 +2465,8 @@ function Dashboard({
                   </div>
                 ))}
               </dl>
-              {!detail.market && detail.status === "Confirmed" && (
+              {detail.status === "Confirmed" && (
                 <>
-                  <Receipt key={detail.hash + lang} t={detail} />
                   <details className="receiptText" key={detail.hash}>
                     <summary>{tr("View or copy receipt")}</summary>
                     <pre>{receipt(detail, tr)}</pre>

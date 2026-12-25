@@ -32,7 +32,7 @@ const assert = require("node:assert/strict"),
         receipt = 0;
         return "0x" + String(sent.length).repeat(64);
       }
-      if(method==="eth_getTransactionReceipt" && (hold || params[0].startsWith("0xff"))) return null;
+      if(method==="eth_getTransactionReceipt" && (hold || /^0x[ef]/.test(params[0]))) return null;
       if (method === "eth_getTransactionReceipt")
         return { transactionHash: params[0], status:"0x1",from:"0x"+"1".repeat(40),
           to:params[0].startsWith("0x1")?"0x5D1386fC130143F92511bC2D18124D3E414ed429":"0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1" };
@@ -69,16 +69,18 @@ const assert = require("node:assert/strict"),
     );
     await p.addInitScript(()=>{
       const a="0x"+"1".repeat(40),key="qs-tx-"+a;
-      if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify([{from:a,to:"0x"+"2".repeat(40),status:"Pending",time:Date.now()-3600000,expires:Math.floor(Date.now()/1000)-1000,hash:"0x"+"f".repeat(64),amount:"1",archived:true,market:{first:"tQMS",second:"USDT",kind:"Swap",quote:"0.5"}}]));
+      if(!localStorage.getItem(key)){const old={from:a,to:"0x"+"2".repeat(40),status:"Pending",time:Date.now()-3600000,expires:Math.floor(Date.now()/1000)-1000,hash:"0x"+"f".repeat(64),amount:"0.01",archived:true,market:{first:"tQMS",second:"USDT",kind:"Swap",quote:"0.005"}};localStorage.setItem(key,JSON.stringify([old,{...old,hash:"0x"+"e".repeat(64),expires:undefined}]));}
     })
     await p.goto(process.env.APP_URL || "http://localhost:3372", {
       waitUntil: "networkidle",
     });
     await p.click(".language summary");
     await p.click("button[lang=tr]");
-    await p.click(".markets>button");
-    await p.click(".desk .primary");
+    assert.equal(await p.locator(".markets").count(),0)
+    p.on("dialog",async d=>{await d.dismiss();throw Error("Unexpected browser dialog")})
+    await p.click(".account");
     await p.click(".permissions .primary");
+    await p.click(".markets>button");
     await p.waitForSelector(".assetFunds button:enabled");
     const input = p.locator(".desk input").first(),
       out = p.locator(".desk input").nth(1);
@@ -99,7 +101,7 @@ const assert = require("node:assert/strict"),
     for (let i = 0; i < 3; i++) {
       if (i === 2) {
         await p.click(".markets>button");
-        await input.fill("1");
+        await input.fill("0.01");
         delayed=true;
         await p.click(".desk .primary");
         await p.waitForSelector(".desk [role=status]:has-text('Ağ güncel değil')");
@@ -115,17 +117,21 @@ const assert = require("node:assert/strict"),
       assert(await p.isVisible(".desk"));
       assert.equal(sent.length, i);
       if (i === 2) {
+        assert.equal(await p.locator(".swapRisk a").count(),1);
+        assert(await p.isDisabled(".desk .primary"));
+        if(process.env.CAPTURE_RISK)await require("sharp")(await p.locator(".desk").screenshot()).webp({quality:92}).toFile("docs/review.webp")
+        await p.check(".swapRisk input");
         changed = true;
-        await p.check(".desk .consent input");
+        await p.check(".desk fieldset ~ label.consent input");
         await p.click(".desk .primary");
         await p.waitForSelector(".desk [role=status]:has-text('Fiyat değişti')");
         assert.equal(sent.length, i);
-        changed = false;
-        await p.click(".desk .primary");
+        assert(await p.isDisabled(".desk .primary"))
+        await p.check(".swapRisk input");
         await p.waitForSelector(".desk .consent");
       }
       hold=i===2;
-      await p.check(".desk .consent input");
+      await p.check(".desk fieldset ~ label.consent input");
       await p.click(".desk .primary");
       await p.waitForSelector(".desk", { state: "hidden" });
       if(i===2){
@@ -151,6 +157,12 @@ const assert = require("node:assert/strict"),
           .length === 2,
     );
     assert.equal(await p.locator(".marketAmounts .Confirmed, button.row:has(.marketAmounts) .Confirmed").count(), 2);
+    const [f]=await Promise.all([p.waitForEvent("download"),p.click(".receiptReady a[download]")])
+    const text=require("node:child_process").execFileSync("pdftotext",[await f.path(),"-"],{encoding:"utf8"})
+    assert.match(text,/0.01 tQMS/)
+    assert.match(text,/USDT/)
+    assert.match(text,/Takas/)
+    console.log("Guest gating, old 0.01 swaps, new quote, duplicate consent and swap PDF OK")
     await p.click('[data-page="Contacts"]');
     await p.addInitScript(()=>{
       window.entryFlash=false;

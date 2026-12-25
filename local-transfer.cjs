@@ -149,6 +149,14 @@ async function rpc(method, params = []) {
     await recipient.evaluate(() => window.dispatchEvent(new Event("focus")));
     await recipient.waitForSelector("button.row");
     assert.match(await recipient.locator("button.row").innerText(), /Received/);
+    await recipient.click("button.row")
+    for(const [page,selector] of [[recipient,"dialog[open] a[download]"],[sender,".receiptReady a[download]"]]){
+      const [file]=await Promise.all([page.waitForEvent("download"),page.click(selector)])
+      const pdf=require("node:child_process").execFileSync("pdftotext",[await file.path(),"-"],{encoding:"utf8"})
+      assert(pdf.includes(tx.hash))
+      assert(pdf.includes("0.01 tQMS"))
+    }
+    console.log("Both sender and recipient downloaded the confirmed transfer PDF")
     console.log(
       "Local EVM verified transfer and receive:",
       formatEther((await balance(b)) - before),
