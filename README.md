@@ -1,4 +1,4 @@
-# Qsendra · 1.9.11
+# Qsendra · 2.0 Beta 1
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -7,6 +7,16 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## Beta 1 · Invoice payments
+
+Open **Payment link → Invoice** to save a request with a due date and note, export its PDF, or search the archive. Select a suggested incoming transfer or paste its hash. Qsendra checks the network, transaction, receipt, block, recipient, time and exact tQMS amount. Confirm the sender before linking. The chain cannot identify which invoice the payer intended.
+
+Each wallet archive keeps up to 50 requests in this browser. A linked transaction can only be used once in that archive. Unlinking changes the record only. Manual status and demo simulations provide no proof of payment. Requests saved before creation timestamps were introduced support manual tracking only.
+
+| Request | Simulated payment |
+| --- | --- |
+| ![Invoice form](docs/beta-invoice.webp) | ![Demo archive](docs/beta-archive.webp) |
 
 ## 1.9.11 · One liquidity window
 

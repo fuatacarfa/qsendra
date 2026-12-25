@@ -1183,6 +1183,7 @@ function Dashboard({
       )}
       {account && (
         <Requests
+          transfers={demo || hidden ? [] : remote}
           key={account}
           account={account}
           link={link}

@@ -34,3 +34,4 @@ for (const invalid of [
 ])
   assert.throws(() => payment(invalid));
 console.log("Payment input checks passed");
+require("./matches-test.cjs");

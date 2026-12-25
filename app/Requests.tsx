@@ -1,11 +1,24 @@
 import { decide } from "./decision";
 import { useState, useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
-import { demo, save, read, units, short } from "./payments";
+import { verifyPayment, paymentCandidates } from "./matches";
+import {
+  chain,
+  explorer,
+  type Tx,
+  demo,
+  save,
+  read,
+  units,
+  short,
+} from "./payments";
 import { useLanguage } from "./Language";
 
 type Bill = {
+  createdAt?: number;
   paid?: boolean;
+  linkedHash?: string;
+  simulated?: boolean;
   id: string;
   date: string;
   amount: string;
@@ -24,11 +37,13 @@ function reference() {
 }
 export default function Requests({
   account,
+  transfers,
   link,
   amount,
   choose,
 }: {
   account: string;
+  transfers: Tx[];
   link: string;
   amount: string;
   choose: (amount: string) => void;
@@ -54,6 +69,12 @@ export default function Requests({
       })
       .slice(0, 50);
   });
+  const candidates = paymentCandidates(
+    chain,
+    saved.map((v) => ({ ...v, account, createdAt: v.createdAt ?? 0 })),
+    transfers,
+    Date.now(),
+  );
   const [id, identify] = useState(reference);
   const [due, setDue] = useState("");
   const [note, describe] = useState("");
@@ -63,11 +84,62 @@ export default function Requests({
   const date =
     saved.find((v) => v.id === id)?.date ||
     new Date().toISOString().slice(0, 10);
+  const [query, search] = useState(""),
+    [filter, setFilter] = useState("All");
+  const today = new Date().toISOString().slice(0, 10);
+  const visible = saved.filter(
+    (v) =>
+      (filter === "All" ||
+        (filter === "Paid"
+          ? v.paid
+          : !v.paid && (filter === "Pending" || (v.due && v.due < today)))) &&
+      [v.id, v.amount, v.note, v.due, v.linkedHash]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const snapshot = useRef(JSON.stringify(read(key, [])));
+  async function linkTx(v: Bill, raw: string) {
+    if (busy || demo || v.paid) return;
+    wait(true);
+    say("");
+    try {
+      const hash = raw.trim().toLowerCase();
+      if (saved.some((r) => r.linkedHash === hash)) throw Error();
+      const tx = await verifyPayment(
+        { ...v, account, createdAt: v.createdAt ?? 0 },
+        hash,
+      );
+      if (
+        await decide(tr("Link payment") + " · " + v.id + "?", tr, [
+          [tr("From"), tx.from],
+          [tr("Amount"), v.amount + " tQMS"],
+          ["UTC", new Date(tx.time).toISOString()],
+          [tr("Transaction hash"), hash],
+        ])
+      )
+        persist(
+          saved.map((r) =>
+            r.id === v.id ? { ...v, paid: true, linkedHash: hash } : r,
+          ),
+        );
+    } catch {
+      say("Payment not verified or already linked.");
+    } finally {
+      wait(false);
+    }
+  }
   function persist(rows: Bill[]) {
+    if (JSON.stringify(read(key, [])) !== snapshot.current) {
+      say("Reload to see changes.");
+      return;
+    }
+
     if (!save(key, rows)) {
       say("Browser storage unavailable.");
       return;
     }
+    snapshot.current = JSON.stringify(rows);
     update(rows);
     say("");
   }
@@ -222,6 +294,7 @@ export default function Requests({
           disabled={
             !amount ||
             busy ||
+            saved.some((v) => v.id === id && (v.linkedHash || v.simulated)) ||
             (saved.length >= 50 && !saved.some((v) => v.id === id))
           }
           onClick={() =>
@@ -232,6 +305,9 @@ export default function Requests({
                 amount,
                 note,
                 due,
+                createdAt:
+                  saved.find((v) => v.id === id && v.amount === amount)
+                    ?.createdAt ?? Date.now(),
                 paid: saved.some(
                   (v) => v.id === id && v.amount === amount && v.paid === true,
                 ),
@@ -255,22 +331,54 @@ export default function Requests({
           {tr("New request")}
         </button>
         <small role="status">{tr(message)}</small>
-        {saved.map((v) => (
+        {!!saved.length && (
+          <div className="archiveFilters">
+            <input
+              type="search"
+              aria-label={tr("Search invoices")}
+              placeholder={tr("Search invoices")}
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            <select
+              aria-label={tr("Status")}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              {["All", "Pending", "Overdue", "Paid"].map((k) => (
+                <option key={k} value={k}>
+                  {tr(k)}
+                </option>
+              ))}
+            </select>
+            <small>
+              {visible.length}/{saved.length}
+            </small>
+          </div>
+        )}
+        {visible.map((v) => (
           <div className="billRow" key={v.id}>
             <button
               className="qsBadge"
+              disabled={!!v.linkedHash || busy}
               aria-pressed={!!v.paid}
               onClick={() =>
                 persist(
                   saved.map((r) =>
-                    r.id === v.id ? { ...r, paid: !v.paid } : r,
+                    r.id === v.id
+                      ? { ...r, paid: !v.paid, simulated: false }
+                      : r,
                   ),
                 )
               }
             >
               {tr(
                 v.paid
-                  ? "Paid (manual)"
+                  ? v.linkedHash
+                    ? "Confirmed"
+                    : v.simulated
+                      ? "Paid (demo)"
+                      : "Paid (manual)"
                   : v.due && v.due < new Date().toISOString().slice(0, 10)
                     ? "Overdue"
                     : "Pending",
@@ -297,6 +405,112 @@ export default function Requests({
             >
               {tr("Remove")}
             </button>
+            {v.note && <small className="billNote">{v.note}</small>}
+            {v.linkedHash ? (
+              <div className="archiveFilters">
+                <a
+                  href={"/verify#" + v.linkedHash}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {short(v.linkedHash)} ↗
+                </a>
+                <button
+                  className="outline"
+                  onClick={async () => {
+                    if (
+                      await decide(
+                        tr("Unlink payment") + " · " + v.id + "?",
+                        tr,
+                      )
+                    )
+                      persist(
+                        saved.map((r) =>
+                          r.id === v.id
+                            ? { ...v, paid: false, linkedHash: undefined }
+                            : r,
+                        ),
+                      );
+                  }}
+                >
+                  {tr("Unlink payment")}
+                </button>
+              </div>
+            ) : (
+              !v.paid &&
+              (demo ? (
+                <button
+                  className="outline"
+                  onClick={() =>
+                    persist(
+                      saved.map((r) =>
+                        r.id === v.id
+                          ? { ...v, paid: true, simulated: true }
+                          : r,
+                      ),
+                    )
+                  }
+                >
+                  {tr("Simulate payment")}
+                </button>
+              ) : (
+                !!v.createdAt && (
+                  <details className="billNote">
+                    <summary>{tr("Verify payment")}</summary>
+                    <div className="archiveFilters">
+                      <input
+                        aria-label={tr("Transaction hash")}
+                        placeholder={tr("Transaction hash")}
+                        maxLength={66}
+                      />
+                      <button
+                        disabled={busy}
+                        className="outline"
+                        onClick={(e) =>
+                          linkTx(
+                            v,
+                            (
+                              e.currentTarget
+                                .previousElementSibling as HTMLInputElement
+                            ).value,
+                          )
+                        }
+                      >
+                        {tr("Verify payment")}
+                      </button>
+                    </div>
+                  </details>
+                )
+              ))
+            )}
+            {candidates
+              .filter((c) => c.invoiceId === v.id)
+              .slice(0, 3)
+              .map((c) => (
+                <div className="invoiceCandidate" key={c.hash}>
+                  <a
+                    href={explorer + "/tx/" + c.hash}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {tr("Possible payment")} · {short(c.hash)} ↗
+                  </a>
+                  <small>
+                    {tr(
+                      c.ambiguous
+                        ? "Multiple matches. Check the sender and time."
+                        : "Check the sender before marking this request as paid.",
+                    )}
+                  </small>
+                  <button
+                    className="outline"
+                    disabled={busy}
+                    onClick={() => linkTx(v, c.hash)}
+                  >
+                    {tr("Verify payment")}
+                  </button>
+                </div>
+              ))}
           </div>
         ))}
       </div>

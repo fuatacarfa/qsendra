@@ -3464,3 +3464,9 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .lpWait [role=status]::before{content:"";display:block;margin:auto;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue)}
 @media(prefers-reduced-motion:no-preference){.lpWait [role=status]::before{animation:lpSpin 1s linear infinite}.lpSign,.lpWait{animation:qsAppear .18s ease-out}}
 @keyframes lpSpin{to{transform:rotate(360deg)}}
+.invoiceCandidate{display:grid;flex:1 0 100%;gap:6px;padding:10px 0;overflow-wrap:anywhere}.invoiceCandidate a{color:var(--blue)}.invoiceCandidate small{color:var(--soft)}
+.app .archiveFilters{display:flex;gap:8px;align-items:center;width:100%;flex-wrap:wrap}
+.app .archiveFilters input,.app .archiveFilters select{background:transparent;color:inherit;border:1px solid #8993aa66;border-radius:12px;padding:10px;min-width:0;font:inherit}
+.app .archiveFilters input{flex:1 1 120px}
+.app .billNote{width:100%;overflow-wrap:anywhere}
+.app .billRow{padding:16px;border:1px solid #8993aa55;border-radius:16px;background:#668aff09}

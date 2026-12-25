@@ -3142,5 +3142,101 @@
     "签署添加流动性交易",
     "Tandatangani setoran",
     "Подписать внесение"
+  ],
+  "Possible payment": [
+    "Olası ödeme",
+    "Posible pago",
+    "Possível pagamento",
+    "可能的付款",
+    "Kemungkinan pembayaran",
+    "Возможный платёж"
+  ],
+  "Multiple matches. Check the sender and time.": [
+    "Birden fazla eşleşme var. Göndereni ve saati kontrol et.",
+    "Hay varias coincidencias. Comprueba el remitente y la hora.",
+    "Várias correspondências. Confira o remetente e a hora.",
+    "存在多个匹配项。请核对付款人和时间。",
+    "Ada beberapa kecocokan. Periksa pengirim dan waktunya.",
+    "Несколько совпадений. Проверьте отправителя и время."
+  ],
+  "Check the sender before marking this request as paid.": [
+    "Ödendi olarak işaretlemeden önce göndereni kontrol et.",
+    "Comprueba el remitente antes de marcar la solicitud como pagada.",
+    "Confira o remetente antes de marcar a solicitação como paga.",
+    "标记为已付款前请核实付款人。",
+    "Periksa pengirim sebelum menandai permintaan sebagai lunas.",
+    "Прежде чем отметить запрос как оплаченный, проверьте отправителя."
+  ],
+  "Verify payment": [
+    "Ödemeyi doğrula",
+    "Verificar pago",
+    "Verificar pagamento",
+    "验证付款",
+    "Verifikasi pembayaran",
+    "Проверить платёж"
+  ],
+  "Link payment": [
+    "Ödemeyi eşleştir",
+    "Vincular pago",
+    "Vincular pagamento",
+    "关联付款",
+    "Tautkan pembayaran",
+    "Привязать платёж"
+  ],
+  "Unlink payment": [
+    "Eşleşmeyi kaldır",
+    "Desvincular pago",
+    "Desvincular pagamento",
+    "取消关联",
+    "Lepaskan pembayaran",
+    "Отвязать платёж"
+  ],
+  "Payment not verified or already linked.": [
+    "Ödeme doğrulanamadı veya zaten eşleştirilmiş.",
+    "Pago no verificado o ya vinculado.",
+    "Pagamento não verificado ou já vinculado.",
+    "付款未验证或已关联。",
+    "Pembayaran belum terverifikasi atau sudah ditautkan.",
+    "Платёж не подтверждён или уже привязан."
+  ],
+  "Simulate payment": [
+    "Ödemeyi canlandır",
+    "Simular pago",
+    "Simular pagamento",
+    "模拟付款",
+    "Simulasikan pembayaran",
+    "Смоделировать оплату"
+  ],
+  "Paid (demo)": [
+    "Ödendi (demo)",
+    "Pagado (demo)",
+    "Pago (demo)",
+    "已付款（演示）",
+    "Dibayar (demo)",
+    "Оплачено (демо)"
+  ],
+  "Paid": [
+    "Ödendi",
+    "Pagado",
+    "Pago",
+    "已付款",
+    "Dibayar",
+    "Оплачено"
+  ],
+  "Search invoices": [
+    "Fatura ara",
+    "Buscar facturas",
+    "Buscar faturas",
+    "搜索发票",
+    "Cari faktur",
+    "Поиск счетов"
+  ],
+  "Reload to see changes.": [
+    "Değişiklikleri görmek için yenile.",
+    "Recarga para ver cambios.",
+    "Recarregue para ver alterações.",
+    "刷新查看更改。",
+    "Muat ulang untuk melihat perubahan.",
+    "Обновите страницу для просмотра изменений."
   ]
 }
