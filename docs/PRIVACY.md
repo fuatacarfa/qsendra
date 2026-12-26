@@ -36,3 +36,5 @@ Analytics requests public pool symbols, the metric and a 7 or 30 day window from
 Invoice JSON and CSV files are unencrypted and may contain public addresses, notes, dates, amounts and payment hashes. The app reads imported JSON locally. Linked payment hashes are queried on QMS RPC for verification. Wallet keys and passwords are not part of this format. Stablecoin links include the recipient, token symbol and optional amount in the URL. Avoid sharing links or exports with unintended recipients.
 
 When the invoice panel is open with balances visible, Qsendra queries the QMS Testnet explorer with the public wallet address and contract of each requested stablecoin with an open invoice. Suggestions use recent public transfers. Invoice notes and payment allocations stay in browser storage and unencrypted exports.
+
+The notification panel stores the tracking start time and read transaction identifiers (hash and state) per wallet in browser storage. Clearing site data resets these markers. The simulation keeps them in memory only.

@@ -64,3 +64,5 @@ Run the wallet suite only on an isolated local Anvil chain (19480). Check manual
 Beta 3 adds token-test.cjs for amount precision, transfer intent, receipt logs and archive validation. beta3-test.cjs exercises both stablecoins, simulated payment, file download, cancellation, restore and duplicate handling. token-wallet-test.cjs requires a local APP_URL and uses a synthetic provider to check that a link never sends before confirmation and the transaction carries zero native value.
 
 Beta 3 reconciliation coverage includes both stablecoins, exact remaining amounts, six-decimal overpayments, duplicate hashes and backup validation in token-test.cjs. The mobile beta3-test.cjs demo restores a partially paid USDC invoice and checks the excess after a second payment.
+
+Run notifications-test.cjs against a local production build with APP_URL. It checks initial history exclusion, read state after reload, pending-to-confirmed updates, individual dismissal and matching panel geometry using a simulated provider.

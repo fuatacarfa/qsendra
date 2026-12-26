@@ -1,12 +1,19 @@
-# Qsendra · QMS Testnet roadmap
+# Qsendra · 90-day roadmap
 
-[Live roadmap](https://qsendra.vercel.app/roadmap) · [Türkçe](V2-PLAN-TR.md)
+QMS Testnet · Target windows may change after testing.
 
-| Stage | Scope | Checkpoint |
-| --- | --- | --- |
-| Beta 3 · Available | tQMS, USDT and USDC requests, local backup, partial payments and overpayments | Restore an invoice, verify linked transfers and reconcile its balance without counting a transfer twice. |
-| Beta 3 · Proposed | Optional customer details, remaining-balance links and reminders | Preview what the recipient will see. Share only on explicit action. Keep customer details out of public URLs. |
-| Beta 4 · Planned | Wallet reconnection, RPC reliability, mobile performance and accessibility | Test interrupted signatures, slow connections, storage failures and keyboard navigation. Measure requests and load times before and after changes. |
-| Release candidate | External and built-in wallets, seven languages and both themes | Test on physical Android and iOS devices. Review wallet security independently and retest critical findings. |
+## Days 1–30 · Invoice balances
 
-WalletConnect depends on Reown configuration and a successful connection test. A stable release depends on the review results. No mainnet date is scheduled.
+Create links for the remaining balance and preview reminders before sharing. Test partial payments after a backup restore.
+
+## Days 31–60 · Connection and speed
+
+Test pending payments after a connection loss. Measure mobile load times and reduce repeated balance requests.
+
+## Days 61–90 · Release review
+
+Review wallet approvals on Android and iOS, check seven languages in both themes and publish known issues before deciding on a release candidate.
+
+WalletConnect depends on Reown configuration and connection tests. No mainnet or stable release date is scheduled.
+
+[Qsendra](https://qsendra.vercel.app/roadmap) · [TR](V2-PLAN-TR.md)

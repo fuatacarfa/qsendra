@@ -4,9 +4,21 @@
 
 Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQMS, USDT or USDC by link or QR code, check the recipient and network fee, and download a PDF receipt. Use Qsendra Wallet or an external EVM wallet. Swap tokens or add liquidity through Qwap.
 
-[About and Why QMS](https://qsendra.vercel.app/about) · [Roadmap](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
+[About and Why QMS](https://qsendra.vercel.app/about) · [90-day roadmap](docs/ROADMAP.md) · [Roadmap preview](docs/roadmap.webp) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+![Qsendra home](docs/home.webp)
+
+## Wallet updates
+
+The bell shows new wallet events from the first visit with this version. Opening one removes it from the list. Marking all as read clears the current list. Read markers stay in this browser for each wallet. A later confirmation or failure can appear as a new event. Older transactions remain in Activity. The demo starts with an empty notification list.
+
+| Notifications | Pending transactions |
+| --- | --- |
+| ![Unread wallet events](docs/notices.webp) | ![Compact pending transaction panel](docs/pending.webp) |
+
+These panels use simulated transactions. The pending example shows an unavailable network.
 
 ## Beta 3 · Stablecoin requests and invoice backup
 
@@ -48,8 +60,6 @@ Select one of six Qwap testnet pools in Analytics. Volume covers the whole pool 
 
 TVL loads on demand. QMS Explorer locates each closing block and QMS RPC provides historical reserves. USD valuations use contemporaneous pool prices and assumed dollar pegs. Missing samples and blocks more than five minutes behind the target time appear as gaps. Up to four snapshots load concurrently. The server shares identical requests and caches results in memory for up to five minutes.
 
-The bell opens the last 20 wallet notifications grouped by local date. The header stays fixed while the list scrolls. Amounts use up to six significant digits. Open the transaction for details. Read state is session-local.
-
 [Mobile portfolio](docs/beta2-mobile.webp) · [Desktop portfolio](docs/beta2-portfolio.webp) · [Deposit review](docs/beta2-review.webp)
 
 ## Beta 1 · Invoice payments
@@ -58,126 +68,7 @@ Open **Payment link → Invoice** to save a request with a due date and note, ex
 
 Each wallet archive keeps up to 50 requests in this browser. A linked transaction can only be used once in that archive. Unlinking changes the record only. Manual status and demo simulations provide no proof of payment. Requests saved before creation timestamps were introduced support manual tracking only.
 
-| Request | Simulated payment |
-| --- | --- |
-| ![Invoice form](docs/beta-invoice.webp) | ![Demo archive](docs/beta-archive.webp) |
-
-## 1.9.11 · One liquidity window
-
-When adding liquidity with **Qsendra Wallet**, [review and sign inside the liquidity window](docs/lp-sign1911.webp). If token access is required, the same window shows the permission, network confirmation and deposit in sequence. Each transaction needs your signature. Closing the second prompt leaves the deposit unsigned. External wallets control their own prompts.
-
-### Withdraw liquidity without starting over
-
-Open **Portfolio → Remove liquidity**, choose a share and review both token amounts. The minimums show the least the transaction will accept. The first wallet prompt may grant Qwap permission to spend the selected LP amount. That permission alone does not withdraw tokens.
-
-| 1 · Review LP access | 2 · Review an updated quote |
-| --- | --- |
-| ![LP approval and expected amounts in light mode](docs/lp-approval1911.webp) | ![Separate withdrawal confirmation after the pool quote changed](docs/lp-review1911.webp) |
-
-The images show simulated test transactions. The right-hand example deliberately changes the pool quote.
-
-- With sufficient permission, the wallet asks only for the withdrawal. Otherwise, Qsendra waits for the matching successful approval and reads the allowance, balance, minimums and pool amounts again.
-- An unchanged quote can open a second wallet prompt within two minutes while the review is visible. You still sign separately. Leaving the portfolio stops this handoff. A changed quote requires another review. A changed LP balance returns you to the positions list.
-- If you decline the withdrawal, your LP allowance may remain active. Review it under Wallet → Qwap → Spending permissions. Check the pending panel before retrying an uncertain transaction.
-- The offline demo keeps both steps in the same review and requires an explicit simulated confirmation. Swaps retain manual confirmation after any required token approval.
-
-[Withdrawal regression tests](withdrawal-test.cjs) · [Proposed v2.0 roadmap in Turkish](docs/V2-PLAN-TR.md)
-
-## 1.9.10 · Two signatures, one liquidity flow
-
-**A token approval is permission, not a deposit.** For a first tQMS/USDT deposit, keep the liquidity panel open. After the permission confirms, Qsendra checks the allowance, pool quote and network again. When the route, amounts and minimums are unchanged, the wallet prompts separately for the deposit. A closed panel, hidden app at handoff, expired two-minute continuation or changed quote requires manual review. Another token may require its own permission. Each signature is optional and may incur a separate testnet fee. Rejecting the deposit leaves the confirmed permission in place. Manage it in Wallet → Qwap → Spending permissions.
-
-- Wallet review separates amounts, minimum received, spender or destination contract, and the maximum network fee. The local signer checks the transaction again before signing.
-- The notification bell shows up to 20 recent items for this account. Read markers live only in memory. The minimized progress indicator replaces duplicate trade banners. Receipts remain in Activity.
-- Analytics shows confirmed amounts from supported pool events. Approval values are spending limits. Missing event data displays a dash. Transfer totals still count native transfers only.
-- Network status and transaction lookups can fall back to the chain-checked QMS explorer RPC after transport outages. Signing and broadcasting are never retried through this fallback.
-- The offline demo shares the review card, activity view and notification center. It simulates confirmations locally, without contacting a wallet or network.
-
-| Simulated review | Notifications |
-| --- | --- |
-| ![Separate amount and minimum received](docs/wallet1910.webp) | ![Recent activity in the offline demo](docs/notices1910.webp) |
-
-[Liquidity after permission](docs/deposit1910.webp) · [Analytics with testnet receipt amounts](docs/amounts1910.webp)
-
-## 1.9.9 · Portfolio stability and spending permissions
-
-Changing tabs now unmounts Portfolio cleanly. Switching back while a read is still running reuses the in-flight request for that wallet and account. Token balances load independently of liquidity positions. If a refresh fails, a timestamp identifies the last complete snapshot. A partial first load does not produce a misleading total.
-
-Open your connected wallet and expand **Qwap → Spending permissions** to check supported tokens and LP pairs. Only positive allowances appear. The [confirmation dialog](docs/revoke199.webp) identifies the wallet, token contract, authorized router and estimated fee. Revoking sets a specific spending limit to zero. It does not withdraw liquidity, cancel pending transactions or move tokens. A later swap or withdrawal may require a fresh approval.
-
-[Wallet panel](docs/wallet199.webp) · [Regression checks](docs/TESTS.md)
-
-## 1.9.8 · Quiet confirmations and legacy swap review
-
-A [five-second notification](docs/notice198.webp) opens the confirmed transaction in Activity without moving the dashboard. To get a PDF later, select **Activity → confirmed transaction → Download receipt**. The wallet panel now groups wallet security, account actions and network links. Portfolio totals appear near the top of the page.
-
-Earlier Qwap releases set a five-minute swap deadline before signing but omitted the deadline from local records. For matching legacy router swaps, Qsendra skips the repeated warning only when a fresh network check finds neither a transaction nor a receipt and the latest block is more than six minutes past the saved submission time. This leaves history and confirmation checks intact. It never cancels or resubmits a transaction. Follow any remaining warnings and check the explorer.
-
-| Wallet | Activity | Legacy swap review |
-| --- | --- | --- |
-| ![Wallet security shortcut](docs/wallet198.webp) | ![Dark activity and date range](docs/activity198.webp) | ![Expired missing swaps no longer trigger a duplicate prompt](docs/review198.webp) |
-
-Screenshots show local test wallets or simulated balances.
-
-## 1.9.7 · Transaction checks, receipts and Qwap permissions
-
-Scan the QR in a non-demo PDF or open [Verify transaction](https://qsendra.vercel.app/verify). Qsendra compares the transaction and receipt returned by the QMS Testnet RPC. Check the recipient, network, amount and status yourself. For token swaps, compare the events in the explorer. The QR identifies a transaction. It cannot authenticate the rest of a PDF.
-
-In the connected wallet, expand **Qwap → Spending permissions** and refresh to inspect the supported tokens and LP pairs. Revoking requests a wallet signature for a zero allowance to the Qwap router. A network fee applies. Refresh after confirmation. Other spenders and custom tokens are outside this view.
-
-| Verify a transaction | Review a swap | Track confirmation |
-| --- | --- | --- |
-| ![Mobile transaction verification](docs/verify.webp) | ![Swap review and duplicate warning](docs/review.webp) | ![Confirmation progress](docs/confirmation.webp) |
-
-These screenshots use test fixtures. [View the current permission review](docs/revoke199.webp).
-
-- Pending transactions show elapsed time. A typical wait uses the median of at least three recent local observations of the same operation. Wallet, polling and network delays can affect the result.
-- Activity measures success within loaded history. The public analytics view covers confirmed transactions only. UTC comparisons include the partial current day. Network samples cover the current page session.
-- Payment requests support manual payment marks on this device. Confirm incoming transfers independently. CSV separates quoted and settled quantities when available.
-- Share a receipt using the system share sheet. Devices without file sharing can share the verification link. Simulation receipts remain offline.
-- Browser checks cover connection recovery, mobile QR codes, swap and liquidity flows, receipt generation and allowance revocation with test wallets.
-
-## 1.9.6 · Swap review and receipts
-
-Connect a wallet to access Swap and Liquidity, or try them in the demo. The home screen now groups the network name and connection status together.
-
-If an earlier swap cannot be found, [review the warning](docs/review.webp) and check the explorer before continuing. Both swaps could settle. A changed quote requires fresh consent.
-
-Open a confirmed transaction in Activity to select **Download receipt**. Recipients can download their own copy once the explorer indexes the transfer. Qsendra does not send PDFs automatically. Swap and liquidity receipts distinguish quoted amounts from settled amounts.
-
-## 1.9.5 · Market confirmations and network checks
-
-Swap, liquidity and approval submissions open a progress card. Minimize it to continue using the dashboard and reopen it from the bottom corner. A successful receipt closes the card after a short confirmation. Approval only authorizes spending. Review the actual swap or liquidity transaction separately.
-
-On refresh, a verified session restores the last dashboard tab. Payment links still open the transfer form. In Portfolio, select a withdrawal percentage and review the details before confirming.
-
-An expired trade no longer blocks a fresh quote after the latest block passes its deadline. If an older swap has no verified expiry and is missing from the RPC for the current check, a fresh review after five minutes requires explicit acceptance of the risk that both swaps could execute. Qsendra never resends automatically.
-
-[Confirmation card](docs/confirmation.webp) · [Withdrawal controls](docs/withdrawal.webp)
-
-[About](https://qsendra.vercel.app/about) links to [GitHub Issues](https://github.com/fuatacarfa/qsendra/issues) and [X](https://x.com/0xFAlpha) for feedback. Please use [private reporting](https://qsendra.vercel.app/security#report) for security issues. Never share keys, passwords or backups.
-
-Hiding a pending transfer or liquidity withdrawal preserves duplicate checks. A stale network pauses withdrawal confirmation. Analytics keeps the last successful snapshot visible and flags refresh failures. Updates cover English, Turkish, Spanish, Portuguese, Chinese, Indonesian and Russian.
-
-[About screenshot](docs/about.webp) · [Security screenshot](docs/security.webp) · [Analytics screenshot](docs/analytics.webp) · [Test guide](docs/TESTS.md)
-
-## 1.9.4 · QR payments
-
-Receive and share payment codes with a high-contrast card, an address shortcut and scalable SVG downloads. Wallet addresses, pairing codes and invoice exports keep their original payloads.
-
-## 1.9.3 · Network recovery
-
-When the latest QMS block is at least two minutes old or the network cannot be verified, Qsendra pauses swap review and confirmation. The pending drawer shows the age of the last known block when available. It groups transactions the RPC cannot find separately. A missing hash may still confirm.
-
-Removing an entry hides it from the pending drawer on this device. Qsendra continues checking receipts while the app is open and the wallet is connected. When the network recovers, Qsendra checks again automatically. It never resubmits a swap automatically.
-
-| Pending transactions | Swap paused |
-| --- | --- |
-| ![Pending drawer with an unavailable transaction](docs/queue193.jpg) | ![Swap review paused during a block delay](docs/swap193.jpg) |
-
-These screenshots use simulated wallet and network data. Run `APP_URL=http://localhost:3000 node release193-test.cjs` against a local production build to reproduce the recovery test.
-
-![Qsendra home](docs/home.webp)
+[Earlier releases and archived screenshots](docs/RELEASE-HISTORY.md)
 
 ## Payment dashboard
 
@@ -189,23 +80,9 @@ These screenshots use simulated wallet and network data. Run `APP_URL=http://loc
 
 Portfolio lists tQMS (native QMS on testnet), USDT, WETH, WBTC, WQMS and USDC. Token artwork comes from [Qwap Testnet](https://testnet.qwap.xyz/). Converting tQMS to WQMS or back uses the wrapper contract at a 1:1 ratio, plus network fees. Both forms share the same Qwap pools. Withdrawals from these pools return the native asset.
 
-These screens use sample balances and pools in Simulation.
-
-| Wallet | Swap | Liquidity |
-| --- | --- | --- |
-| ![Wallet with sample address](docs/wallet.webp) | ![Simulated tQMS swap](docs/swap.webp) | ![Simulated liquidity contribution](docs/liquidity.webp) |
-
-![Portfolio with simulated USD estimate](docs/portfolio.webp)
-
 [Daily chart](docs/chart1280.webp) · [Mobile chart](docs/chart320.webp) · [Breakdown](docs/mix1280.webp) · [Mobile breakdown](docs/mix320.webp)
 
 Each UTC day is selectable by pointer, keyboard or touch. A dash means no saved observation. On testnet, open Breakdown and choose Pool comparison to request a separate rolling 7 or 30 day model. QMS Explorer resolves the starting block. QMS RPC supplies Qwap reserves and LP supply at both blocks. Missing, stale or inconsistent data suppresses results. For constant-product pools with relative price ratio r, fee-free impermanent loss is 2√r/(1+r) − 1. LP vs holding compares one LP unit with its starting token quantities valued at the final pool price. It includes changes in reserves per LP and cannot isolate trading fees, personal returns or compounded yield. No wallet address is needed for this comparison.
-
-[Mobile portfolio](docs/portfolio390.png) · [Dark portfolio](docs/portfolio-dark.png) · [Mobile dark portfolio](docs/portfolio390-dark.png) · [Remove liquidity in Simulation](docs/withdrawal.webp)
-
-[Contacts in simulation](docs/contacts.webp)
-
-[Mobile wallet menu](docs/wallet-entry.png) · [Create a wallet](docs/wallet-create.png)
 
 Tap the dimmed area outside the wallet to dismiss the top panel. Closing the form clears the password fields. You can also use the close button or Escape.
 
@@ -286,7 +163,7 @@ node preview.cjs
 
 The demo test captures screenshots in docs. The preview suite writes screenshots one directory above the project and exercises the wallet flow using a simulated provider. For the optional two-account local chain check install Foundry Anvil, set ANVIL if needed, and run node local-transfer.cjs. It uses localhost port 18954, mocked wallet authorization and a locally constructed explorer response. Never use live keys.
 
-See [test evidence](docs/TESTS.md), [security](SECURITY.md), [privacy](docs/PRIVACY.md), [Roadmap](docs/ROADMAP.md) and the [builder brief](docs/BUILDER.md).
+See [test evidence](docs/TESTS.md), [security](SECURITY.md), [privacy](docs/PRIVACY.md), [90-day roadmap](docs/ROADMAP.md) · [Roadmap preview](docs/roadmap.webp) and the [builder brief](docs/BUILDER.md).
 
 ## Qsendra Wallet (19480 only)
 

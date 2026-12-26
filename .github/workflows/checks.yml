@@ -31,6 +31,7 @@ jobs:
           node beta-test.cjs
           node beta3-test.cjs
           node token-wallet-test.cjs
+          node notifications-test.cjs
           node beta2-test.cjs
           node pool-ui-test.cjs
           node languages-test.cjs

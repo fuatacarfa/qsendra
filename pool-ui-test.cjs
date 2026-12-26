@@ -63,10 +63,9 @@ const { chromium } = require("playwright"),
       await p.keyboard.press("Escape");
     }
     await p.click(".noticeBell");
-    await p.click(".readAll");
-    assert.equal(await p.locator(".noticeRow[data-unread=true]").count(), 0);
-    await p.locator(".noticeRow").first().click();
-    assert(!(await p.locator(".notices").isVisible()));
+    assert.equal(await p.locator(".noticeRow").count(),0)
+    await p.locator(".noticeFeed p").waitFor()
+    await p.keyboard.press("Escape")
     console.log(
       "Seven languages, pool gaps, keyboard and notification feed passed",
     );

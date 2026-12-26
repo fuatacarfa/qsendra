@@ -1,13 +1,22 @@
-# Qsendra v2.0 · QMS Testnet yol haritası
+# Qsendra · 90 günlük yol haritası
 
-| Aşama | Kapsam | Kontrol |
-| --- | --- | --- |
-| Beta 3 · Kullanımda | tQMS, USDT ve USDC talepleri, yedekleme, kısmi ve fazla ödemeler | Yedekten dönen her işlem doğrulanır. Aynı işlem arşivde iki kez sayılmaz. |
-| Beta 3 · Önerilen | İsteğe bağlı müşteri bilgileri, kalan tutara özel bağlantı ve hatırlatmalar | Paylaşmadan önce önizleme sunulur. Müşteri bilgileri açık bağlantılara yazılmaz. |
-| Beta 4 · Planlanan | Cüzdan bağlantısı, RPC kesintileri, mobil performans ve erişilebilirlik | Kesilen imza, yavaş ağ, depolama hataları ve klavye kullanımı sınanır. İstek sayıları ve yükleme süreleri karşılaştırılır. |
-| Sürüm adayı | Yerleşik ve harici cüzdanlar, yedi dil ve iki tema | Gerçek Android ve iOS cihazlarda test, bağımsız güvenlik incelemesi ve kritik bulguların yeniden kontrolü gerekir. |
+QMS Testnet · Test sonuçlarına göre süreler değişebilir.
 
-WalletConnect için Reown yapılandırması ve başarılı bağlantı testi bekleniyor. Kararlı sürüm tarihi inceleme sonuçlarına bağlı.
+## 1–30. gün · Fatura takibi
+
+Kalan tutara özel ödeme bağlantısı ve paylaşmadan önce önizlenebilen hatırlatmalar eklemeyi planlıyoruz. Yedekten dönen kısmi ödemeleri farklı senaryolarda sınayacağız.
+
+## 31–60. gün · Bağlantı ve hız
+
+Ağ kesintisinden sonra bekleyen işlemlerin takibini sınayacağız. Mobil açılış süresini ölçüp tekrarlanan bakiye sorgularını azaltacağız.
+
+## 61–90. gün · Sürüm değerlendirmesi
+
+Android ve iOS’ta imza ekranlarını, yedi dilde iki temayı kontrol edeceğiz. Bilinen sorunları yayımlayıp sürüm adayına hazır olup olmadığımızı değerlendireceğiz.
+
+WalletConnect için Reown yapılandırması ve bağlantı testi gerekiyor. Ana ağ veya kararlı sürüm için tarih belirlenmedi.
+
+[Qsendra](https://qsendra.vercel.app/roadmap) · [TR](V2-PLAN-TR.md)
 
 ## İmza kuralları
 

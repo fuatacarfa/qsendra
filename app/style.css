@@ -3192,16 +3192,11 @@ html[data-theme=dark] :is(.queueBar,.historyRange),.dark :is(.queueBar,.historyR
 [data-state=Slow]{--dot:#df8b13}
 [data-state=Stalled]{--dot:#e35154}
 .networkState i,.chainNote i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dot,#8493a7);box-shadow:0 0 0 4px color-mix(in srgb,var(--dot,#8493a7) 13%,transparent);margin:0 5px 0 3px}
-dialog.queuePanel[open]{
- inset:0 0 0 auto;margin:0;width:min(504px,calc(100vw - 22px));height:100dvh;max-height:100dvh;
- padding:0 clamp(14px,3vw,24px) max(24px,env(safe-area-inset-bottom));gap:16px;
- background:var(--bg);border-radius:24px 0 0 24px;overflow-y:auto;font-size:14px
-}
-.queuePanel[open]>*{flex:none}
-dialog.queuePanel>.line:first-child{position:sticky;top:0;z-index:2;background:var(--bg);padding:16px 0;border-color:var(--edge)}
-.queuePanel h2{font-size:clamp(16px,3vw,20px);letter-spacing:-.03em;margin:0}
-.queuePanel .line h2 svg,.queueIcon,.rangeIcon{box-sizing:content-box;padding:9px;border-radius:13px;flex:none}
-.queuePanel .line button{width:44px;flex:none;background:var(--surface);border:1px solid var(--edge);border-radius:50%}
+dialog.queuePanel[open]{font-size:14px}
+.queuePanel .queueFeed{display:flex;flex-direction:column;gap:12px;overflow:auto;overscroll-behavior:contain;padding:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.queueFeed>*{flex:none}
+.queueFeed>p{text-align:center;font-size:13px;color:var(--soft);margin:6px 0 12px}
+.queueIcon,.rangeIcon{box-sizing:content-box;padding:9px;border-radius:13px;flex:none}
 .chainNote{display:grid;gap:6px;padding:3px 6px}
 .chainNote small{margin-left:24px}
 .chainNote p{margin:6px 0 0;font-size:13px;color:var(--soft);line-height:1.55}
@@ -3235,7 +3230,7 @@ dialog.queuePanel>.line:first-child{position:sticky;top:0;z-index:2;background:v
  .queueBar{font-size:12px}.statusDock{max-width:100%;flex-wrap:wrap;justify-content:center;border-radius:22px}
  .statusDock summary,.queueToggle{padding:0 9px}
  .queuePanel article{padding:14px;gap:10px}
- .queuePanel .line h2 svg{display:none}
+
  .app .historyRange summary{padding:9px 10px;gap:7px;font-size:12px}
  .rangeCount{font-size:11px;gap:4px}.rangeIcon{padding:6px}.rangeZone{display:none}
  .rangeTitle small{font-size:10px}.rangeCount b{min-width:22px}
@@ -3428,10 +3423,10 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .queueInner{max-width:100%}
 .queueBar .noticeBell{display:grid;place-items:center;position:relative;min-width:44px;border-radius:15px;border:1px solid var(--line)}
 .noticeBell i{clip-path:none;position:absolute;right:9px;top:8px;width:8px;height:8px;border-radius:100%;background:var(--blue);box-shadow:0 0 0 2px var(--bg)}
-.app dialog.notices[open]{gap:0;margin:clamp(8px,3vh,28px) clamp(8px,2vw,24px) auto auto;display:flex;flex-direction:column;width:min(430px,94vw);height:fit-content;max-height:min(650px,78dvh);overflow:hidden;padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 70px #0003}
+.app dialog:is(.notices,.queuePanel)[open]{inset:0;gap:0;margin:clamp(8px,3vh,28px) clamp(8px,2vw,24px) auto auto;display:flex;flex-direction:column;width:min(430px,calc(100% - 2 * clamp(8px,2vw,24px)));height:fit-content;max-height:min(650px,78dvh);overflow:hidden;padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 70px #0003}
 .noticeHead{padding:15px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(115deg,color-mix(in srgb,var(--blue) 8%,var(--bg)),var(--bg));flex:none}
-.notices .line,.noticeHead h2,.noticeHead button,.noticeRow i{display:flex;align-items:center;gap:8px}
-.notices .line{justify-content:space-between}
+.noticeHead .line,.noticeHead h2,.noticeHead button,.noticeRow i{display:flex;align-items:center;gap:8px}
+.noticeHead .line{justify-content:space-between}
 .noticeHead h2{font-size:18px;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
 .noticeHead h2 svg,.noticeHead button.readAll{color:var(--blue)}
 .noticeHead em{font-style:normal;font-size:12px;border-radius:20px;padding:3px 8px;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}

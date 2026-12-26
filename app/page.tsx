@@ -1951,7 +1951,6 @@ function Dashboard({
         <div className="footGroup">
           <h3>{tr("Project")}</h3>
           <a href={sitePath("/about")}>{tr("About")}</a>
-          <a href={sitePath("/roadmap")}>{tr("Roadmap")}</a>
           <a href={sitePath("/analytics")}>{tr("Analytics")}</a>
         </div>
         <div className="footGroup">

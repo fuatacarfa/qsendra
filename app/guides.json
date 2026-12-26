@@ -411,68 +411,68 @@
  ],
  "roadmap": [
   [
-   "Yol haritası",
-   "Hoja de ruta",
-   "Roteiro",
-   "路线图",
-   "Peta jalan",
-   "Дорожная карта"
+   "90 günlük yol haritası",
+   "Hoja de ruta de 90 días",
+   "Roteiro de 90 dias",
+   "90 天路线图",
+   "Peta jalan 90 hari",
+   "План на 90 дней"
   ],
   [
-   "QMS Testnet · Sürüm önceliklerini test sonuçlarına göre belirliyoruz.",
-   "QMS Testnet · Las prioridades dependen de las pruebas.",
-   "QMS Testnet · As prioridades dependem dos testes.",
-   "QMS 测试网 · 发布优先级取决于测试结果。",
-   "QMS Testnet · Prioritas rilis mengikuti hasil pengujian.",
-   "QMS Testnet · Приоритеты зависят от результатов тестов."
+   "QMS Testnet · Test sonuçlarına göre süreler değişebilir.",
+   "QMS Testnet · Los plazos pueden cambiar tras las pruebas.",
+   "QMS Testnet · Os prazos podem mudar após os testes.",
+   "QMS 测试网 · 时间安排可能根据测试结果调整。",
+   "QMS Testnet · Jadwal dapat berubah setelah pengujian.",
+   "QMS Testnet · Сроки могут измениться после тестов."
   ],
   [
-   "Beta 3 · Fatura takibi",
-   "Beta 3 · Seguimiento de facturas",
-   "Beta 3 · Controle de faturas",
-   "Beta 3 · 发票追踪",
-   "Beta 3 · Pelacakan tagihan",
-   "Beta 3 · Учёт счетов"
+   "1–30. gün · Fatura takibi",
+   "Días 1–30 · Saldos de facturas",
+   "Dias 1–30 · Saldo das faturas",
+   "第 1–30 天 · 发票余额",
+   "Hari 1–30 · Sisa tagihan",
+   "Дни 1–30 · Остаток по счетам"
   ],
   [
-   "tQMS, USDT ve USDC faturalarında kalan tutarı ve fazla ödemeleri izleyin. Önerilen transferleri kontrol ederek eşleştirin.",
-   "Consulta saldos y pagos en exceso en tQMS, USDT y USDC. Revisa las sugerencias antes de vincularlas.",
-   "Acompanhe saldos e excedentes em tQMS, USDT e USDC. Confira as sugestões antes de vinculá-las.",
-   "跟踪 tQMS、USDT 和 USDC 的部分付款和超额付款。关联前请核对建议的转账。",
-   "Pantau sisa dan kelebihan bayar dalam tQMS, USDT dan USDC. Periksa saran sebelum menautkan.",
-   "Следите за остатком и переплатой в tQMS, USDT и USDC. Проверяйте переводы перед привязкой."
+   "Kalan tutara özel ödeme bağlantısı ve paylaşmadan önce önizlenebilen hatırlatmalar eklemeyi planlıyoruz. Yedekten dönen kısmi ödemeleri farklı senaryolarda sınayacağız.",
+   "Crear enlaces para el saldo pendiente y previsualizar recordatorios antes de compartirlos. Probar pagos parciales tras restaurar una copia.",
+   "Criar links para o saldo restante e visualizar lembretes antes de compartilhar. Testar pagamentos parciais após restaurar um backup.",
+   "为余款生成支付链接，分享前预览提醒。测试恢复备份后的部分付款。",
+   "Buat tautan untuk sisa tagihan dan pratinjau pengingat sebelum dibagikan. Uji pembayaran sebagian setelah pemulihan cadangan.",
+   "Создать ссылки на остаток и предпросмотр напоминаний. Проверить частичные платежи после восстановления копии."
   ],
   [
-   "Sırada · Fatura araçları",
-   "Próximo paso · Facturación",
-   "A seguir · Faturamento",
-   "下一步 · 开票工具",
-   "Berikutnya · Alat tagihan",
-   "Далее · Работа со счетами"
+   "31–60. gün · Bağlantı ve hız",
+   "Días 31–60 · Conexión y velocidad",
+   "Dias 31–60 · Conexão e velocidade",
+   "第 31–60 天 · 连接与性能",
+   "Hari 31–60 · Koneksi dan kecepatan",
+   "Дни 31–60 · Связь и скорость"
   ],
   [
-   "İsteğe bağlı müşteri bilgileri ve kalan tutar için hatırlatmalar planlıyoruz. Paylaşım kararı sizde kalacak.",
-   "Evaluaremos datos opcionales del cliente y recordatorios de saldo. Tú decides qué compartir.",
-   "Vamos avaliar dados opcionais do cliente e lembretes de saldo. Você decide o que compartilhar.",
-   "计划添加可选客户信息和余款提醒。由你决定分享内容。",
-   "Kami akan mengevaluasi data pelanggan opsional dan pengingat saldo. Anda menentukan apa yang dibagikan.",
-   "Изучим добавление данных клиента и напоминаний об остатке. Вы решаете, чем делиться."
+   "Ağ kesintisinden sonra bekleyen işlemlerin takibini sınayacağız. Mobil açılış süresini ölçüp tekrarlanan bakiye sorgularını azaltacağız.",
+   "Probar el seguimiento de pagos tras una desconexión. Medir la carga móvil y reducir consultas repetidas de saldo.",
+   "Testar pagamentos pendentes após falhas de conexão. Medir o carregamento móvel e reduzir consultas repetidas de saldo.",
+   "测试断线后待处理交易的跟踪，测量移动端加载时间并减少重复余额查询。",
+   "Uji pelacakan pembayaran setelah koneksi terputus. Ukur waktu muat seluler dan kurangi permintaan saldo berulang.",
+   "Проверить отслеживание платежей после обрыва связи. Измерить загрузку на телефонах и сократить повторные запросы баланса."
   ],
   [
-   "Beta 4 · Güvenilirlik",
-   "Beta 4 · Fiabilidad",
-   "Beta 4 · Confiabilidade",
-   "Beta 4 · 可靠性",
-   "Beta 4 · Keandalan",
-   "Beta 4 · Надёжность"
+   "61–90. gün · Sürüm değerlendirmesi",
+   "Días 61–90 · Revisión de versión",
+   "Dias 61–90 · Revisão da versão",
+   "第 61–90 天 · 版本评估",
+   "Hari 61–90 · Evaluasi rilis",
+   "Дни 61–90 · Проверка версии"
   ],
   [
-   "Sürüm adayından önce ağ kesintisi sonrası cüzdan bağlantısını, mobil performansı ve imza ekranlarını test edeceğiz.",
-   "Antes de la versión candidata probaremos la reconexión de la cartera, el rendimiento móvil y las solicitudes de firma.",
-   "Antes da versão candidata testaremos a reconexão da carteira, o desempenho móvel e as solicitações de assinatura.",
-   "发布候选版前将测试钱包断线重连、移动性能和签名提示。",
-   "Sebelum kandidat rilis, kami akan menguji koneksi ulang dompet, kinerja seluler dan permintaan tanda tangan.",
-   "Перед выпуском кандидатной версии проверим восстановление связи с кошельком, скорость на мобильных устройствах и запросы подписи."
+   "Android ve iOS’ta imza ekranlarını, yedi dilde iki temayı kontrol edeceğiz. Bilinen sorunları yayımlayıp sürüm adayına hazır olup olmadığımızı değerlendireceğiz.",
+   "Revisar firmas en Android e iOS, comprobar siete idiomas en ambos temas y publicar problemas conocidos antes de decidir sobre la versión candidata.",
+   "Revisar assinaturas no Android e iOS, testar sete idiomas nos dois temas e publicar problemas conhecidos antes de decidir sobre a versão candidata.",
+   "检查安卓和 iOS 上的签名提示，测试两种主题和七种语言，公布已知问题后再决定是否推出候选版。",
+   "Tinjau tanda tangan di Android dan iOS, uji tujuh bahasa dalam kedua tema dan terbitkan masalah yang diketahui sebelum menentukan kandidat rilis.",
+   "Проверить подписи на Android и iOS и семь языков в обеих темах. Опубликовать известные проблемы и оценить готовность к выпуску."
   ]
  ]
 }

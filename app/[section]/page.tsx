@@ -47,20 +47,20 @@ const guides: Record<
     ],
   },
   roadmap: {
-    title: "Roadmap",
-    lead: "QMS Testnet \u00b7 Release priorities depend on test results.",
+    title: "90-day roadmap",
+    lead: "QMS Testnet \u00b7 Target windows may change after testing.",
     sections: [
       [
-        "Beta 3 · Invoice tracking",
-        "Track partial payments and overpayments in tQMS, USDT and USDC. Review suggested transfers before linking them.",
+        "Days 1–30 · Invoice balances",
+        "Create links for the remaining balance and preview reminders before sharing. Test partial payments after a backup restore.",
       ],
       [
-        "Next · Billing tools",
-        "Explore optional customer details and reminders for unpaid balances. Keep sharing under your control.",
+        "Days 31–60 · Connection and speed",
+        "Test pending payments after a connection loss. Measure mobile load times and reduce repeated balance requests.",
       ],
       [
-        "Beta 4 · Reliability",
-        "Test wallet recovery after network interruptions, measure mobile performance and review signing prompts before the release candidate.",
+        "Days 61–90 · Release review",
+        "Review wallet approvals on Android and iOS, check seven languages in both themes and publish known issues before deciding on a release candidate.",
       ],
     ],
   },

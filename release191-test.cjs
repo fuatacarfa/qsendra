@@ -110,7 +110,7 @@ const original = {
       if (mode === "Cancel") {
         await panel.locator("h2").click();
         assert(await panel.isVisible());
-        assert.equal((await panel.boundingBox()).height, p.viewportSize().height);
+        assert((await panel.boundingBox()).height <= Math.min(650,p.viewportSize().height*0.78)+1);
         await p.mouse.click(5, 300);
         await panel.waitFor({ state: "hidden" });
         assert(!(await p.innerText(".networkState summary")).includes("#"));

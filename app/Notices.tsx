@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bell,
   X,
@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "./Language";
 import { useBackdrop } from "./useBackdrop";
-import type { Tx } from "./payments";
+import { demo, type Tx } from "./payments";
 export default function Notices({
   items,
   hidden,
@@ -29,12 +29,62 @@ export default function Notices({
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => ref.current?.close();
   const backdrop = useBackdrop(close);
-  const list = items
-    .filter((t) => !t.archived && (t.from === account || t.to === account))
-    .slice(0, 20);
-  const [seen, mark] = useState<string[]>([]);
-  const ids = list.map((t) => t.hash + t.status);
-  const unread = ids.filter((id) => !seen.includes(id)).length;
+  const key = "qs-notices-19480-" + account.toLowerCase();
+  const [since] = useState(() => {
+    const now = Math.floor(Date.now() / 1000) * 1000;
+    try {
+      const start = Number(localStorage.getItem(key));
+      if (Number.isSafeInteger(start) && start > 0 && start <= now)
+        return start;
+    } catch {}
+    return now;
+  });
+  const readKey = key + "-read";
+  function readIds(): string[] {
+    try {
+      const data = JSON.parse(localStorage.getItem(readKey) ?? "[]");
+      if (Array.isArray(data))
+        return data.filter((id) => typeof id === "string");
+    } catch {}
+    return [];
+  }
+  const [seen, setSeen] = useState(() => new Set(readIds()));
+  const [storageError, failed] = useState(false);
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, String(since));
+    } catch {
+      failed(true);
+    }
+    if (demo) return;
+    const sync = (event: StorageEvent) => {
+      if (event.key === readKey)
+        setSeen((prev) => new Set([...prev, ...readIds()]));
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [key, since]);
+  function mark(ids: string[]) {
+    const next = new Set([...seen, ...readIds(), ...ids]);
+    setSeen(next);
+    try {
+      localStorage.setItem(readKey, JSON.stringify([...next]));
+    } catch {
+      failed(true);
+    }
+  }
+  const id = (t: Tx) =>
+    t.hash.toLowerCase() + ":" + (t.cancelled ? "Cancelled" : t.status);
+  const list = items.filter(
+    (t) =>
+      !t.archived &&
+      !t.legacy &&
+      (t.from === account || t.to === account) &&
+      (t.time >= since || seen.has(t.hash.toLowerCase() + ":Pending")) &&
+      !seen.has(id(t)),
+  );
+  const ids = list.map(id);
+  const unread = list.length;
   const date = (t: Tx) =>
     new Date(t.time).toLocaleDateString(lang, {
       day: "numeric",
@@ -84,6 +134,9 @@ export default function Notices({
           )}
         </div>
         <div className="noticeFeed">
+          {storageError && (
+            <p role="alert">{tr("Browser storage unavailable.")}</p>
+          )}
           {!list.length && <p>{tr("No notifications")}</p>}
           {list.map((t, i) => {
             const Icon = t.cancelled
@@ -105,9 +158,9 @@ export default function Notices({
                 <button
                   data-state={t.cancelled ? "Cancelled" : t.status}
                   className="noticeRow"
-                  data-unread={!seen.includes(ids[i])}
+                  data-unread="true"
                   onClick={() => {
-                    mark([...seen, ids[i]].slice(-60));
+                    mark([ids[i]]);
                     close();
                     open(t);
                   }}
@@ -134,7 +187,11 @@ export default function Notices({
                     })}
                   </small>
                   {!hidden && !t.approval && !t.cancelled && (
-                    <b title={t.amount + " " + (t.market?.first || t.token || "tQMS")}>
+                    <b
+                      title={
+                        t.amount + " " + (t.market?.first || t.token || "tQMS")
+                      }
+                    >
                       {amount(t.amount)} {t.market?.first || t.token || "tQMS"}
                     </b>
                   )}

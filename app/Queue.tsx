@@ -115,7 +115,8 @@ export default function Queue({
       .filter(
         (r) =>
           r.status === "Confirmed" &&
-          r.token === t.token && r.approval === t.approval &&
+          r.token === t.token &&
+          r.approval === t.approval &&
           r.market?.kind === t.market?.kind &&
           r.time > Date.now() - 7 * 86400000 &&
           r.observedSeconds &&
@@ -257,7 +258,7 @@ export default function Queue({
             onClick={() => {
               now(Date.now());
               dialog.current?.showModal();
-              dialog.current?.scrollTo(0, 0);
+              dialog.current?.querySelector(".queueFeed")?.scrollTo(0, 0);
             }}
           >
             <Clock3 size={16} />
@@ -280,225 +281,229 @@ export default function Queue({
           mark("");
         }}
       >
-        <div className="line">
-          <h2 id="queueTitle">
-            <Clock3 size={21} />
-            {tr("Pending transactions")} <b>{pending.length}</b>
-          </h2>
-          <button aria-label={tr("Close")} disabled={working} onClick={close}>
-            <X size={19} />
-          </button>
+        <div className="noticeHead">
+          <div className="line">
+            <h2 id="queueTitle">
+              <Clock3 size={19} />
+              {tr("Pending transactions")} <em>{pending.length}</em>
+            </h2>
+            <button aria-label={tr("Close")} disabled={working} onClick={close}>
+              <X size={19} />
+            </button>
+          </div>
         </div>
-        <div className="chainNote" data-state={status}>
-          <strong>
-            <i />
-            QMS Testnet · {tr(status)} {ago && " · " + ago}
-          </strong>
-          {block && (
-            <small>
-              #{block.height} · {new Date(block.time).toLocaleString(lang)}
-            </small>
-          )}
-          {(!block || status === "Stalled") && (
-            <p role="alert">
-              <AlertCircle size={16} />
-              {tr(pause)}
-            </p>
-          )}
-        </div>
-        {!pending.length && <p>{tr("No pending transactions")}</p>}
-        {[...visible, ...unseen, ...recent].map((t, i) => (
-          <article key={t.hash}>
-            {i === visible.length && unseen.length > 0 && (
-              <h3 className="unseenTitle">
-                {tr("Not found on QMS")} ({unseen.length})
-              </h3>
+        <div className="queueFeed">
+          <div className="chainNote" data-state={status}>
+            <strong>
+              <i />
+              QMS Testnet · {tr(status)} {ago && " · " + ago}
+            </strong>
+            {block && (
+              <small>
+                #{block.height} · {new Date(block.time).toLocaleString(lang)}
+              </small>
             )}
-            {i === pending.length && <h3>{tr("Activity")}</h3>}
-            <div className="queueItem">
-              <span className="queueIcon">
-                {t.market?.kind === "Swap" ? (
-                  <ArrowLeftRight size={19} />
-                ) : t.market ? (
-                  <Layers size={19} />
-                ) : (
-                  <Send size={18} />
-                )}
-              </span>
-              <div>
-                <strong>
-                  {tr(
-                    t.cancelling
-                      ? "Cancel"
-                      : t.approval
-                        ? "Token approval"
-                        : t.market?.kind ||
-                          (t.legacy ? "Transaction details" : "Send"),
+            {(!block || status === "Stalled") && (
+              <p role="alert">
+                <AlertCircle size={16} />
+                {tr(pause)}
+              </p>
+            )}
+          </div>
+          {!pending.length && <p>{tr("No pending transactions")}</p>}
+          {[...visible, ...unseen, ...recent].map((t, i) => (
+            <article key={t.hash}>
+              {i === visible.length && unseen.length > 0 && (
+                <h3 className="unseenTitle">
+                  {tr("Not found on QMS")} ({unseen.length})
+                </h3>
+              )}
+              {i === pending.length && <h3>{tr("Activity")}</h3>}
+              <div className="queueItem">
+                <span className="queueIcon">
+                  {t.market?.kind === "Swap" ? (
+                    <ArrowLeftRight size={19} />
+                  ) : t.market ? (
+                    <Layers size={19} />
+                  ) : (
+                    <Send size={18} />
                   )}
-                </strong>
-                <small>{new Date(t.time).toLocaleString(lang)}</small>
-                {t.status === "Pending" && (
-                  <div className="qsBadge">
-                    {tr("Elapsed")} ·{" "}
-                    {Math.max(0, Math.floor((clock - t.time) / 1000))} s
-                    <div>{typical(t)}</div>
-                    {t.expires && (
-                      <div>
-                        {tr("Deadline")} ·{" "}
-                        {new Date(t.expires * 1000).toLocaleTimeString(lang)}
-                      </div>
+                </span>
+                <div>
+                  <strong>
+                    {tr(
+                      t.cancelling
+                        ? "Cancel"
+                        : t.approval
+                          ? "Token approval"
+                          : t.market?.kind ||
+                            (t.legacy ? "Transaction details" : "Send"),
                     )}
-                    <div>
-                      {tr(
-                        unseen.includes(t) || missing === t.hash
-                          ? "Transaction not found on QMS yet."
-                          : t.previous
-                            ? "Only one transaction can confirm. Cancellation is not guaranteed."
-                            : blocked
-                              ? "Use your wallet’s activity screen to speed up or cancel."
-                              : "Pending",
+                  </strong>
+                  <small>{new Date(t.time).toLocaleString(lang)}</small>
+                  {t.status === "Pending" && (
+                    <div className="qsBadge">
+                      {tr("Elapsed")} ·{" "}
+                      {Math.max(0, Math.floor((clock - t.time) / 1000))} s
+                      <div>{typical(t)}</div>
+                      {t.expires && (
+                        <div>
+                          {tr("Deadline")} ·{" "}
+                          {new Date(t.expires * 1000).toLocaleTimeString(lang)}
+                        </div>
                       )}
+                      <div>
+                        {tr(
+                          unseen.includes(t) || missing === t.hash
+                            ? "Transaction not found on QMS yet."
+                            : t.previous
+                              ? "Only one transaction can confirm. Cancellation is not guaranteed."
+                              : blocked
+                                ? "Use your wallet’s activity screen to speed up or cancel."
+                                : "Pending",
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
+                <span className="queueLabel" data-state={t.status}>
+                  {tr(t.cancelled ? "Cancelled" : t.status)}
+                </span>
               </div>
-              <span className="queueLabel" data-state={t.status}>
-                {tr(t.cancelled ? "Cancelled" : t.status)}
-              </span>
-            </div>
-            {!hidden && !t.legacy && !t.cancelling && !t.approval && (
-              <div className="queueAmount">
-                {t.amount} {t.market?.first || t.token || "tQMS"} <span>→</span>{" "}
-                {t.market?.second || short(t.to)}
-              </div>
-            )}
-            {[t.hash, t.previous].map(
-              (h) =>
-                h && (
-                  <a
-                    key={h}
-                    href={explorer + "/tx/" + h}
-                    target="_blank"
-                    rel="noreferrer"
+              {!hidden && !t.legacy && !t.cancelling && !t.approval && (
+                <div className="queueAmount">
+                  {t.amount} {t.market?.first || t.token || "tQMS"}{" "}
+                  <span>→</span> {t.market?.second || short(t.to)}
+                </div>
+              )}
+              {[t.hash, t.previous].map(
+                (h) =>
+                  h && (
+                    <a
+                      key={h}
+                      href={explorer + "/tx/" + h}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <code>{short(h)}</code>
+                      <span>
+                        {tr("View on explorer ↗").replace(/↗/g, "")}{" "}
+                        <ArrowUpRight size={14} />
+                      </span>
+                    </a>
+                  ),
+              )}
+              {t.status === "Pending" && (
+                <div className="queueButtons">
+                  <button
+                    disabled={working || blocked}
+                    onClick={() => act(t, "check")}
                   >
-                    <code>{short(h)}</code>
-                    <span>
-                      {tr("View on explorer ↗").replace(/↗/g, "")}{" "}
-                      <ArrowUpRight size={14} />
-                    </span>
-                  </a>
-                ),
-            )}
-            {t.status === "Pending" && (
-              <div className="queueButtons">
+                    <RefreshCw size={14} />
+                    {tr("Check again")}
+                  </button>
+                  {!t.previous && !unseen.includes(t) && missing !== t.hash && (
+                    <>
+                      {t.value != null && (
+                        <button
+                          disabled={working || blocked}
+                          onClick={() => act(t, "speed")}
+                        >
+                          {tr("Speed up")}
+                        </button>
+                      )}
+                      <button
+                        disabled={working || blocked}
+                        onClick={() => act(t, "cancel")}
+                      >
+                        {tr("Cancel")}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+              {(selected === t.hash || t.status === "Pending") && (
+                <div role="status">
+                  {selected === t.hash &&
+                    (working ? tr("Please wait…") : tr(message))}
+                  {t.status === "Pending" && (
+                    <>
+                      {(missing === t.hash || unseen.includes(t)) && (
+                        <p>
+                          {tr(
+                            "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.",
+                          )}{" "}
+                          {tr(
+                            "Replacement requires a pending transaction in the wallet.",
+                          )}
+                        </p>
+                      )}
+                      <button
+                        disabled={working}
+                        onClick={async () => {
+                          if (
+                            await decide(
+                              tr(
+                                "Remove from this list? Confirmation checks will continue. This does not cancel the transaction. Do not resend.",
+                              ),
+                              tr,
+                            )
+                          )
+                            archive(t);
+                        }}
+                      >
+                        {tr("Remove from this list")}
+                      </button>
+                    </>
+                  )}
+                  {proposalInfo?.hash === t.hash &&
+                    !unseen.includes(t) &&
+                    !warning &&
+                    t.status === "Pending" && (
+                      <section className="lpEstimate">
+                        <strong>
+                          {tr(proposalInfo.cancel ? "Cancel" : "Speed up")} ·{" "}
+                          {tr("Nonce")} {Number(proposalInfo.tx.nonce)}
+                        </strong>
+                        <span>
+                          {tr("To")} · {proposalInfo.tx.to}
+                        </span>
+                        <span>
+                          {tr("Maximum fee")} · {proposalInfo.fee} tQMS
+                        </span>
+                        <small>
+                          {tr(
+                            "Only one transaction can confirm. Cancellation is not guaranteed.",
+                          )}
+                        </small>
+                        <button
+                          className="primary"
+                          disabled={working || blocked}
+                          onClick={() => act(t, "confirm")}
+                        >
+                          {tr("Confirm in wallet")}
+                        </button>
+                        <button onClick={() => review(undefined)}>
+                          {tr("Back")}
+                        </button>
+                      </section>
+                    )}
+                </div>
+              )}
+              {t.status === "Failed" && !t.cancelling && !t.legacy && (
                 <button
                   disabled={working || blocked}
-                  onClick={() => act(t, "check")}
+                  onClick={() => {
+                    close();
+                    retry(t);
+                  }}
                 >
-                  <RefreshCw size={14} />
-                  {tr("Check again")}
+                  {tr("Retry")}
                 </button>
-                {!t.previous && !unseen.includes(t) && missing !== t.hash && (
-                  <>
-                    {t.value != null && (
-                      <button
-                        disabled={working || blocked}
-                        onClick={() => act(t, "speed")}
-                      >
-                        {tr("Speed up")}
-                      </button>
-                    )}
-                    <button
-                      disabled={working || blocked}
-                      onClick={() => act(t, "cancel")}
-                    >
-                      {tr("Cancel")}
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-            {(selected === t.hash || t.status === "Pending") && (
-              <div role="status">
-                {selected === t.hash &&
-                  (working ? tr("Please wait…") : tr(message))}
-                {t.status === "Pending" && (
-                  <>
-                    {(missing === t.hash || unseen.includes(t)) && (
-                      <p>
-                        {tr(
-                          "No reliable confirmation was received. Check your wallet history and the explorer. Do not resend this payment.",
-                        )}{" "}
-                        {tr(
-                          "Replacement requires a pending transaction in the wallet.",
-                        )}
-                      </p>
-                    )}
-                    <button
-                      disabled={working}
-                      onClick={async () => {
-                        if (
-                          await decide(
-                            tr(
-                              "Remove from this list? Confirmation checks will continue. This does not cancel the transaction. Do not resend.",
-                            ),
-                            tr,
-                          )
-                        )
-                          archive(t);
-                      }}
-                    >
-                      {tr("Remove from this list")}
-                    </button>
-                  </>
-                )}
-                {proposalInfo?.hash === t.hash &&
-                  !unseen.includes(t) &&
-                  !warning &&
-                  t.status === "Pending" && (
-                    <section className="lpEstimate">
-                      <strong>
-                        {tr(proposalInfo.cancel ? "Cancel" : "Speed up")} ·{" "}
-                        {tr("Nonce")} {Number(proposalInfo.tx.nonce)}
-                      </strong>
-                      <span>
-                        {tr("To")} · {proposalInfo.tx.to}
-                      </span>
-                      <span>
-                        {tr("Maximum fee")} · {proposalInfo.fee} tQMS
-                      </span>
-                      <small>
-                        {tr(
-                          "Only one transaction can confirm. Cancellation is not guaranteed.",
-                        )}
-                      </small>
-                      <button
-                        className="primary"
-                        disabled={working || blocked}
-                        onClick={() => act(t, "confirm")}
-                      >
-                        {tr("Confirm in wallet")}
-                      </button>
-                      <button onClick={() => review(undefined)}>
-                        {tr("Back")}
-                      </button>
-                    </section>
-                  )}
-              </div>
-            )}
-            {t.status === "Failed" && !t.cancelling && !t.legacy && (
-              <button
-                disabled={working || blocked}
-                onClick={() => {
-                  close();
-                  retry(t);
-                }}
-              >
-                {tr("Retry")}
-              </button>
-            )}
-          </article>
-        ))}
+              )}
+            </article>
+          ))}
+        </div>
       </dialog>
     </div>
   );
