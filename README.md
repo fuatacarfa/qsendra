@@ -28,6 +28,16 @@ The [Qwap pair contract](https://testnet.qmsscan.io/address/0x9e8529d158E1FcCF8f
 
 For open positions, each deposit follows a hypothetical fee-free constant product curve at the current pool ratio. Partial exits reduce all lots proportionally. Compare this model with holding at the pool ratio for impermanent loss, and with remaining assets at estimated USD prices for estimated fee effects. These estimates overlap with P/L. Under Pool comparison, select a pair without an active position to request closed history. A zero balance and reconciled movements are required.
 
+### Qwap pool analytics and notifications
+
+[Mobile volume](docs/volume360.webp) · [Mobile TVL](docs/tvl360.webp) · [Desktop volume](docs/volume1100.webp) · [Desktop TVL](docs/tvl1100.webp) · [Notification center](docs/notices.webp)
+
+Select one of six Qwap testnet pools in Analytics. Volume covers the whole pool across interfaces. It uses Qwap's USD estimates, grouped into 24-hour windows from the source start time. A shorter final interval and partial history are possible. Hover, focus or tap for the interval in UTC. Estimated gross fees use 0.30% of the displayed pool volume. They do not represent a wallet payout.
+
+TVL loads on demand. QMS Explorer locates each closing block and QMS RPC provides historical reserves. USD valuations use contemporaneous pool prices and assumed dollar pegs. Missing samples and blocks more than five minutes behind the target time appear as gaps. Up to four snapshots load concurrently. The server shares identical requests and caches results in memory for up to five minutes.
+
+The bell opens the last 20 wallet notifications grouped by local date. The header stays fixed while the list scrolls. Amounts use up to six significant digits. Open the transaction for details. Read state is session-local.
+
 [Mobile portfolio](docs/beta2-mobile.webp) · [Desktop portfolio](docs/beta2-portfolio.webp) · [Deposit review](docs/beta2-review.webp)
 
 ## Beta 1 · Invoice payments

@@ -30,3 +30,5 @@ If enabled, choosing WalletConnect starts a third-party relay session. The relay
 When enabled, this browser stores up to 30 UTC days of estimated USD totals under a network and address-specific key. Other users of the same browser profile may see these values. Hiding balances masks the chart and pauses collection. Turning off history removes the saved series for that account. The demo creates example values in memory. No portfolio history is uploaded.
 
 Opening LP history shares the selected public wallet and pool addresses with QMS Explorer. QMS RPC receives transaction hashes, pool reads and a public balance check. Calculations stay in memory. Closing the panel stops further batches. Simulation uses in-memory data only.
+
+Analytics requests public pool symbols, the metric and a 7 or 30 day window from /api/pool-series. The server uses public Qwap market data and may query QMS Explorer and RPC for historical blocks and reserves. This request does not require a wallet address or signature.

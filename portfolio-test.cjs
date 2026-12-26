@@ -189,3 +189,14 @@ async function windowCheck(){
  }finally{global.fetch=original}
 }
 windowCheck().catch(e=>{console.error(e);process.exitCode=1});
+const poolSeries=load("app/api/pool-series/series.ts");
+const hour=3600000,iso=i=>new Date(i*hour).toISOString();
+const samples={start:iso(0),end:iso(25),interval_seconds:3600,as_of_block:{time:iso(25)},total_volume_usd:"50",points:Array.from({length:25},(_,i)=>({timestamp:iso(i+1),volume_usd:"2"}))};
+const series=poolSeries.aggregate(samples,7,25*hour);
+assert.deepEqual(series.points.map(p=>p.volume),[48,2]);
+assert.throws(()=>poolSeries.aggregate({...samples,total_volume_usd:"51"},7,25*hour));
+assert.throws(()=>poolSeries.aggregate({...samples,points:samples.points.slice(1)},7,25*hour));
+assert.throws(()=>poolSeries.aggregate(samples,7,28*hour));
+samples.points[1].volume_usd=null;
+assert.throws(()=>poolSeries.aggregate(samples,7,25*hour));
+console.log("Pool time buckets and missing data checks passed");

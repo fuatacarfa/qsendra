@@ -7,13 +7,17 @@ export default function PoolComparison({
   period,
   positions,
   account,
+  initial,
 }: {
   period: number;
   positions: Position[];
   account?: string;
+  initial?: string;
 }) {
   const { tr, lang } = useLanguage();
-  const [id, choose] = useState(positions[0]?.id || pools["USDT-tQMS"]);
+  const [id, choose] = useState(
+    initial || positions[0]?.id || pools["USDT-tQMS"],
+  );
   const [result, show] = useState<Awaited<
     ReturnType<typeof comparePool>
   > | null>();
@@ -33,21 +37,25 @@ export default function PoolComparison({
       <summary>{tr("Pool comparison")}</summary>
       <small>{tr("Pool model only. Excludes your deposits and gas.")}</small>
       <div className="insRow">
-        <select
-          aria-label={tr("Liquidity")}
-          value={id}
-          disabled={busy}
-          onChange={(e) => {
-            choose(e.target.value);
-            show(undefined);
-          }}
-        >
-          {Object.entries(pools).map(([pair, address]) => (
-            <option key={address} value={address}>
-              {pair.replace("-", " / ")}
-            </option>
-          ))}
-        </select>
+        {initial ? (
+          <b>{pair.join(" / ")}</b>
+        ) : (
+          <select
+            aria-label={tr("Liquidity")}
+            value={id}
+            disabled={busy}
+            onChange={(e) => {
+              choose(e.target.value);
+              show(undefined);
+            }}
+          >
+            {Object.entries(pools).map(([pair, address]) => (
+              <option key={address} value={address}>
+                {pair.replace("-", " / ")}
+              </option>
+            ))}
+          </select>
+        )}
         <button
           disabled={busy}
           onClick={async () => {

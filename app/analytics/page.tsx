@@ -1,5 +1,5 @@
 "use client";
-import PoolComparison from "../PoolComparison";
+import PoolChart from "./PoolChart";
 import Trends from "./Trends";
 import { useEffect, useState } from "react";
 import {
@@ -179,7 +179,6 @@ export default function Analytics() {
             ))}
           </div>
         </div>
-        <PoolComparison key={days} period={days} positions={[]} />
         <div className="paHero">
           <svg viewBox="0 0 600 320" aria-hidden="true">
             {Array.from({ length: 80 }, (_, i) => (
@@ -210,6 +209,7 @@ export default function Analytics() {
             <RefreshCw />
           </button>
         </div>
+        <PoolChart days={days} tick={tick} />
         {error && data && (
           <p role="alert">
             {tr("Unable to refresh. Try again.")} ·{" "}

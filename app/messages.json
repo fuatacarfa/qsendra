@@ -1,4 +1,52 @@
 {
+  "Swap volume": [
+    "Takas hacmi",
+    "Volumen de swaps",
+    "Volume de trocas",
+    "兑换量",
+    "Volume swap",
+    "Объём обменов"
+  ],
+  "Total value locked": [
+    "Kilitli toplam değer",
+    "Valor total bloqueado",
+    "Valor total bloqueado",
+    "总锁仓价值",
+    "Total nilai terkunci",
+    "Общая стоимость активов в пуле"
+  ],
+  "Pool-wide estimates": [
+    "Havuz geneli · Tahmini USD",
+    "Estimaciones del pool en USD",
+    "Estimativas do pool em USD",
+    "全池估算（美元）",
+    "Estimasi seluruh pool dalam USD",
+    "Оценка всего пула в USD"
+  ],
+  "Gross fees": [
+    "Brüt takas ücretleri",
+    "Comisiones brutas",
+    "Taxas brutas",
+    "手续费总额",
+    "Biaya bruto",
+    "Валовые комиссии"
+  ],
+  "Reserve snapshots": [
+    "Dönem sonu rezervleri",
+    "Reservas al cierre",
+    "Reservas no fechamento",
+    "期末储备",
+    "Cadangan akhir periode",
+    "Резервы на конец периода"
+  ],
+  "Partial history": [
+    "Kısmi geçmiş",
+    "Historial parcial",
+    "Histórico parcial",
+    "部分历史",
+    "Riwayat sebagian",
+    "Неполная история"
+  ],
   "Estimated LP growth": [
     "Tahmini LP getirisi",
     "Rendimiento LP estimado",

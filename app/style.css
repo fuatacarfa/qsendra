@@ -3427,14 +3427,29 @@ html[data-restoring=true] body:before{content:"";position:fixed;top:48%;left:cal
 .queueBar{gap:8px;flex-wrap:wrap}
 .queueInner{max-width:100%}
 .queueBar .noticeBell{display:grid;place-items:center;position:relative;min-width:44px;border-radius:15px;border:1px solid var(--line)}
-.noticeBell i{position:absolute;right:9px;top:8px;width:8px;height:8px;border-radius:100%;background:var(--blue);box-shadow:0 0 0 2px var(--bg)}
-.app dialog.notices[open]{width:min(440px,96vw);height:fit-content;max-height:80dvh;overflow:auto;padding:20px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px}
-.notices>button{color:var(--blue)}
-.notices .line{display:flex;justify-content:space-between;align-items:center}
-.queueBar .noticeRow{display:grid;grid-template-columns:1fr auto;justify-content:stretch;width:100%;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);text-align:left;font-size:14px}
-.noticeRow small{color:var(--soft)}
-.noticeRow span,.noticeRow b{text-align:right;overflow-wrap:anywhere;max-width:42vw}
-.noticeRow[data-unread=true] strong:before{content:"";display:inline-block;background:var(--blue);border-radius:50%;width:7px;height:7px;margin-right:7px}
+.noticeBell i{clip-path:none;position:absolute;right:9px;top:8px;width:8px;height:8px;border-radius:100%;background:var(--blue);box-shadow:0 0 0 2px var(--bg)}
+.app dialog.notices[open]{gap:0;margin:clamp(8px,3vh,28px) clamp(8px,2vw,24px) auto auto;display:flex;flex-direction:column;width:min(430px,94vw);height:fit-content;max-height:min(650px,78dvh);overflow:hidden;padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 70px #0003}
+.noticeHead{padding:15px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(115deg,color-mix(in srgb,var(--blue) 8%,var(--bg)),var(--bg));flex:none}
+.notices .line,.noticeHead h2,.noticeHead button,.noticeRow i{display:flex;align-items:center;gap:8px}
+.notices .line{justify-content:space-between}
+.noticeHead h2{font-size:18px;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+.noticeHead h2 svg,.noticeHead button.readAll{color:var(--blue)}
+.noticeHead em{font-style:normal;font-size:12px;border-radius:20px;padding:3px 8px;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent)}
+.noticeHead .line button{min-height:32px;flex:none;border-radius:50%;width:32px;height:32px;justify-content:center;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.noticeHead button.readAll{min-height:32px;font-size:12px;padding:7px 0 2px;margin-left:auto}
+.noticeFeed{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 10px 12px;text-align:left}
+.noticeFeed h3,.noticeFeed p{font-size:12px;font-weight:600;color:var(--soft);margin:15px 10px 8px}
+.queueBar .noticeRow{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,auto);align-items:center;justify-content:stretch;gap:4px 10px;width:100%;padding:11px 10px;color:var(--ink);text-align:left;font-size:13px;border-radius:13px;margin:2px 0;white-space:normal;overflow-wrap:anywhere}
+.noticeRow i{clip-path:none;grid-row:1/3;position:relative;justify-content:center;width:34px;height:34px;border-radius:12px;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.noticeRow[data-unread=true]{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.noticeRow[data-unread=true] i:after{content:"";position:absolute;right:-1px;top:-1px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px var(--bg)}
+.queueBar .noticeRow:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.noticeRow small{color:var(--soft);font-size:12px}
+.noticeRow span{justify-self:end;font-size:11px;padding:3px 7px;border-radius:10px;color:var(--soft);background:color-mix(in srgb,currentColor 10%,transparent)}
+.noticeRow[data-state=Confirmed] span{color:light-dark(#057150,#57dab0)}
+.noticeRow[data-state=Failed] span{color:light-dark(#b52632,#ff9898)}
+.noticeRow[data-state=Pending] span{color:light-dark(#875009,#efbe68)}
+.noticeRow b{text-align:right;font-size:12px;max-width:39vw;font-variant-numeric:tabular-nums}
 .queueBar>.statusDock strong{padding:10px}
 @media(max-width:420px){.queueBar .queueInner .statusDock :is(summary,.queueToggle){padding-inline:7px;font-size:11px;gap:4px}}
 .assetSheet.reviewing{background:var(--bg);overflow-wrap:anywhere;box-shadow:0 14px 42px #141f3910}

@@ -30,6 +30,7 @@ jobs:
           node theme-test.cjs
           node beta-test.cjs
           node beta2-test.cjs
+          node pool-ui-test.cjs
           node languages-test.cjs
           node layout-test.cjs
           node market-demo-test.cjs
