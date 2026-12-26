@@ -1,15 +1,13 @@
-# Qsendra v2.0 • QMS Testnet yol haritası
+# Qsendra v2.0 · QMS Testnet yol haritası
 
-Önerilen hedef, kullanıcının bir işlemin hangi aşamada olduğunu ve cüzdanından ne çıktığını her zaman görebilmesi. Süreler tahminidir. Bağımsız incelemenin takvimi ayrıca netleştirilmeli.
-
-| Aşama | Öncelik | Teslim ölçütü |
+| Aşama | Kapsam | Kontrol |
 | --- | --- | --- |
-| 1. hafta | İzinler ve işlem takibi | Likidite ekleme ve çekmede izin ile asıl işlem ayrı görünür. Ücret, token ve sözleşme her imzada kontrol edilebilir. |
-| 2. hafta | Kesinti ve yeniden başlatma | Sayfa yenilenince işlem hash’i ile durum geri yüklenir. Uygulama kendiliğinden yeniden imza istemez ve işlem göndermez. |
-| 3. hafta | Ödeme talepleri ve faturalar | Ödeme adayı ağ, alıcı, varlık, tutar ve zaman üzerinden doğrulanır. Aynı ödeme iki faturaya bağlanamaz. Belirsiz eşleşmede kullanıcı seçer. |
-| 4. hafta | Portföy ve analiz | Pozisyon başına yatırılan, çekilen, kalan LP, tahmini güncel değer ve ağ maliyeti ayrı gösterilir. Eksik veriyle kâr rakamı üretilmez. |
-| 5. hafta | Performans ve mobil kullanım | Düşük hızlı bağlantıda ilk açılış ve sekme geçişleri ölçülür. Hedefler mobilde yüzde 75’lik dilimde LCP ≤ 2,5 sn, INP ≤ 200 ms ve CLS ≤ 0,1. |
-| 6. hafta | Sürüm adayı | Yedi dil, iki tema, gerçek iPhone ve Android, harici cüzdan ve Qsendra Wallet ile test. Bağımsız cüzdan güvenlik incelemesi ve kritik bulguların yeniden testi. |
+| Beta 3 · Kullanımda | tQMS, USDT ve USDC talepleri, yedekleme, kısmi ve fazla ödemeler | Yedekten dönen her işlem doğrulanır. Aynı işlem arşivde iki kez sayılmaz. |
+| Beta 3 · Önerilen | İsteğe bağlı müşteri bilgileri, kalan tutara özel bağlantı ve hatırlatmalar | Paylaşmadan önce önizleme sunulur. Müşteri bilgileri açık bağlantılara yazılmaz. |
+| Beta 4 · Planlanan | Cüzdan bağlantısı, RPC kesintileri, mobil performans ve erişilebilirlik | Kesilen imza, yavaş ağ, depolama hataları ve klavye kullanımı sınanır. İstek sayıları ve yükleme süreleri karşılaştırılır. |
+| Sürüm adayı | Yerleşik ve harici cüzdanlar, yedi dil ve iki tema | Gerçek Android ve iOS cihazlarda test, bağımsız güvenlik incelemesi ve kritik bulguların yeniden kontrolü gerekir. |
+
+WalletConnect için Reown yapılandırması ve başarılı bağlantı testi bekleniyor. Kararlı sürüm tarihi inceleme sonuçlarına bağlı.
 
 ## İmza kuralları
 

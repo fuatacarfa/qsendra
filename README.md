@@ -4,7 +4,7 @@
 
 Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQMS, USDT or USDC by link or QR code, check the recipient and network fee, and download a PDF receipt. Use Qsendra Wallet or an external EVM wallet. Swap tokens or add liquidity through Qwap.
 
-[About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
+[About and Why QMS](https://qsendra.vercel.app/about) · [Roadmap](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
@@ -14,7 +14,9 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 Choose tQMS, USDT or USDC in Receive. The payment link, QR code and invoice PDF carry the selected asset. Existing links without a token still use tQMS. Token links only accept the two configured QMS Testnet assets, each with six decimals. A direct transfer requires wallet confirmation and gas in tQMS. It does not require an allowance. The demo simulates transfers.
 
-To verify a stablecoin invoice, paste the hash of a direct transfer. The app checks the contract, calldata, Transfer event, exact amount, parties, successful receipt and block on chain 19480. Automatic suggestions still cover native transfers only. Stablecoin transfers are tracked locally and excluded from the native submission feed.
+[Partial payment preview](docs/b3-partial.webp) · Open a saved invoice to track the received amount, balance due or excess. Each invoice accepts up to 16 transfers. Unlinking a payment recalculates the balance locally. It never returns funds.
+
+With balances visible and the invoice panel open, Qsendra checks the latest explorer page (up to 50 transfers per requested stablecoin) every 45 seconds while the tab is visible. Suggestions match the outstanding amount. Paste the hash for a partial payment, overpayment or missing suggestion. Only direct transfers are supported. Check the sender and amount before linking. The app verifies the chain, contract, calldata, Transfer event, receipt and block independently. Each transaction can be used once in the current local archive.
 
 Invoice backup saves all local bills for the current account as unencrypted JSON. Keep the file private. CSV and JSON exports follow the active filters. Restore accepts Qsendra invoice JSON for the same wallet, chain and mode. Review the new and skipped counts before confirming. Existing IDs are preserved. Conflicting payment hashes, invalid records and archives exceeding 50 invoices stop the import. Linked payments must pass chain verification again. Manually paid invoices remain manual. A backup is neither a wallet backup nor proof of payment.
 
@@ -52,7 +54,7 @@ The bell opens the last 20 wallet notifications grouped by local date. The heade
 
 ## Beta 1 · Invoice payments
 
-Open **Payment link → Invoice** to save a request with a due date and note, export its PDF, or search the archive. Select a suggested incoming transfer or paste its hash. Qsendra checks the network, transaction, receipt, block, recipient, time and exact tQMS amount. Confirm the sender before linking. The chain cannot identify which invoice the payer intended.
+Open **Payment link → Invoice** to save a request with a due date and note, export its PDF, or search the archive. Select a suggested incoming transfer or paste its hash. Qsendra checks the network, transaction, receipt, block, recipient, time and actual transfer amount. Confirm the sender before linking. The chain cannot identify which invoice the payer intended.
 
 Each wallet archive keeps up to 50 requests in this browser. A linked transaction can only be used once in that archive. Unlinking changes the record only. Manual status and demo simulations provide no proof of payment. Requests saved before creation timestamps were introduced support manual tracking only.
 
@@ -284,7 +286,7 @@ node preview.cjs
 
 The demo test captures screenshots in docs. The preview suite writes screenshots one directory above the project and exercises the wallet flow using a simulated provider. For the optional two-account local chain check install Foundry Anvil, set ANVIL if needed, and run node local-transfer.cjs. It uses localhost port 18954, mocked wallet authorization and a locally constructed explorer response. Never use live keys.
 
-See [test evidence](docs/TESTS.md), [security](SECURITY.md), [privacy](docs/PRIVACY.md), [90-day plan](docs/ROADMAP.md) and the [builder brief](docs/BUILDER.md).
+See [test evidence](docs/TESTS.md), [security](SECURITY.md), [privacy](docs/PRIVACY.md), [Roadmap](docs/ROADMAP.md) and the [builder brief](docs/BUILDER.md).
 
 ## Qsendra Wallet (19480 only)
 

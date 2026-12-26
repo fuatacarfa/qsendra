@@ -1,4 +1,68 @@
 {
+  "Remaining": [
+    "Kalan",
+    "Restante",
+    "Restante",
+    "待付",
+    "Sisa",
+    "Осталось"
+  ],
+  "Overpayment": [
+    "Fazla ödeme",
+    "Pago en exceso",
+    "Pagamento excedente",
+    "超额支付",
+    "Kelebihan bayar",
+    "Переплата"
+  ],
+  "Partial payment": [
+    "Kısmi ödeme",
+    "Pago parcial",
+    "Pagamento parcial",
+    "部分付款",
+    "Pembayaran sebagian",
+    "Частичная оплата"
+  ],
+  "Custom amount": [
+    "Farklı tutar",
+    "Otro importe",
+    "Outro valor",
+    "自定义金额",
+    "Jumlah lain",
+    "Другая сумма"
+  ],
+  "Add payment": [
+    "Ödeme ekle",
+    "Añadir pago",
+    "Adicionar pagamento",
+    "添加付款",
+    "Tambah pembayaran",
+    "Добавить платёж"
+  ],
+  "Invalid amount.": [
+    "Geçersiz tutar.",
+    "Importe no válido.",
+    "Valor inválido.",
+    "金额无效。",
+    "Jumlah tidak valid.",
+    "Неверная сумма."
+  ],
+  "Payment limit reached (16).": [
+    "16 ödeme sınırına ulaşıldı.",
+    "Límite de 16 pagos alcanzado.",
+    "Limite de 16 pagamentos atingido.",
+    "已达 16 笔付款上限。",
+    "Batas 16 pembayaran tercapai.",
+    "Достигнут лимит в 16 платежей."
+  ],
+  "Suggestions unavailable. Verify by hash.": [
+    "Bazı öneriler yüklenemedi. İşlem hash’iyle doğrulayın.",
+    "Faltan sugerencias. Verifica con el hash.",
+    "Algumas sugestões estão indisponíveis. Verifique pelo hash.",
+    "部分建议不可用，请用交易哈希验证。",
+    "Sebagian saran tidak tersedia. Verifikasi dengan hash.",
+    "Часть подсказок недоступна. Проверьте по хешу."
+  ],
   "Invoice backup": [
     "Fatura yedeği",
     "Respaldo de facturas",

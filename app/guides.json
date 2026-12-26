@@ -411,68 +411,68 @@
  ],
  "roadmap": [
   [
-   "90 günlük yol haritası",
-   "Hoja de ruta de 90 días",
-   "Roteiro de 90 dias",
-   "90 天路线图",
-   "Peta jalan 90 hari",
-   "План на 90 дней"
+   "Yol haritası",
+   "Hoja de ruta",
+   "Roteiro",
+   "路线图",
+   "Peta jalan",
+   "Дорожная карта"
   ],
   [
-   "QMS Testnet için önümüzdeki üç önceliğimiz. Takvim, test sonuçlarına göre değişebilir.",
-   "Tres prioridades para QMS Testnet. Los plazos pueden cambiar según las pruebas.",
-   "Três prioridades para a QMS Testnet. Os prazos podem mudar conforme os testes.",
-   "QMS 测试网的三个优先目标。时间可能根据测试结果调整。",
-   "Tiga prioritas QMS Testnet. Jadwal dapat berubah sesuai hasil uji.",
-   "Три приоритета для QMS Testnet. Сроки зависят от результатов тестирования."
+   "QMS Testnet · Sürüm önceliklerini test sonuçlarına göre belirliyoruz.",
+   "QMS Testnet · Las prioridades dependen de las pruebas.",
+   "QMS Testnet · As prioridades dependem dos testes.",
+   "QMS 测试网 · 发布优先级取决于测试结果。",
+   "QMS Testnet · Prioritas rilis mengikuti hasil pengujian.",
+   "QMS Testnet · Приоритеты зависят от результатов тестов."
   ],
   [
-   "1–30. gün · Ödeme deneyimi",
-   "Días 1–30 · Pagos más claros",
-   "Dias 1–30 · Pagamentos mais claros",
-   "第 1–30 天 · 支付体验",
-   "Hari 1–30 · Pengalaman pembayaran",
-   "Дни 1–30 · Удобство платежей"
+   "Beta 3 · Fatura takibi",
+   "Beta 3 · Seguimiento de facturas",
+   "Beta 3 · Controle de faturas",
+   "Beta 3 · 发票追踪",
+   "Beta 3 · Pelacakan tagihan",
+   "Beta 3 · Учёт счетов"
   ],
   [
-   "Transfer özetini sadeleştireceğiz. İşlemler ekranında bekleyen, tamamlanan ve başarısız ödemeleri ayırt etmeyi kolaylaştıracağız.",
-   "Simplificaremos el resumen de la transferencia y distinguiremos mejor los pagos pendientes, completados y fallidos en el historial.",
-   "Vamos simplificar o resumo da transferência e diferenciar melhor os pagamentos pendentes, concluídos e com falha no histórico.",
-   "简化转账摘要，让用户在交易记录中更容易区分待处理、已完成和失败的付款。",
-   "Kami akan menyederhanakan ringkasan transfer dan memperjelas perbedaan antara pembayaran tertunda, selesai, dan gagal di riwayat transaksi.",
-   "Упростим сводку перевода. В истории будет легче различать ожидающие, завершённые и неудачные платежи."
+   "tQMS, USDT ve USDC faturalarında kalan tutarı ve fazla ödemeleri izleyin. Önerilen transferleri kontrol ederek eşleştirin.",
+   "Consulta saldos y pagos en exceso en tQMS, USDT y USDC. Revisa las sugerencias antes de vincularlas.",
+   "Acompanhe saldos e excedentes em tQMS, USDT e USDC. Confira as sugestões antes de vinculá-las.",
+   "跟踪 tQMS、USDT 和 USDC 的部分付款和超额付款。关联前请核对建议的转账。",
+   "Pantau sisa dan kelebihan bayar dalam tQMS, USDT dan USDC. Periksa saran sebelum menautkan.",
+   "Следите за остатком и переплатой в tQMS, USDT и USDC. Проверяйте переводы перед привязкой."
   ],
   [
-   "31–60. gün · Takas ve likidite",
-   "Días 31–60 · Intercambios y liquidez",
-   "Dias 31–60 · Trocas e liquidez",
-   "第 31–60 天 · 兑换与流动性",
-   "Hari 31–60 · Tukar dan likuiditas",
-   "Дни 31–60 · Обмен и ликвидность"
+   "Sırada · Fatura araçları",
+   "Próximo paso · Facturación",
+   "A seguir · Faturamento",
+   "下一步 · 开票工具",
+   "Berikutnya · Alat tagihan",
+   "Далее · Работа со счетами"
   ],
   [
-   "Takasın fiyata etkisini ve havuzdaki payını göstereceğiz. Likidite çekmeden önce tahmini token tutarlarını ve ücreti görebileceksin.",
-   "Mostrar impacto en el precio y participación en el fondo. Previsualizar importes y comisiones al retirar liquidez.",
-   "Mostrar impacto no preço e participação na pool. Exibir estimativas de tokens e taxas antes de retirar.",
-   "显示价格影响和池份额，预览撤出流动性时的代币数量和费用。",
-   "Tampilkan dampak harga dan porsi pool. Pratinjau jumlah token dan biaya penarikan.",
-   "Показать влияние на цену и долю в пуле. Добавить предварительный расчёт вывода и комиссии."
+   "İsteğe bağlı müşteri bilgileri ve kalan tutar için hatırlatmalar planlıyoruz. Paylaşım kararı sizde kalacak.",
+   "Evaluaremos datos opcionales del cliente y recordatorios de saldo. Tú decides qué compartir.",
+   "Vamos avaliar dados opcionais do cliente e lembretes de saldo. Você decide o que compartilhar.",
+   "计划添加可选客户信息和余款提醒。由你决定分享内容。",
+   "Kami akan mengevaluasi data pelanggan opsional dan pengingat saldo. Anda menentukan apa yang dibagikan.",
+   "Изучим добавление данных клиента и напоминаний об остатке. Вы решаете, чем делиться."
   ],
   [
-   "61–90. gün · Topluluk testleri",
-   "Días 61–90 · Pruebas comunitarias",
-   "Dias 61–90 · Testes da comunidade",
-   "第 61–90 天 · 社区测试",
-   "Hari 61–90 · Uji komunitas",
-   "Дни 61–90 · Тесты сообщества"
+   "Beta 4 · Güvenilirlik",
+   "Beta 4 · Fiabilidad",
+   "Beta 4 · Confiabilidade",
+   "Beta 4 · 可靠性",
+   "Beta 4 · Keandalan",
+   "Beta 4 · Надёжность"
   ],
   [
-   "Toplulukla açık testler yapacağız. Cüzdan izinlerini gözden geçirip sonraki sürümden önce düzeltmeleri ve bilinen sınırlamaları yayımlayacağız.",
-   "Hacer pruebas públicas, revisar permisos y publicar correcciones y límites conocidos antes de la próxima versión.",
-   "Fazer testes públicos, revisar permissões e publicar correções e limites conhecidos antes da próxima versão.",
-   "开展公开测试，复核权限，在下一版发布前公布修复和已知限制。",
-   "Adakan uji publik, tinjau izin dan terbitkan perbaikan serta batasan sebelum rilis berikutnya.",
-   "Провести открытые тесты, проверить разрешения и опубликовать исправления и ограничения до следующего выпуска."
+   "Sürüm adayından önce ağ kesintisi sonrası cüzdan bağlantısını, mobil performansı ve imza ekranlarını test edeceğiz.",
+   "Antes de la versión candidata probaremos la reconexión de la cartera, el rendimiento móvil y las solicitudes de firma.",
+   "Antes da versão candidata testaremos a reconexão da carteira, o desempenho móvel e as solicitações de assinatura.",
+   "发布候选版前将测试钱包断线重连、移动性能和签名提示。",
+   "Sebelum kandidat rilis, kami akan menguji koneksi ulang dompet, kinerja seluler dan permintaan tanda tangan.",
+   "Перед выпуском кандидатной версии проверим восстановление связи с кошельком, скорость на мобильных устройствах и запросы подписи."
   ]
  ]
 }

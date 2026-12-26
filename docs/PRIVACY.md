@@ -34,3 +34,5 @@ Opening LP history shares the selected public wallet and pool addresses with QMS
 Analytics requests public pool symbols, the metric and a 7 or 30 day window from /api/pool-series. The server uses public Qwap market data and may query QMS Explorer and RPC for historical blocks and reserves. This request does not require a wallet address or signature.
 
 Invoice JSON and CSV files are unencrypted and may contain public addresses, notes, dates, amounts and payment hashes. The app reads imported JSON locally. Linked payment hashes are queried on QMS RPC for verification. Wallet keys and passwords are not part of this format. Stablecoin links include the recipient, token symbol and optional amount in the URL. Avoid sharing links or exports with unintended recipients.
+
+When the invoice panel is open with balances visible, Qsendra queries the QMS Testnet explorer with the public wallet address and contract of each requested stablecoin with an open invoice. Suggestions use recent public transfers. Invoice notes and payment allocations stay in browser storage and unencrypted exports.

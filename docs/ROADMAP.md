@@ -1,11 +1,12 @@
-# Qsendra · 90-day plan
+# Qsendra · QMS Testnet roadmap
 
-These are proposed priorities for QMS Testnet. Timing depends on feedback.
+[Live roadmap](https://qsendra.vercel.app/roadmap) · [Türkçe](V2-PLAN-TR.md)
 
-| Days | Focus | How we will check progress |
+| Stage | Scope | Checkpoint |
 | --- | --- | --- |
-| 1–30 | Simplify the payment summary and distinguish pending, completed and failed payments in Activity. | Review the three states on narrow and wide screens in every supported language. |
-| 31–60 | Show price impact and pool shares. Preview token amounts and fees before liquidity withdrawal. | Compare estimates with pool data and record differences. |
-| 61–90 | Hold community test sessions and review wallet permissions. | Publish reproducible issues, fixes and remaining limits. |
+| Beta 3 · Available | tQMS, USDT and USDC requests, local backup, partial payments and overpayments | Restore an invoice, verify linked transfers and reconcile its balance without counting a transfer twice. |
+| Beta 3 · Proposed | Optional customer details, remaining-balance links and reminders | Preview what the recipient will see. Share only on explicit action. Keep customer details out of public URLs. |
+| Beta 4 · Planned | Wallet reconnection, RPC reliability, mobile performance and accessibility | Test interrupted signatures, slow connections, storage failures and keyboard navigation. Measure requests and load times before and after changes. |
+| Release candidate | External and built-in wallets, seven languages and both themes | Test on physical Android and iOS devices. Review wallet security independently and retest critical findings. |
 
-[Live roadmap](https://qsendra.vercel.app/roadmap)
+WalletConnect depends on Reown configuration and a successful connection test. A stable release depends on the review results. No mainnet date is scheduled.

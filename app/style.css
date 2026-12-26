@@ -3668,3 +3668,11 @@ img.coinGlyph{clip-path:circle(49.8%);object-fit:cover;flex-shrink:0}
 .backupTools{border-top:1px solid var(--line);padding-top:4px}
 .backupTools button{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;padding:7px}
 @media(max-width:370px){.app .requestCoins button{font-size:11px;gap:3px}}
+.app .billMeter{width:100%;border-radius:12px;padding:12px;background:#648bfc10;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.app .billMeter div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.app .billMeter progress{display:block;width:100%;height:6px;border:0;border-radius:9px;overflow:hidden;accent-color:#5084ec;margin:10px 0;background:#8394b530}
+.billMeter progress::-webkit-progress-bar{background:transparent}
+.billMeter progress::-webkit-progress-value{background:linear-gradient(90deg,#4777ff,#64bad8)}
+.app .billMeter details{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+.app .billMeter summary,.app .partDemo summary{cursor:pointer;font-size:13px;font-weight:600}
+.app .billMeter .surplus{color:var(--blue);font-weight:700}

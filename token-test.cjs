@@ -71,6 +71,55 @@ const account = "0x" + "1".repeat(40),
       due: "",
       note: "",
     };
+    const { incoming, paymentCandidates, reconcile, balance } = mod.exports;
+    const rows = incoming(
+      [
+        {
+          token: { address_hash: to },
+          from: { hash: sender },
+          to: { hash: account },
+          block_number: 7,
+          transaction_hash: hash,
+          method: "transfer",
+          timestamp: new Date(1000).toISOString(),
+          total: { value: "1250000" },
+        },
+      ],
+      token,
+    );
+    const match = (b) => paymentCandidates("0x4c18", [b], rows, 2000);
+    assert.equal(match(bill).length, 1);
+    assert.equal(
+      match({ ...bill, token: token === "USDT" ? "USDC" : "USDT" }).length,
+      0,
+    );
+    const partial = reconcile(
+      { ...bill, amount: "1.250001" },
+      [{ amount: "0.000001", hash: blockHash }],
+      false,
+    );
+    assert.equal(balance(partial).remaining, "1.25");
+    assert.equal(match(partial).length, 1);
+    const over = reconcile(
+      partial,
+      [...partial.parts, { amount: "1.250001", hash }],
+      false,
+    );
+    assert.equal(balance(over).excess, "0.000001");
+    assert.equal(over.paid, true);
+    for (const row of [partial, over]) {
+      const file = exportInvoices([row], account, false, "", (s) => s, "json");
+      assert.deepEqual(
+        restorePlan(file, account, false, []).added[0].parts,
+        row.parts,
+      );
+      assert.throws(() =>
+        restorePlan(file, account, false, [{ ...row, id: "QS-BBBBBBBB" }]),
+      );
+    }
+    assert.throws(() =>
+      parseArchive(JSON.stringify([{ ...partial, paid: true }])),
+    );
     const verify = (r = {}, t = {}) =>
       verifyPayment(
         bill,

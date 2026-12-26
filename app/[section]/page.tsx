@@ -47,20 +47,20 @@ const guides: Record<
     ],
   },
   roadmap: {
-    title: "90-day roadmap",
-    lead: "Our next three priorities for QMS Testnet. These are plans and timing may change with test results.",
+    title: "Roadmap",
+    lead: "QMS Testnet \u00b7 Release priorities depend on test results.",
     sections: [
       [
-        "Days 1\u201330 \u00b7 Clearer payments",
-        "Simplify the transfer summary and make pending, completed and failed payments easier to distinguish in Activity.",
+        "Beta 3 · Invoice tracking",
+        "Track partial payments and overpayments in tQMS, USDT and USDC. Review suggested transfers before linking them.",
       ],
       [
-        "Days 31\u201360 \u00b7 Swaps and liquidity",
-        "Show price impact and pool shares. Add a withdrawal preview with estimated token amounts and fees.",
+        "Next · Billing tools",
+        "Explore optional customer details and reminders for unpaid balances. Keep sharing under your control.",
       ],
       [
-        "Days 61\u201390 \u00b7 Community testing",
-        "Run public testnet sessions, review permissions and publish fixes and known limits before the next release.",
+        "Beta 4 · Reliability",
+        "Test wallet recovery after network interruptions, measure mobile performance and review signing prompts before the release candidate.",
       ],
     ],
   },

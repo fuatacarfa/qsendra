@@ -46,6 +46,15 @@ const base = process.env.APP_URL;
           .toFile("docs/" + name + ".webp");
     }
     await shot("b3-backup", box.locator(".backupTools"));
+    const row = box.locator(".billRow").first();
+    async function part(amount) {
+      await row.locator(".partDemo summary").click();
+      await row.locator(".partDemo input").fill(amount);
+      await row.locator(".partDemo button").click();
+    }
+    await part("0,5");
+    await row.getByText("0.75 USDC", { exact: true }).waitFor();
+    await shot("b3-partial", row);
     const [dl] = await Promise.all([
       p.waitForEvent("download"),
       box.locator(".backupTools button").first().click(),
@@ -63,7 +72,7 @@ const base = process.env.APP_URL;
     const picker = box.locator("input[type=file]");
     await picker.setInputFiles(file);
     await p.click(".decision .outline");
-    await p.locator(".decision").waitFor({state:"detached"});
+    await p.locator(".decision").waitFor({ state: "detached" });
     await box.locator(".backupTools button:last-of-type:enabled").waitFor();
     assert.equal(await box.locator(".billRow").count(), 0);
     await picker.setInputFiles(file);
@@ -72,6 +81,10 @@ const base = process.env.APP_URL;
     await box.locator(".backupTools button:last-of-type:enabled").waitFor();
     await picker.setInputFiles(file);
     await box.getByText("Yeni fatura yok.").waitFor();
+    await row.getByText("0.75 USDC", { exact: true }).waitFor();
+    await part("0,85");
+    await row.getByText("0.1 USDC", { exact: true }).waitFor();
+    assert.equal(await row.locator(".partDemo").count(), 0);
     await box.locator(".billRow button").nth(1).click();
     assert.equal(
       await panel.locator(".requestCoins [aria-pressed=true]").innerText(),

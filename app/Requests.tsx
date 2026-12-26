@@ -1,3 +1,7 @@
+import { useEffect } from "react";
+import { parts, balance, reconcile } from "./invoiceArchive";
+import { incoming, inspectPayment } from "./matches";
+import { stables, type Stable } from "./requestAssets";
 import { decide } from "./decision";
 import { useState, useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
@@ -32,6 +36,7 @@ function reference() {
 }
 export default function Requests({
   account,
+  hidden = false,
   transfers,
   link,
   amount,
@@ -39,6 +44,7 @@ export default function Requests({
   token,
 }: {
   account: string;
+  hidden?: boolean;
   transfers: Tx[];
   link: string;
   amount: string;
@@ -56,10 +62,71 @@ export default function Requests({
   });
   const [saved, update] = useState<Bill[]>(archive?.rows ?? []);
   const snapshot = useRef(archive?.raw);
+  const [expanded, expand] = useState(false);
+  const [recent, setRecent] = useState<Tx[]>([]);
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    setRecent([]);
+    setOffline(false);
+    if (!expanded || demo || hidden) return;
+    const tokens = (Object.keys(stables) as Stable[]).filter((t) =>
+      saved.some((b) => b.token === t && !b.paid),
+    );
+    if (!tokens.length) return;
+    const controller = new AbortController();
+    let active = false;
+    async function refresh() {
+      if (document.hidden || active) return;
+      active = true;
+      const results = await Promise.allSettled(
+        tokens.map(async (t) => {
+          const res = await fetch(
+            explorer +
+              "/api/v2/addresses/" +
+              account +
+              "/token-transfers?token=" +
+              stables[t],
+            {
+              signal: AbortSignal.any([
+                controller.signal,
+                AbortSignal.timeout(12000),
+              ]),
+            },
+          );
+          if (!res.ok) throw Error();
+          return incoming((await res.json()).items, t);
+        }),
+      );
+      active = false;
+      if (controller.signal.aborted) return;
+      setOffline(results.some((r) => r.status === "rejected"));
+      setRecent(
+        results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])),
+      );
+    }
+    refresh();
+    const timer = setInterval(refresh, 45000);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [expanded, account, hidden, saved]);
+  function simulate(v: Bill, amount: string) {
+    try {
+      rawAmount(amount, v.token ?? "tQMS");
+      persist(
+        saved.map((r) =>
+          r.id === v.id ? reconcile(v, [...parts(v), { amount }], true) : r,
+        ),
+      );
+    } catch {
+      say("Invalid amount.");
+    }
+  }
   const candidates = paymentCandidates(
     chain,
     saved.map((v) => ({ ...v, account, createdAt: v.createdAt ?? 0 })),
-    transfers,
+    hidden ? [] : [...transfers, ...recent],
     Date.now(),
   );
   const [id, identify] = useState(reference);
@@ -81,7 +148,14 @@ export default function Requests({
         (filter === "Paid"
           ? v.paid
           : !v.paid && (filter === "Pending" || (v.due && v.due < today)))) &&
-      [v.id, v.token ?? "tQMS", v.amount, v.note, v.due, v.linkedHash]
+      [
+        v.id,
+        v.token ?? "tQMS",
+        v.amount,
+        v.note,
+        v.due,
+        ...parts(v).map((p) => p.hash),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -92,24 +166,33 @@ export default function Requests({
     say("");
     try {
       const hash = raw.trim().toLowerCase();
-      if (saved.some((r) => r.linkedHash === hash)) throw Error();
-      const tx = await verifyPayment(
+      if (saved.some((r) => parts(r).some((p) => p.hash === hash)))
+        throw Error();
+      const tx = await inspectPayment(
         { ...v, account, createdAt: v.createdAt ?? 0 },
         hash,
       );
+      const next = reconcile(
+          v,
+          [...parts(v), { hash, amount: tx.amount }],
+          false,
+        ),
+        sum = balance(next);
       if (
         await decide(tr("Link payment") + " · " + v.id + "?", tr, [
           [tr("From"), tx.from],
-          [tr("Amount"), v.amount + " " + (v.token ?? "tQMS")],
+          [tr("Amount"), tx.amount + " " + (v.token ?? "tQMS")],
+          [
+            tr(sum.excess !== "0" ? "Overpayment" : "Remaining"),
+            (sum.excess !== "0" ? sum.excess : sum.remaining) +
+              " " +
+              (v.token ?? "tQMS"),
+          ],
           ["UTC", new Date(tx.time).toISOString()],
           [tr("Transaction hash"), hash],
         ])
       )
-        persist(
-          saved.map((r) =>
-            r.id === v.id ? { ...v, paid: true, linkedHash: hash } : r,
-          ),
-        );
+        persist(saved.map((r) => (r.id === v.id ? next : r)));
     } catch {
       say("Payment not verified or already linked.");
     } finally {
@@ -131,6 +214,12 @@ export default function Requests({
       return;
     }
 
+    try {
+      parseArchive(JSON.stringify(rows));
+    } catch {
+      say("Invalid amount.");
+      return;
+    }
     if (!save(key, rows)) {
       say("Browser storage unavailable.");
       return;
@@ -173,11 +262,17 @@ export default function Requests({
         return;
       for (const row of added) {
         if (!picker.current?.isConnected) return;
-        if (row.linkedHash)
-          await verifyPayment(
-            { ...row, account, createdAt: row.createdAt! },
-            row.linkedHash,
-          );
+        for (const part of parts(row))
+          if (part.hash)
+            await verifyPayment(
+              {
+                ...row,
+                amount: part.amount,
+                account,
+                createdAt: row.createdAt!,
+              },
+              part.hash,
+            );
       }
       if (picker.current?.isConnected && persist([...added, ...saved])) {
         search("");
@@ -289,7 +384,10 @@ export default function Requests({
     }
   }
   return (
-    <details className="billTools">
+    <details
+      className="billTools"
+      onToggle={(e) => expand(e.currentTarget.open)}
+    >
       <summary>
         {tr("Invoice")} · PDF / {tr("Saved requests")} ({saved.length})
       </summary>
@@ -344,7 +442,9 @@ export default function Requests({
             !amount ||
             !archive ||
             busy ||
-            saved.some((v) => v.id === id && (v.linkedHash || v.simulated)) ||
+            saved.some(
+              (v) => v.id === id && (parts(v).length || v.simulated),
+            ) ||
             (saved.length >= 50 && !saved.some((v) => v.id === id))
           }
           onClick={() =>
@@ -509,163 +609,246 @@ export default function Requests({
             </details>
           </div>
         )}
-        {visible.map((v) => (
-          <div className="billRow" key={v.id}>
-            <button
-              className="qsBadge"
-              disabled={!!v.linkedHash || busy}
-              aria-pressed={!!v.paid}
-              onClick={() =>
-                persist(
-                  saved.map((r) =>
-                    r.id === v.id
-                      ? { ...r, paid: !v.paid, simulated: false }
-                      : r,
-                  ),
-                )
-              }
-            >
-              {tr(
-                v.paid
-                  ? v.linkedHash
-                    ? "Confirmed"
-                    : v.simulated
-                      ? "Paid (demo)"
-                      : "Paid (manual)"
-                  : v.due && v.due < today
-                    ? "Overdue"
-                    : "Pending",
-              )}{" "}
-              {!v.paid && "· " + tr("Manual")}
-            </button>
-            <button
-              onClick={() => {
-                identify(v.id);
-                setDue(v.due);
-                describe(v.note);
-                choose(v.amount, v.token ?? "tQMS");
-                say("");
-              }}
-            >
-              {v.id} · {v.amount} {v.token ?? "tQMS"} {v.due && " · " + v.due}
-            </button>
-            <button
-              className="blue"
-              onClick={async () => {
-                if (await decide(tr("Remove") + " " + v.id + "?", tr))
-                  persist(saved.filter((r) => r.id !== v.id));
-              }}
-            >
-              {tr("Remove")}
-            </button>
-            {v.note && <small className="billNote">{v.note}</small>}
-            {v.linkedHash ? (
-              <div className="archiveFilters">
-                <a
-                  href={"/verify#" + v.linkedHash}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {short(v.linkedHash)} ↗
-                </a>
-                <button
-                  className="outline"
-                  onClick={async () => {
-                    if (
-                      await decide(
-                        tr("Unlink payment") + " · " + v.id + "?",
-                        tr,
-                      )
-                    )
-                      persist(
-                        saved.map((r) =>
-                          r.id === v.id
-                            ? { ...v, paid: false, linkedHash: undefined }
-                            : r,
-                        ),
-                      );
-                  }}
-                >
-                  {tr("Unlink payment")}
-                </button>
-              </div>
-            ) : (
-              !v.paid &&
-              (demo ? (
-                <button
-                  className="outline"
-                  onClick={() =>
-                    persist(
-                      saved.map((r) =>
-                        r.id === v.id
-                          ? { ...v, paid: true, simulated: true }
-                          : r,
-                      ),
-                    )
-                  }
-                >
-                  {tr("Simulate payment")}
-                </button>
-              ) : (
-                !!v.createdAt && (
-                  <details className="billNote">
-                    <summary>{tr("Verify payment")}</summary>
-                    <div className="archiveFilters">
-                      <input
-                        aria-label={tr("Transaction hash")}
-                        placeholder={tr("Transaction hash")}
-                        maxLength={66}
-                      />
+        {offline && (
+          <small role="status">
+            {tr("Suggestions unavailable. Verify by hash.")}
+          </small>
+        )}
+        {visible.map((v) => {
+          const list = parts(v),
+            sum = balance(v),
+            unit = " " + (v.token ?? "tQMS");
+          return (
+            <div className="billRow" key={v.id}>
+              <button
+                className="qsBadge"
+                disabled={!!list.length || busy}
+                aria-pressed={!!v.paid}
+                onClick={() =>
+                  persist(
+                    saved.map((r) =>
+                      r.id === v.id
+                        ? { ...r, paid: !v.paid, simulated: false }
+                        : r,
+                    ),
+                  )
+                }
+              >
+                {tr(
+                  v.paid
+                    ? list.length && !v.simulated
+                      ? "Confirmed"
+                      : v.simulated
+                        ? "Paid (demo)"
+                        : "Paid (manual)"
+                    : list.length
+                      ? "Partial payment"
+                      : v.due && v.due < today
+                        ? "Overdue"
+                        : "Pending",
+                )}{" "}
+                {!v.paid && !list.length && "· " + tr("Manual")}
+              </button>
+              <button
+                onClick={() => {
+                  identify(v.id);
+                  setDue(v.due);
+                  describe(v.note);
+                  choose(v.amount, v.token ?? "tQMS");
+                  say("");
+                }}
+              >
+                {v.id} · {v.amount} {v.token ?? "tQMS"} {v.due && " · " + v.due}
+              </button>
+              <button
+                className="blue"
+                onClick={async () => {
+                  if (await decide(tr("Remove") + " " + v.id + "?", tr))
+                    persist(saved.filter((r) => r.id !== v.id));
+                }}
+              >
+                {tr("Remove")}
+              </button>
+              {v.note && <small className="billNote">{v.note}</small>}
+              {list.length > 0 && (
+                <div className="billMeter">
+                  <div>
+                    <span>{tr("Received")}</span>
+                    <strong>
+                      {sum.received}
+                      {unit}
+                    </strong>
+                  </div>
+                  <progress
+                    max="100"
+                    value={Math.min(100, sum.percent)}
+                    aria-label={tr("Received")}
+                  />
+                  <div className={sum.excess !== "0" ? "surplus" : ""}>
+                    <span>
+                      {tr(sum.excess !== "0" ? "Overpayment" : "Remaining")}
+                    </span>
+                    <strong>
+                      {sum.excess !== "0" ? sum.excess : sum.remaining}
+                      {unit}
+                    </strong>
+                  </div>
+                  <details>
+                    <summary>
+                      {tr("Payments")} · {list.length}
+                      {v.simulated ? " · " + tr("Simulation") : ""}
+                    </summary>
+                    {list.map((p, i) => (
+                      <div key={p.hash ?? i}>
+                        <span>
+                          {p.amount}
+                          {unit}{" "}
+                          {p.hash && (
+                            <a
+                              href={explorer + "/tx/" + p.hash}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {short(p.hash)} ↗
+                            </a>
+                          )}
+                        </span>
+                        <button
+                          className="blue"
+                          disabled={busy}
+                          onClick={async () => {
+                            if (
+                              await decide(
+                                tr("Unlink payment") + " · " + v.id + "?",
+                                tr,
+                                [
+                                  [tr("Amount"), p.amount + unit],
+                                  [
+                                    tr("Transaction hash"),
+                                    p.hash ?? tr("Simulation"),
+                                  ],
+                                ],
+                              )
+                            )
+                              persist(
+                                saved.map((r) =>
+                                  r.id === v.id
+                                    ? reconcile(
+                                        v,
+                                        list.filter((_, j) => j !== i),
+                                        demo,
+                                      )
+                                    : r,
+                                ),
+                              );
+                          }}
+                        >
+                          {tr("Unlink payment")}
+                        </button>
+                      </div>
+                    ))}
+                  </details>
+                </div>
+              )}
+              {!v.paid &&
+                (list.length >= 16 ? (
+                  <small>{tr("Payment limit reached (16).")}</small>
+                ) : demo ? (
+                  <>
+                    <button
+                      className="outline"
+                      onClick={() => simulate(v, sum.remaining)}
+                    >
+                      {tr("Simulate payment")}
+                    </button>
+                    <details className="billNote partDemo">
+                      <summary>{tr("Custom amount")}</summary>
+                      <div className="archiveFilters">
+                        <input
+                          aria-label={tr("Custom amount")}
+                          maxLength={59}
+                          placeholder={sum.remaining + unit}
+                        />
+                        <button
+                          className="outline"
+                          onClick={(e) =>
+                            simulate(
+                              v,
+                              (
+                                e.currentTarget
+                                  .previousElementSibling as HTMLInputElement
+                              ).value
+                                .trim()
+                                .replace(",", "."),
+                            )
+                          }
+                        >
+                          {tr("Add payment")}
+                        </button>
+                      </div>
+                    </details>
+                  </>
+                ) : (
+                  !!v.createdAt && (
+                    <details className="billNote">
+                      <summary>{tr("Verify payment")}</summary>
+                      <div className="archiveFilters">
+                        <input
+                          aria-label={tr("Transaction hash")}
+                          placeholder={tr("Transaction hash")}
+                          maxLength={66}
+                        />
+                        <button
+                          disabled={busy}
+                          className="outline"
+                          onClick={(e) =>
+                            linkTx(
+                              v,
+                              (
+                                e.currentTarget
+                                  .previousElementSibling as HTMLInputElement
+                              ).value,
+                            )
+                          }
+                        >
+                          {tr("Verify payment")}
+                        </button>
+                      </div>
+                    </details>
+                  )
+                ))}
+              {list.length < 16 &&
+                candidates
+                  .filter((c) => c.invoiceId === v.id)
+                  .slice(0, 3)
+                  .map((c) => (
+                    <div className="invoiceCandidate" key={c.hash}>
+                      <a
+                        href={explorer + "/tx/" + c.hash}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {tr("Possible payment")} · {short(c.hash)} ↗
+                      </a>
+                      <small>
+                        {tr(
+                          c.ambiguous
+                            ? "Multiple matches. Check the sender and time."
+                            : "Check the sender before marking this request as paid.",
+                        )}
+                      </small>
                       <button
-                        disabled={busy}
                         className="outline"
-                        onClick={(e) =>
-                          linkTx(
-                            v,
-                            (
-                              e.currentTarget
-                                .previousElementSibling as HTMLInputElement
-                            ).value,
-                          )
-                        }
+                        disabled={busy}
+                        onClick={() => linkTx(v, c.hash)}
                       >
                         {tr("Verify payment")}
                       </button>
                     </div>
-                  </details>
-                )
-              ))
-            )}
-            {candidates
-              .filter((c) => c.invoiceId === v.id)
-              .slice(0, 3)
-              .map((c) => (
-                <div className="invoiceCandidate" key={c.hash}>
-                  <a
-                    href={explorer + "/tx/" + c.hash}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {tr("Possible payment")} · {short(c.hash)} ↗
-                  </a>
-                  <small>
-                    {tr(
-                      c.ambiguous
-                        ? "Multiple matches. Check the sender and time."
-                        : "Check the sender before marking this request as paid.",
-                    )}
-                  </small>
-                  <button
-                    className="outline"
-                    disabled={busy}
-                    onClick={() => linkTx(v, c.hash)}
-                  >
-                    {tr("Verify payment")}
-                  </button>
-                </div>
-              ))}
-          </div>
-        ))}
+                  ))}
+            </div>
+          );
+        })}
       </div>
     </details>
   );

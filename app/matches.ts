@@ -1,7 +1,40 @@
+import { parts, balance, type Part } from "./invoiceArchive";
+import { formatUnits } from "ethers";
+import { stables, type Stable } from "./requestAssets";
+export function incoming(rows: any[], token: Stable): Tx[] {
+  return rows.slice(0, 50).flatMap((r) => {
+    try {
+      if (
+        (r.token.address_hash ?? r.token.address).toLowerCase() !==
+          stables[token].toLowerCase() ||
+        !/^0x[0-9a-f]{64}$/i.test(r.transaction_hash) ||
+        typeof r.transaction_hash !== "string" ||
+        (r.method && !["transfer", "0xa9059cbb"].includes(r.method))
+      )
+        return [];
+      return [
+        {
+          token,
+          from: address(r.from.hash),
+          to: address(r.to.hash),
+          hash: r.transaction_hash,
+          block: Number(r.block_number),
+          time: Date.parse(r.timestamp),
+          amount: formatUnits(BigInt(r.total.value), 6),
+          fee: "",
+          status: "Confirmed" as const,
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
+}
 import { tokenTransfer, type Asset, rawAmount } from "./requestAssets";
 import { address, chain, units, type Tx } from "./payments";
 
 export type InvoiceWindow = {
+  parts?: Part[];
   token?: Asset;
   id: string;
   account: string;
@@ -26,14 +59,15 @@ export function paymentCandidates(
 ): PaymentCandidate[] {
   if (network !== chain || !Number.isSafeInteger(now)) return [];
   const taken = new Set(
-    bills.map((b) => b.linkedHash?.toLowerCase()).filter(Boolean),
+    bills
+      .flatMap((b) => parts(b).map((p) => p.hash?.toLowerCase()))
+      .filter(Boolean),
   );
   const hits = new Map<string, { invoiceId: string; hash: string }>();
   const ids = new Map<string, number>(),
     hashes = new Map<string, number>();
   for (const bill of bills) {
     if (
-      (bill.token && bill.token !== "tQMS") ||
       bill.paid ||
       bill.linkedHash ||
       !Number.isSafeInteger(bill.createdAt) ||
@@ -67,8 +101,9 @@ export function paymentCandidates(
         if (
           address(tx.to) !== recipient ||
           address(tx.from) === recipient ||
-          tx.token ||
-          units(bill.amount) !== units(tx.amount)
+          (tx.token ?? "tQMS") !== (bill.token ?? "tQMS") ||
+          rawAmount(balance(bill).remaining, bill.token ?? "tQMS") !==
+            rawAmount(tx.amount, bill.token ?? "tQMS")
         )
           continue;
       } catch {
@@ -86,7 +121,7 @@ export function paymentCandidates(
 }
 
 import { rpcRead } from "./network";
-export async function verifyPayment(
+export async function inspectPayment(
   b: InvoiceWindow,
   hash: string,
   rpc = rpcRead,
@@ -114,19 +149,21 @@ export async function verifyPayment(
     address(r.to) !== address(t.to)
   )
     throw Error();
+  let n: bigint;
   if (b.token && b.token !== "tQMS") {
     const parsed = tokenTransfer(b.token, t, r);
-    if (
-      parsed.to !== address(b.account) ||
-      parsed.n !== rawAmount(b.amount, b.token)
-    )
+    if (parsed.to !== address(b.account) || parsed.n <= BigInt(0))
       throw Error();
+    n = parsed.n;
   } else if (
     t.input !== "0x" ||
     address(t.to) !== address(b.account) ||
-    BigInt(t.value) !== units(b.amount)
+    BigInt(t.value) <= BigInt(0)
   )
     throw Error();
+  else n = BigInt(t.value);
+  const amount = formatUnits(n, b.token && b.token !== "tQMS" ? 6 : 18);
+  rawAmount(amount, b.token ?? "tQMS");
   const block = await rpc("eth_getBlockByNumber", [t.blockNumber, false]);
   const time = Number(block.timestamp) * 1000;
   if (
@@ -140,5 +177,16 @@ export async function verifyPayment(
     time > Date.now() + 60000
   )
     throw Error();
-  return { from: address(t.from), time };
+  return { amount, from: address(t.from), time };
+}
+export async function verifyPayment(
+  b: InvoiceWindow,
+  hash: string,
+  rpc = rpcRead,
+) {
+  const result = await inspectPayment(b, hash, rpc),
+    token = b.token ?? "tQMS";
+  if (rawAmount(result.amount, token) !== rawAmount(b.amount, token))
+    throw Error();
+  return result;
 }

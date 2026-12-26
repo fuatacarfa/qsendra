@@ -1,5 +1,45 @@
+import { formatUnits } from "ethers";
+export type Part = { amount: string; hash?: string };
+type RecordAmounts = {
+  amount: string;
+  token?: Asset;
+  linkedHash?: string;
+  parts?: Part[];
+};
+export function parts(b: RecordAmounts): Part[] {
+  return (
+    b.parts ?? (b.linkedHash ? [{ hash: b.linkedHash, amount: b.amount }] : [])
+  );
+}
+export function balance(b: RecordAmounts) {
+  const token = b.token ?? "tQMS",
+    total = rawAmount(b.amount, token);
+  const received = parts(b).reduce(
+    (sum, p) => sum + rawAmount(p.amount, token),
+    BigInt(0),
+  );
+  const fmt = (n: bigint) =>
+    formatUnits(n, token === "tQMS" ? 18 : 6).replace(/\.0$/, "");
+  return {
+    received: fmt(received),
+    remaining: fmt(total > received ? total - received : BigInt(0)),
+    excess: fmt(received > total ? received - total : BigInt(0)),
+    paid: received >= total,
+    percent: Number((received * BigInt(10000)) / total) / 100,
+  };
+}
+export function reconcile(b: Bill, list: Part[], demo: boolean): Bill {
+  const row = {
+    ...b,
+    linkedHash: undefined,
+    parts: list.length ? list : undefined,
+    simulated: demo && !!list.length,
+  };
+  return { ...row, paid: balance(row).paid };
+}
 import { asset, rawAmount, type Asset } from "./requestAssets";
 export type Bill = {
+  parts?: Part[];
   createdAt?: number;
   paid?: boolean;
   linkedHash?: string;
@@ -35,6 +75,32 @@ export function parseArchive(raw: string | null) {
       throw Error();
     rawAmount(row.amount, asset(row.token === undefined ? "tQMS" : row.token));
     ids.add(row.id);
+    if (row.parts !== undefined) {
+      if (
+        !Array.isArray(row.parts) ||
+        !row.parts.length ||
+        row.parts.length > 16 ||
+        row.linkedHash !== undefined ||
+        !row.createdAt ||
+        balance(row).paid !== row.paid
+      )
+        throw Error();
+      for (const p of row.parts) {
+        if (typeof p.amount !== "string") throw Error();
+        if (row.simulated) {
+          if (p.hash !== undefined) throw Error();
+          continue;
+        }
+        if (
+          typeof p.hash !== "string" ||
+          !/^0x[a-f0-9]{64}$/i.test(p.hash) ||
+          hashes.has(p.hash.toLowerCase())
+        )
+          throw Error();
+        p.hash = p.hash.toLowerCase();
+        hashes.add(p.hash);
+      }
+    }
     if (row.linkedHash !== undefined) {
       if (
         typeof row.linkedHash !== "string" ||
@@ -76,6 +142,7 @@ export function exportInvoices(
       amount,
       paid,
       linkedHash,
+      parts: entries,
       simulated: mock,
       token,
     }) => ({
@@ -86,15 +153,18 @@ export function exportInvoices(
       due,
       amount,
       token: token ?? "tQMS",
+      parts: entries,
       status: paid
         ? mock
           ? "Paid (demo)"
-          : linkedHash
+          : linkedHash || entries
             ? "Confirmed"
             : "Paid (manual)"
-        : due && due < today
-          ? "Overdue"
-          : "Pending",
+        : entries
+          ? "Partial payment"
+          : due && due < today
+            ? "Overdue"
+            : "Pending",
       linkedHash: simulated ? undefined : linkedHash,
     }),
   );
@@ -125,6 +195,10 @@ export function exportInvoices(
         tr("To"),
         tr("Transaction hash"),
         tr("Network"),
+        tr("Received"),
+        tr("Remaining"),
+        tr("Overpayment"),
+        tr("Payments"),
       ],
       ...items.map((v) => [
         v.id,
@@ -135,8 +209,20 @@ export function exportInvoices(
         v.note,
         tr(v.status),
         account,
-        v.linkedHash ?? "",
+        parts(v)
+          .map((p) => p.hash)
+          .join(" | "),
         network,
+        ...(parts(v).length
+          ? [
+              balance(v).received,
+              balance(v).remaining,
+              balance(v).excess,
+              parts(v)
+                .map((p) => p.amount)
+                .join(" | "),
+            ]
+          : ["", "", "", ""]),
       ]),
     ]
       .map((row) => row.map(csvCell).join(","))
@@ -189,13 +275,20 @@ export function restorePlan(
       note.length > 96 ||
       /[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(note) ||
       ![
+        "Partial payment",
         "Pending",
         "Overdue",
         "Paid (manual)",
         "Paid (demo)",
         "Confirmed",
       ].includes(status) ||
-      (status === "Confirmed") !== (linkedHash !== undefined) ||
+      (r.parts !== undefined
+        ? !Array.isArray(r.parts) ||
+          !["Partial payment", demo ? "Paid (demo)" : "Confirmed"].includes(
+            status,
+          )
+        : status === "Partial payment" ||
+          (status === "Confirmed") !== (linkedHash !== undefined)) ||
       (status === "Paid (demo)" && !demo) ||
       (demo && linkedHash) ||
       (linkedHash && !createdAt)
@@ -209,9 +302,10 @@ export function restorePlan(
       due,
       note,
       linkedHash,
+      parts: r.parts?.map(({ amount, hash }: Part) => ({ amount, hash })),
       token: asset(r.token),
       paid: status.startsWith("Paid") || status === "Confirmed",
-      simulated: status === "Paid (demo)",
+      simulated: demo && (status === "Paid (demo)" || !!r.parts),
     };
   });
   const clean = parseArchive(JSON.stringify(rows)).rows;
