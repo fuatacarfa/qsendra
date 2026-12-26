@@ -35,3 +35,5 @@ for (const invalid of [
   assert.throws(() => payment(invalid));
 console.log("Payment input checks passed");
 require("./matches-test.cjs");
+assert.equal(payment(url+"&token=USDT&amount=0.000001").token,"USDT");
+for(const suffix of ["&token=USDT&token=USDC","&token=USDC&amount=0.0000001","&token=usdc","&token=OTHER","&token="])assert.throws(()=>payment(url+suffix));

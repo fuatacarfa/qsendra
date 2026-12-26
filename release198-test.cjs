@@ -21,7 +21,7 @@ const base = process.env.APP_URL || "http://127.0.0.1:3219";
       await p.click(".actions button:last-child");
       await p.fill("dialog[open] .request input[inputmode=decimal]", "1.25");
       const bill = p.locator("dialog[open] .billTools");
-      await bill.locator("summary").click();
+      await bill.locator(":scope > summary").click();
       await bill.locator("input").first().fill(tr("Description"));
       await bill.locator("input[type=date]").fill("2027-01-31");
       const [file] = await Promise.all([

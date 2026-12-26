@@ -15,7 +15,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node validation.cjs && node analytics-test.cjs && node release1910-test.cjs
-      - run: node portfolio-test.cjs && node qwap-test.cjs
+      - run: node portfolio-test.cjs && node qwap-test.cjs && node token-test.cjs
       - run: npm run build
       - run: |
           npm start -- -p 3120 &
@@ -29,6 +29,8 @@ jobs:
           node impact-test.cjs
           node theme-test.cjs
           node beta-test.cjs
+          node beta3-test.cjs
+          node token-wallet-test.cjs
           node beta2-test.cjs
           node pool-ui-test.cjs
           node languages-test.cjs

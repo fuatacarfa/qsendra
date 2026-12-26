@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { formatEther, getAddress } from "ethers";
+import { stables, tokenTransfer, type Stable } from "../requestAssets";
+import { formatUnits, formatEther, getAddress } from "ethers";
 import Wordmark from "../Wordmark";
 import Language, { useLanguage } from "../Language";
 import { chain, explorer } from "../payments";
@@ -34,11 +35,20 @@ export default function Verify() {
         !["0x0", "0x1"].includes(r.status)
       )
         throw Error();
+      const symbol = (Object.keys(stables) as Stable[]).find(
+        (s) => stables[s] === getAddress(tx.to),
+      );
+      const transfer =
+        symbol && tx.input?.startsWith("0xa9059cbb")
+          ? tokenTransfer(symbol, tx, r)
+          : null;
       show([
         hash,
         getAddress(tx.from),
-        getAddress(tx.to),
-        formatEther(tx.value) + " tQMS",
+        transfer?.to ?? getAddress(tx.to),
+        transfer
+          ? formatUnits(transfer.n, 6) + " " + symbol
+          : formatEther(tx.value) + " tQMS",
       ]);
       set(r.status === "0x1" ? "Confirmed" : "Failed");
     } catch {
@@ -96,7 +106,14 @@ export default function Verify() {
             </p>
             {row.map((v, i) => (
               <div className="qsBadge" key={i}>
-                {tr(["Transaction hash", "From", "To", "Native value"][i])}
+                {tr(
+                  [
+                    "Transaction hash",
+                    "From",
+                    "To",
+                    row[3].endsWith(" tQMS") ? "Native value" : "Amount",
+                  ][i],
+                )}
                 <br />
                 <code>{v}</code>
               </div>

@@ -60,3 +60,5 @@ Run node pool-ui-test.cjs with APP_URL for a seven-language, 320px check of char
 ### Beta 2 closeout
 
 Run the wallet suite only on an isolated local Anvil chain (19480). Check manual lock, timeout, cross-tab lock and explicit per-action consent. In Analytics, focus a pool point for at least 16 seconds. Activity should poll without remounting the chart. Manual refresh should request both datasets. With a new disposable demo store, supply malformed JSON for the invoice archive. Saving should be disabled and the original value should remain intact.
+
+Beta 3 adds token-test.cjs for amount precision, transfer intent, receipt logs and archive validation. beta3-test.cjs exercises both stablecoins, simulated payment, file download, cancellation, restore and duplicate handling. token-wallet-test.cjs requires a local APP_URL and uses a synthetic provider to check that a link never sends before confirmation and the transaction carries zero native value.

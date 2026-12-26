@@ -1,3 +1,4 @@
+import {stables} from "./requestAssets";
 import { Interface, parseUnits, formatUnits, toQuantity } from "ethers";
 import { request, check } from "./payments";
 export const router = "0x59Ca63b6C1e0B42377edB27d93AA9c1a211f1cb1";
@@ -6,8 +7,7 @@ export const tokens: Record<string, string> = {
   tQMS: "0x9AA510295aC664A3d5A3182a3eFe959DE2B12c34",
   WETH: "0x43D7c8434A5290a32C8725224870ad6f85132a31",
   WQMS: "0x9AA510295aC664A3d5A3182a3eFe959DE2B12c34",
-  USDC: "0xDd4D61DF875cc613E1372c78827a5F4C2741bf11",
-  USDT: "0x5D1386fC130143F92511bC2D18124D3E414ed429",
+  ...stables,
   WBTC: "0x5eBfE302200a5b22E182a5C0D10444Fe44b2A678",
 };
 export const pools: Record<string, string> = {
@@ -43,6 +43,7 @@ export const abi = new Interface(
     "balanceOf(address) returns(uint256)",
     "allowance(address,address) returns(uint256)",
     "approve(address,uint256) returns(bool)",
+    "transfer(address,uint256) returns(bool)",
     "swapExactTokensForETH(uint256,uint256,address[],address,uint256)",
     "swapExactETHForTokens(uint256,address[],address,uint256)",
     "swapExactTokensForTokens(uint256,uint256,address[],address,uint256)",

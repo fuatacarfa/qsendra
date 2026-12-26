@@ -113,6 +113,12 @@ export function marketWrite(tx, native) {
   const { name, args } = abi.parseTransaction(tx);
   const fee = 21000000000000n;
   if (native < fee + BigInt(tx.value)) throw Error("balance");
+  if(name==="transfer"){
+    const s=symbol(tx.to)
+    if(!["USDT","USDC"].includes(s)||funds[s]<args[1])throw Error("balance")
+    funds[s]-=args[1]
+    return native-fee
+  }
   if (name === "deposit") {
     funds.WQMS += BigInt(tx.value);
     return native - fee - BigInt(tx.value);

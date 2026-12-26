@@ -94,7 +94,7 @@ export default function Activity({
         t.hash,
         tr(kind(t)),
         t.amount,
-        t.market?.first ?? "tQMS",
+        t.market?.first ?? t.token ?? "tQMS",
         ...contacts
           .filter((c) => c.addr === t.from || c.addr === t.to)
           .map((c) => c.name),
@@ -138,7 +138,7 @@ export default function Activity({
               t.to,
               tr(kind(t)),
               t.amount,
-              t.market?.first ?? "tQMS",
+              t.market?.first ?? t.token ?? "tQMS",
               t.market?.actual
                 ? (t.market.original ?? "")
                 : (t.market?.quote ?? ""),
@@ -415,7 +415,7 @@ export default function Activity({
             ) : (
               <>
                 {t.status === "Failed" ? "" : sent(t) ? "−" : "+"}
-                {display(t.amount, lang)} tQMS
+                {display(t.amount, lang)} {t.token??"tQMS"}
               </>
             )}
           </span>

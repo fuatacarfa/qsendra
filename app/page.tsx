@@ -23,6 +23,9 @@ import Quantum from "./Quantum";
 import Portfolio from "./Portfolio";
 import Markets from "./Markets";
 import Receipt from "./Receipt";
+import {asset,rawAmount,stables,transferData,type Asset} from "./requestAssets"
+import {TokenIcon} from "./Markets"
+import {read as tokenRead} from "./qwap"
 import QmsMark from "./QmsMark";
 import Wordmark from "./Wordmark";
 import { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
@@ -417,14 +420,16 @@ function Dashboard({
       ].map((t) => [t.hash.toLowerCase(), t]),
     ).values(),
   ).sort((a, b) => b.time - a.time), [local, remote]);
+  const [sendAsset,setSendAsset]=useState<Asset>("tQMS")
+  const [receiveAsset,setReceiveAsset]=useState<Asset>("tQMS")
   const draft = useRef("");
-  draft.current = JSON.stringify([to, amount, page, receive, modal]);
+  draft.current = JSON.stringify([account,to,amount,sendAsset,page,receive,modal]);
   const detail = items.find((t) => t.hash === selected);
   const [incoming, showLink] = useState<ReturnType<typeof payment>>();
   function decode(s: string) {
     try {
       const p = payment(s.trim());
-      setTo(p.to);
+      setSendAsset(p.token??"tQMS");setTo(p.to);
       setAmount(p.amount);
       setFee("");
       say("Check the recipient and amount before sending.");
@@ -717,7 +722,7 @@ function Dashboard({
   }
   function tab(v: boolean) {
     chooseContact(false);
-    setReceive(v);
+    setReceive(v);setSendAsset("tQMS");
     setAmount("");
     setFee("");
     go("Overview");
@@ -905,12 +910,14 @@ function Dashboard({
     const snapshot = draft.current;
     await check(account);
     const recipient = address(to),
-      value = units(amount);
+      value = rawAmount(amount,sendAsset);
+    const token=sendAsset==="tQMS"?undefined:sendAsset;
     if (recipient === account) throw Error("Choose a different recipient.");
     const tx = {
       from: account,
-      to: recipient,
-      value: "0x" + value.toString(16),
+      to: token?stables[token]:recipient,
+      value: token?"0x0":"0x"+value.toString(16),
+      ...(token?{data:transferData(recipient,value)}:{}),
     };
     if (
       items.some(
@@ -919,19 +926,23 @@ function Dashboard({
           !t.market &&
           t.from === account &&
           t.to === recipient &&
-          units(t.amount) === value,
+          t.token===token && rawAmount(t.amount,sendAsset)===value,
       )
     )
       throw Error(
         "An identical transfer is pending. Check Activity before sending again.",
       );
+    if(token){
+      const [balance]=await tokenRead(stables[token],"balanceOf",[account])
+      if(balance<value)throw Error("Insufficient balance for amount and network fee.")
+    }
     if (!modal) {
       approve(false);
       const cost =
         BigInt(await request("eth_estimateGas", [tx])) *
         BigInt(await request("eth_gasPrice"));
       if (
-        value + cost >
+        (token?BigInt(0):value) + cost >
         BigInt(await request("eth_getBalance", [account, "latest"]))
       )
         throw Error("Insufficient balance for amount and network fee.");
@@ -943,7 +954,7 @@ function Dashboard({
     }
     if (!approved || modal !== "Review transfer" || snapshot !== draft.current)
       throw Error("Review your transfer again.");
-    const ticket = demo ? undefined : await prepare(tx);
+    const ticket = demo||token ? undefined : await prepare(tx);
     await check(account);
     if (snapshot !== draft.current) throw Error("Review again.");
     let hash: string;
@@ -963,7 +974,7 @@ function Dashboard({
       return;
     }
     const row: Tx = {
-      ...tx,
+      ...tx,to:recipient,token,
       hash,
       amount,
       time: Date.now(),
@@ -981,7 +992,7 @@ function Dashboard({
       show("");
       say("Pending");
     }
-    setAmount("");
+    setAmount("");setSendAsset("tQMS");
     setTo("");
     setFee("");
     refresh((t) => t + 1);
@@ -991,10 +1002,11 @@ function Dashboard({
     base +
     "?to=" +
     account +
+    (receiveAsset==="tQMS"?"":"&token="+receiveAsset)+
     (receiveAmount ? "&amount=" + encodeURIComponent(receiveAmount) : "");
   let valid = true;
   try {
-    if (receiveAmount) units(receiveAmount);
+    if (receiveAmount) rawAmount(receiveAmount,receiveAsset);
   } catch {
     valid = false;
   }
@@ -1083,6 +1095,9 @@ function Dashboard({
   const primary = account ? "Review transfer" : "Connect wallet";
   const requestPanel = (
     <div className="request">
+      <div className="requestCoins" role="group" aria-label={tr("Token")}>
+      {(["tQMS","USDT","USDC"] as const).map(s=><button key={s} type="button" aria-pressed={receiveAsset===s} onClick={()=>setReceiveAsset(s)}><TokenIcon symbol={s}/>{s}</button>)}
+      </div>
       <label className="qrAmount">
         {tr("Amount (optional)")}
         <span>
@@ -1098,7 +1113,7 @@ function Dashboard({
             onChange={(e) => setReceiveAmount(e.target.value.replace(",", "."))}
           />
           <b>
-            <QmsMark /> tQMS
+            <TokenIcon symbol={receiveAsset}/> {receiveAsset}
           </b>
         </span>
       </label>
@@ -1111,12 +1126,12 @@ function Dashboard({
           {demo && <small>{tr("Preview only · No payment possible")}</small>}
           <QRCard
             title={tr(
-              !demo && modal === "My QR code" && !receiveAmount
+              !demo && modal === "My QR code" && receiveAsset==="tQMS" && !receiveAmount
                 ? "Wallet address"
                 : "Payment link",
             )}
             value={
-              !demo && modal === "My QR code" && !receiveAmount ? account : link
+              !demo && modal === "My QR code" && receiveAsset==="tQMS" && !receiveAmount ? account : link
             }
           >
             <button
@@ -1167,7 +1182,7 @@ function Dashboard({
                   const stamp = new Date().toISOString();
                   download(
                     "Qsendra-" + Date.now() + ".svg",
-                    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="510"><rect width="600" height="510" rx="24" fill="#101b39"/><rect x="145" y="125" width="310" height="310" rx="20" fill="white"/><g fill="white" font-family="sans-serif" text-anchor="middle"><text x="300" y="48" font-size="22">Qsendra · ${demo ? tr("Simulation") : "QMS Testnet"} · ${tr("Invoice")}</text><text x="300" y="102" font-size="${Math.min(32, 790 / (receiveAmount.length + 5))}">${display(receiveAmount, lang)} tQMS</text>${new XMLSerializer().serializeToString(qr)}<text x="300" y="455">${account}</text><text x="300" y="485">${stamp}</text></g></svg>`,
+                    `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="510"><rect width="600" height="510" rx="24" fill="#101b39"/><rect x="145" y="125" width="310" height="310" rx="20" fill="white"/><g fill="white" font-family="sans-serif" text-anchor="middle"><text x="300" y="48" font-size="22">Qsendra · ${demo ? tr("Simulation") : "QMS Testnet"} · ${tr("Invoice")}</text><text x="300" y="102" font-size="${Math.min(32, 790 / (receiveAmount.length + 5))}">${display(receiveAmount, lang)} ${receiveAsset}</text>${new XMLSerializer().serializeToString(qr)}<text x="300" y="455">${account}</text><text x="300" y="485">${stamp}</text></g></svg>`,
                     "image/svg+xml",
                   );
                 }}
@@ -1179,7 +1194,7 @@ function Dashboard({
           </div>
         </>
       ) : (
-        <p>{tr("Enter a positive tQMS amount.")}</p>
+        <p>{tr(receiveAsset==="tQMS"?"Enter a positive tQMS amount.":"Use up to 6 decimal places.")}</p>
       )}
       {account && (
         <Requests
@@ -1188,7 +1203,7 @@ function Dashboard({
           account={account}
           link={link}
           amount={valid ? receiveAmount : ""}
-          choose={setReceiveAmount}
+          token={receiveAsset} choose={(n,s)=>{setReceiveAmount(n);if(s)setReceiveAsset(s)}}
         />
       )}
     </div>
@@ -1475,20 +1490,20 @@ function Dashboard({
               else {
                 tab(false);
                 setTo(t.to);
-                setAmount(t.amount);
+                setSendAsset(t.token??"tQMS");setAmount(t.amount);
               }
             }}
           />
         )}
       </div>
-      {incoming && incoming.to === to && incoming.amount === amount && (
+      {incoming && (incoming.token??"tQMS")===sendAsset && incoming.to === to && incoming.amount === amount && (
         <article className="incoming">
           <button aria-label={tr("Close")} onClick={() => showLink(undefined)}>
             ×
           </button>
           <b>
             {tr("Payment link")} · {demo ? tr("Simulation") : "QMS Testnet"}{" "}
-            {incoming.amount && display(incoming.amount, lang) + " tQMS"}
+            {(incoming.amount?display(incoming.amount, lang)+" ":"")+sendAsset}
           </b>
           <p>{incoming.to}</p>
           {tr("Check the recipient and amount before sending.")}
@@ -1617,7 +1632,7 @@ function Dashboard({
                   </h1>
                   <p>
                     {tr(
-                      "Send and receive tQMS, swap tokens, manage liquidity and track your portfolio.",
+                      "Send and receive tQMS, USDT, USDC, swap tokens, manage liquidity and track your portfolio.",
                     )}
                   </p>
                   <div className="startActions">
@@ -1718,7 +1733,9 @@ function Dashboard({
                           setFee("");
                         }}
                       />
-                      tQMS
+                      <select className="sendAsset" aria-label={tr("Token")} value={sendAsset} onChange={e=>{setSendAsset(asset(e.target.value));setFee("")}}>
+                        {["tQMS","USDT","USDC"].map(s=><option key={s}>{s}</option>)}
+                      </select>
                     </div>
                     <div
                       ref={recipientBox}
@@ -2284,10 +2301,10 @@ function Dashboard({
                   /Android|iPhone|iPad/i.test(navigator.userAgent)
                     ? "https://link.metamask.io/dapp/qsendra.vercel.app/" +
                       (incoming &&
-                      incoming.to === to &&
+                      (incoming.token??"tQMS")===sendAsset && incoming.to === to &&
                       incoming.amount === amount
                         ? "?to=" +
-                          encodeURIComponent(incoming.to) +
+                          encodeURIComponent(incoming.to) + (incoming.token?"&token="+incoming.token:"")+
                           (incoming.amount
                             ? "&amount=" + encodeURIComponent(incoming.amount)
                             : "")
@@ -2431,7 +2448,7 @@ function Dashboard({
               </div>
               <small>{tr("You're sending")}</small>
               <strong>
-                {amount} <em>tQMS</em>
+                {amount} <em>{sendAsset}</em>
               </strong>
             </div>
             {(contacts.some(
@@ -2468,6 +2485,7 @@ function Dashboard({
                 </div>
               ))}
             </div>
+            {sendAsset!=="tQMS"&&<div className="tokenDestination"><small>{tr("Token contract")} · {sendAsset}</small><code>{stables[sendAsset]}</code></div>}
             <div className="summary">
               <div className="line">
                 <small>{tr("Estimated fee")}</small>
@@ -2476,7 +2494,7 @@ function Dashboard({
               <div className="line">
                 <strong>{tr("Estimated total")}</strong>
                 <strong>
-                  {formatEther(units(amount) + parseEther(fee))} tQMS
+                  {sendAsset==="tQMS"?formatEther(units(amount)+parseEther(fee))+" tQMS":amount+" "+sendAsset+" + "+fee+" tQMS"}
                 </strong>
               </div>
             </div>
@@ -2541,7 +2559,7 @@ function Dashboard({
                     : detail.from === account
                       ? "−"
                       : "+"}
-                  {display(detail.amount, lang)} tQMS
+                  {display(detail.amount, lang)} {detail.token??"tQMS"}
                 </h1>
               )}
               <span className={detail.status}>

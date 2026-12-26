@@ -17,7 +17,7 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
     await p.click(".actions button:last-child");
     await p.fill("dialog[open] .request input[inputmode=decimal]", "1,25");
     const box = p.locator("dialog[open] .billTools");
-    await box.locator("summary").click();
+    await box.locator(":scope > summary").click();
     await box.locator("input").first().fill("Tasarım · Aralık");
     await box.locator("input[type=date]").fill("2027-01-15");
     await box.getByText("Talebi kaydet").click();
@@ -37,7 +37,7 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
     assert.equal(await box.locator(".billRow").count(), 0);
     await box.locator("[type=search]").fill("Tasarım");
     await box.locator(".billRow").waitFor();
-    await box.locator(".billExport summary").click();
+    await box.locator(".archiveFilters .billExport summary").click();
     for(const format of ["CSV","JSON"]){
       const [download]=await Promise.all([
         p.waitForEvent("download"),
@@ -53,7 +53,7 @@ const base = process.env.APP_URL || "http://127.0.0.1:3190";
         assert.equal(data.items[0].status,"Paid (demo)");
       }
     }
-    await box.locator(".billExport summary").click();
+    await box.locator(".archiveFilters .billExport summary").click();
     await p.evaluate(() => (document.documentElement.dataset.theme = "dark"));
     await p.waitForTimeout(400);
     await snap("archive");

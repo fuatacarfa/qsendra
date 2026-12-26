@@ -1,4 +1,84 @@
 {
+  "Invoice backup": [
+    "Fatura yedeği",
+    "Respaldo de facturas",
+    "Backup de faturas",
+    "发票备份",
+    "Cadangan faktur",
+    "Резервная копия счетов"
+  ],
+  "Restore invoices": [
+    "Faturaları geri yükle",
+    "Restaurar facturas",
+    "Restaurar faturas",
+    "恢复发票",
+    "Pulihkan faktur",
+    "Восстановить счета"
+  ],
+  "Back up all": [
+    "Tümünü yedekle",
+    "Respaldar todo",
+    "Salvar tudo",
+    "全部备份",
+    "Cadangkan semua",
+    "Сохранить всё"
+  ],
+  "Existing invoices stay unchanged.": [
+    "Mevcut faturalar değişmez.",
+    "Las facturas existentes no cambian.",
+    "As faturas existentes não mudam.",
+    "已有发票保持不变。",
+    "Faktur yang ada tidak berubah.",
+    "Существующие счета не изменятся."
+  ],
+  "New invoices": [
+    "Yeni faturalar",
+    "Facturas nuevas",
+    "Novas faturas",
+    "新增发票",
+    "Faktur baru",
+    "Новые счета"
+  ],
+  "Skipped": [
+    "Atlanan",
+    "Omitidas",
+    "Ignoradas",
+    "已跳过",
+    "Dilewati",
+    "Пропущено"
+  ],
+  "Invoices restored.": [
+    "Faturalar geri yüklendi.",
+    "Facturas restauradas.",
+    "Faturas restauradas.",
+    "发票已恢复。",
+    "Faktur dipulihkan.",
+    "Счета восстановлены."
+  ],
+  "No new invoices.": [
+    "Yeni fatura yok.",
+    "No hay facturas nuevas.",
+    "Sem novas faturas.",
+    "没有新发票。",
+    "Tidak ada faktur baru.",
+    "Новых счетов нет."
+  ],
+  "Restore failed. Check wallet, network, payments and 50-invoice limit.": [
+    "Geri yüklenemedi. Cüzdanı, ağı, ödemeleri ve 50 fatura sınırını kontrol et.",
+    "No se pudo restaurar. Revisa la cartera, red, pagos y límite de 50 facturas.",
+    "Falha ao restaurar. Confira carteira, rede, pagamentos e limite de 50 faturas.",
+    "恢复失败。请检查钱包、网络、付款及 50 张发票的限制。",
+    "Pemulihan gagal. Periksa dompet, jaringan, pembayaran dan batas 50 faktur.",
+    "Сбой восстановления. Проверьте кошелёк, сеть, платежи и лимит в 50 счетов."
+  ],
+  "Use up to 6 decimal places.": [
+    "En fazla 6 ondalık basamak kullan.",
+    "Usa hasta 6 decimales.",
+    "Use até 6 casas decimais.",
+    "最多使用 6 位小数。",
+    "Gunakan maksimal 6 angka desimal.",
+    "До 6 знаков после запятой."
+  ],
   "Export filtered invoices": ["Filtrelenen faturaları indir","Exportar facturas filtradas","Exportar faturas filtradas","导出筛选的发票","Ekspor faktur terfilter","Экспорт отфильтрованных счетов"],
   "Unencrypted file. Includes descriptions and public addresses.": ["Dosya şifresizdir. Açıklamaları ve açık adresleri içerir.","Archivo sin cifrar. Incluye descripciones y direcciones públicas.","Arquivo sem criptografia. Inclui descrições e endereços públicos.","文件未加密，包含描述和公开地址。","File tidak dienkripsi. Berisi deskripsi dan alamat publik.","Файл не зашифрован. Содержит описания и публичные адреса."],
   "Archive unavailable. Saving paused to protect existing invoices.": [
@@ -2418,13 +2498,13 @@
     "Masukkan jumlah tQMS positif.",
     "Введите сумму tQMS больше нуля."
   ],
-  "Send and receive tQMS, swap tokens, manage liquidity and track your portfolio.": [
-    "tQMS gönder ve al, token takas et, likidite pozisyonlarını yönet ve portföyünü takip et.",
-    "Envía y recibe tQMS, intercambia tokens, gestiona tu liquidez y consulta tu cartera.",
-    "Envie e receba tQMS, troque tokens, gerencie a liquidez e acompanhe seu portfólio.",
-    "收发 tQMS、兑换代币、管理流动性并跟踪投资组合。",
-    "Kirim dan terima tQMS, tukar token, kelola likuiditas, dan pantau portofolio.",
-    "Отправляйте и получайте tQMS, обменивайте токены, управляйте ликвидностью и следите за портфелем."
+  "Send and receive tQMS, USDT, USDC, swap tokens, manage liquidity and track your portfolio.": [
+    "tQMS, USDT, USDC gönder ve al, token takas et, likidite pozisyonlarını yönet ve portföyünü takip et.",
+    "Envía y recibe tQMS, USDT, USDC, intercambia tokens, gestiona tu liquidez y consulta tu cartera.",
+    "Envie e receba tQMS, USDT, USDC, troque tokens, gerencie a liquidez e acompanhe seu portfólio.",
+    "收发 tQMS, USDT, USDC、兑换代币、管理流动性并跟踪投资组合。",
+    "Kirim dan terima tQMS, USDT, USDC, tukar token, kelola likuiditas, dan pantau portofolio.",
+    "Отправляйте и получайте tQMS, USDT, USDC, обменивайте токены, управляйте ликвидностью и следите за портфелем."
   ],
   "No matching tQMS transfers.": [
     "Eşleşen tQMS işlemi yok.",

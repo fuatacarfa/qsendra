@@ -309,6 +309,11 @@ export function checkIntent(
       summary =
         formatUnits(wrap ? value : args[0], 18) +
         (wrap ? " tQMS → WQMS" : " WQMS → tQMS");
+    } else if(parsed.name==="transfer"){
+      const symbol=to===tokens.USDT?"USDT":to===tokens.USDC?"USDC":null
+      if(!symbol||value!==BigInt(0)||args[1]<=BigInt(0)||args[0]===address||BigInt(args[0])===BigInt(0)||abi.encodeFunctionData("transfer",args)!==data)throw reject()
+      summary=formatUnits(args[1],6)+" "+symbol
+      fields.push(["Send",summary],["To",args[0]])
     } else if (parsed.name === "approve") {
       const lp = Object.keys(pools).find((k) => pools[k] === to);
       const symbol = lp

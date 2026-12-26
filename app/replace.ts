@@ -1,3 +1,4 @@
+import {stables,transferData,rawAmount} from "./requestAssets";
 import { formatEther, getAddress, toQuantity, Transaction } from "ethers";
 import { chain, check, internal, request, type Tx } from "./payments";
 import { guard, rpcRead } from "./network";
@@ -36,7 +37,8 @@ export async function proposal(row: Tx, cancel: boolean) {
     throw Error(changed);
   if (
     !cancel &&
-    (getAddress(t.to) !== getAddress(row.to) ||
+    (getAddress(t.to) !== getAddress(row.token?stables[row.token]:row.to) ||
+      (row.token && transferData(row.to,rawAmount(row.amount,row.token))!==t.input) ||
       (row.data ?? "0x").toLowerCase() !== t.input.toLowerCase() ||
       BigInt(row.value ?? -1) !== BigInt(t.value) ||
       (row.expires && row.expires <= Date.now() / 1000 + 20))

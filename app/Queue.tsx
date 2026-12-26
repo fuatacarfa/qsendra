@@ -115,7 +115,7 @@ export default function Queue({
       .filter(
         (r) =>
           r.status === "Confirmed" &&
-          r.approval === t.approval &&
+          r.token === t.token && r.approval === t.approval &&
           r.market?.kind === t.market?.kind &&
           r.time > Date.now() - 7 * 86400000 &&
           r.observedSeconds &&
@@ -368,7 +368,7 @@ export default function Queue({
             </div>
             {!hidden && !t.legacy && !t.cancelling && !t.approval && (
               <div className="queueAmount">
-                {t.amount} {t.market?.first || "tQMS"} <span>→</span>{" "}
+                {t.amount} {t.market?.first || t.token || "tQMS"} <span>→</span>{" "}
                 {t.market?.second || short(t.to)}
               </div>
             )}

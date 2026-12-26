@@ -9,12 +9,17 @@ import {
   demo,
   save,
   download,
-  units,
   short,
 } from "./payments";
 import { useLanguage } from "./Language";
 
-import {exportInvoices,parseArchive, type Bill} from "./invoiceArchive";
+import { type Asset, rawAmount } from "./requestAssets";
+import {
+  restorePlan,
+  exportInvoices,
+  parseArchive,
+  type Bill,
+} from "./invoiceArchive";
 function reference() {
   return (
     "QS-" +
@@ -31,18 +36,23 @@ export default function Requests({
   link,
   amount,
   choose,
+  token,
 }: {
   account: string;
   transfers: Tx[];
   link: string;
   amount: string;
-  choose: (amount: string) => void;
+  token: Asset;
+  choose: (amount: string, token?: Asset) => void;
 }) {
   const { tr } = useLanguage();
   const key = "qs-requests-" + account;
   const [archive] = useState(() => {
-    try { return parseArchive(localStorage.getItem(key) ?? null); }
-    catch { return null; }
+    try {
+      return parseArchive(localStorage.getItem(key) ?? null);
+    } catch {
+      return null;
+    }
   });
   const [saved, update] = useState<Bill[]>(archive?.rows ?? []);
   const snapshot = useRef(archive?.raw);
@@ -59,10 +69,10 @@ export default function Requests({
   const [busy, wait] = useState(false);
   const qr = useRef<HTMLDivElement>(null);
   const now = new Date();
-  const today = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  const date =
-    saved.find((v) => v.id === id)?.date ||
-    today;
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+  const date = saved.find((v) => v.id === id)?.date || today;
   const [query, search] = useState(""),
     [filter, setFilter] = useState("All");
   const visible = saved.filter(
@@ -71,7 +81,7 @@ export default function Requests({
         (filter === "Paid"
           ? v.paid
           : !v.paid && (filter === "Pending" || (v.due && v.due < today)))) &&
-      [v.id, v.amount, v.note, v.due, v.linkedHash]
+      [v.id, v.token ?? "tQMS", v.amount, v.note, v.due, v.linkedHash]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -90,7 +100,7 @@ export default function Requests({
       if (
         await decide(tr("Link payment") + " · " + v.id + "?", tr, [
           [tr("From"), tx.from],
-          [tr("Amount"), v.amount + " tQMS"],
+          [tr("Amount"), v.amount + " " + (v.token ?? "tQMS")],
           ["UTC", new Date(tx.time).toISOString()],
           [tr("Transaction hash"), hash],
         ])
@@ -106,12 +116,17 @@ export default function Requests({
       wait(false);
     }
   }
+  const revision = snapshot.current;
   function persist(rows: Bill[]) {
     if (!archive) return;
     let current;
-    try { current = localStorage.getItem(key) ?? null; }
-    catch { say("Browser storage unavailable."); return; }
-    if (current !== snapshot.current) {
+    try {
+      current = localStorage.getItem(key) ?? null;
+    } catch {
+      say("Browser storage unavailable.");
+      return;
+    }
+    if (current !== revision || snapshot.current !== revision) {
       say("Reload to see changes.");
       return;
     }
@@ -123,12 +138,65 @@ export default function Requests({
     snapshot.current = JSON.stringify(rows);
     update(rows);
     say("");
+    return true;
+  }
+  const picker = useRef<HTMLInputElement>(null);
+  async function restore(file: File) {
+    if (!archive || busy) return;
+    wait(true);
+    say("");
+    try {
+      if (file.size > 262144) throw Error();
+      const { added, skipped } = restorePlan(
+        await file.text(),
+        account,
+        demo,
+        saved,
+      );
+      if (!added.length) {
+        say("No new invoices.");
+        return;
+      }
+      if (
+        !picker.current?.isConnected ||
+        !(await decide(
+          tr("Restore invoices"),
+          tr,
+          [
+            [tr("New invoices"), String(added.length)],
+            [tr("Skipped"), String(skipped)],
+            [tr("To"), account],
+          ],
+          tr("Existing invoices stay unchanged."),
+        ))
+      )
+        return;
+      for (const row of added) {
+        if (!picker.current?.isConnected) return;
+        if (row.linkedHash)
+          await verifyPayment(
+            { ...row, account, createdAt: row.createdAt! },
+            row.linkedHash,
+          );
+      }
+      if (picker.current?.isConnected && persist([...added, ...saved])) {
+        search("");
+        setFilter("All");
+        say("Invoices restored.");
+      }
+    } catch {
+      say(
+        "Restore failed. Check wallet, network, payments and 50-invoice limit.",
+      );
+    } finally {
+      wait(false);
+    }
   }
   async function invoice() {
     wait(true);
     say("");
     try {
-      units(amount);
+      rawAmount(amount, token);
       const image = qr.current!.querySelector("canvas")!.toDataURL();
       const { PDFDocument } = await import("pdf-lib");
       const doc = await PDFDocument.create();
@@ -158,13 +226,13 @@ export default function Requests({
         tr("Date") +
           "   " +
           date +
-          " UTC     " +
+          "     " +
           tr("Due date") +
           "   " +
           (due || "—"),
         145,
       );
-      line(amount + " tQMS", 204, 32, true);
+      line(amount + " " + token, 204, 32, true);
       line(tr("To"), 251, 12, true);
       line(account, 276, 15);
       line(tr("Description"), 318, 12, true);
@@ -285,13 +353,22 @@ export default function Requests({
                 id,
                 date,
                 amount,
+                token,
                 note,
                 due,
                 createdAt:
-                  saved.find((v) => v.id === id && v.amount === amount)
-                    ?.createdAt ?? Date.now(),
+                  saved.find(
+                    (v) =>
+                      v.id === id &&
+                      (v.token ?? "tQMS") === token &&
+                      v.amount === amount,
+                  )?.createdAt ?? Date.now(),
                 paid: saved.some(
-                  (v) => v.id === id && v.amount === amount && v.paid === true,
+                  (v) =>
+                    v.id === id &&
+                    (v.token ?? "tQMS") === token &&
+                    v.amount === amount &&
+                    v.paid === true,
                 ),
               },
               ...saved.filter((v) => v.id !== id),
@@ -312,7 +389,59 @@ export default function Requests({
         >
           {tr("New request")}
         </button>
-        <small role="status">{tr(archive ? message : "Archive unavailable. Saving paused to protect existing invoices.")}</small>
+        <small role="status">
+          {tr(
+            archive
+              ? message
+              : "Archive unavailable. Saving paused to protect existing invoices.",
+          )}
+        </small>
+        <details className="billExport backupTools">
+          <summary>{tr("Invoice backup")}</summary>
+          <small>
+            {tr(
+              "Unencrypted file. Includes descriptions and public addresses.",
+            )}
+          </small>
+          <div>
+            <button
+              type="button"
+              disabled={busy || !saved.length}
+              onClick={() =>
+                download(
+                  "Qsendra-" +
+                    (demo ? "demo-" : "") +
+                    "backup-" +
+                    today +
+                    ".json",
+                  exportInvoices(saved, account, demo, today, tr, "json"),
+                  "application/json",
+                )
+              }
+            >
+              {tr("Back up all")} ({saved.length})
+            </button>
+            <button
+              type="button"
+              disabled={busy || !archive}
+              onClick={() => picker.current?.click()}
+            >
+              {tr("Restore invoices")}
+            </button>
+          </div>
+          <input
+            hidden
+            style={{ display: "none" }}
+            ref={picker}
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void restore(file);
+            }}
+          />
+        </details>
         {!!saved.length && (
           <div className="archiveFilters">
             <input
@@ -337,16 +466,45 @@ export default function Requests({
               {visible.length}/{saved.length}
             </small>
             <details className="billExport">
-              <summary>{tr("Export filtered invoices")} ({visible.length})</summary>
-              <small>{tr("Unencrypted file. Includes descriptions and public addresses.")}</small>
+              <summary>
+                {tr("Export filtered invoices")} ({visible.length})
+              </summary>
+              <small>
+                {tr(
+                  "Unencrypted file. Includes descriptions and public addresses.",
+                )}
+              </small>
               <div>
-              {(["csv","json"] as const).map(format=><button type="button" key={format}
-                disabled={!visible.length || busy}
-                onClick={()=>download(
-                  "Qsendra-"+(demo?"demo-":"")+"invoices-"+today+"."+format,
-                  exportInvoices(visible,account,demo,today,tr,format),
-                  format==="csv"?"text/csv;charset=utf-8":"application/json"
-                )}>{format.toUpperCase()}</button>)}
+                {(["csv", "json"] as const).map((format) => (
+                  <button
+                    type="button"
+                    key={format}
+                    disabled={!visible.length || busy}
+                    onClick={() =>
+                      download(
+                        "Qsendra-" +
+                          (demo ? "demo-" : "") +
+                          "invoices-" +
+                          today +
+                          "." +
+                          format,
+                        exportInvoices(
+                          visible,
+                          account,
+                          demo,
+                          today,
+                          tr,
+                          format,
+                        ),
+                        format === "csv"
+                          ? "text/csv;charset=utf-8"
+                          : "application/json",
+                      )
+                    }
+                  >
+                    {format.toUpperCase()}
+                  </button>
+                ))}
               </div>
             </details>
           </div>
@@ -385,11 +543,11 @@ export default function Requests({
                 identify(v.id);
                 setDue(v.due);
                 describe(v.note);
-                choose(v.amount);
+                choose(v.amount, v.token ?? "tQMS");
                 say("");
               }}
             >
-              {v.id} · {v.amount} tQMS {v.due && " · " + v.due}
+              {v.id} · {v.amount} {v.token ?? "tQMS"} {v.due && " · " + v.due}
             </button>
             <button
               className="blue"

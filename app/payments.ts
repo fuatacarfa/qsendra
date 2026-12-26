@@ -1,8 +1,10 @@
+import {asset,rawAmount,tokenTransfer,type Asset,type Stable} from "./requestAssets";
 import { getAddress, parseEther, formatEther, ZeroAddress } from "ethers";
 export const chain = "0x4c18",
   rpc = "https://rpc.testnet.qms.finance",
   explorer = "https://testnet.qmsscan.io";
 export type Tx = {
+  token?:Stable;
   from: string;
   to: string;
   hash: string;
@@ -41,7 +43,7 @@ export function units(s: string) {
     throw Error("Enter a positive amount with up to 18 decimal places.");
   return parseEther(s);
 }
-export function payment(s: string) {
+export function payment(s:string):{to:string;amount:string;token?:Asset} {
   if (s.startsWith("0x")) return { to: address(s), amount: "" };
   if (
     s.length > 2048 ||
@@ -56,15 +58,16 @@ export function payment(s: string) {
     u.password ||
     q.getAll("to").length !== 1 ||
     q.getAll("amount").length > 1 ||
-    Array.from(q.keys()).some((k) => k !== "to" && k !== "amount") ||
+    q.getAll("token").length>1 || Array.from(q.keys()).some((k) => k !== "to" && k !== "amount" && k!=="token") ||
     q.get("amount") === ""
   )
     throw Error("Invalid payment link.");
   if (u.origin !== location.origin || u.pathname !== location.pathname)
     throw Error("Use a Qsendra request or a wallet address.");
   const amount = u.searchParams.get("amount") || "";
-  if (amount) units(amount);
-  return { amount, to: address(u.searchParams.get("to") || "") };
+  const token=asset(q.get("token")??"tQMS");
+  if (amount) rawAmount(amount,token);
+  return { ...(token==="tQMS"?{}:{token}),amount, to: address(u.searchParams.get("to") || "") };
 }
 export function read<T>(key: string, fallback: T): T {
   try {
@@ -292,16 +295,19 @@ export async function verify(
   )
     throw Error("Transaction mismatch");
   const tx = await request("eth_getTransactionByHash", [t.hash]);
+  if(t.token&&!demo){
+    const parsed=tokenTransfer(t.token,tx,r)
+    if(parsed.to!==t.to||parsed.n!==rawAmount(t.amount,t.token)||!tx.blockHash||tx.blockHash!==r.blockHash||tx.blockNumber!==r.blockNumber)throw Error("Transaction mismatch")
+  }
   if (
     (tx.blockNumber != null &&
       BigInt(tx.blockNumber) !== BigInt(r.blockNumber)) ||
     (r.from && getAddress(r.from) !== t.from) ||
-    (r.to && getAddress(r.to) !== t.to) ||
+    (!t.token && r.to && getAddress(r.to) !== t.to) ||
     tx.hash !== t.hash ||
     r.transactionHash !== t.hash ||
     getAddress(tx.from) !== t.from ||
-    getAddress(tx.to) !== t.to ||
-    BigInt(tx.value) !== units(t.amount)
+    (!t.token&&(getAddress(tx.to) !== t.to || BigInt(tx.value) !== units(t.amount)))
   )
     throw Error("Transaction mismatch");
   const b = await request("eth_getBlockByNumber", [r.blockNumber, false]);
@@ -355,7 +361,7 @@ export function receipt(t: Tx, tr: (s: string) => string) {
           t.market.quote +
           " " +
           t.market.second
-        : tr("Amount") + ": " + t.amount + " tQMS",
+        : tr("Amount") + ": " + t.amount + " "+(t.token??"tQMS"),
       tr("From") + ": " + t.from,
       tr("To") + ": " + t.to,
       tr("Network fee") + ": " + (t.fee || tr("Unknown")) + " tQMS",
@@ -372,7 +378,7 @@ export function receipt(t: Tx, tr: (s: string) => string) {
     "QMS Testnet · Chain 19480 · No monetary value",
     t.status,
     new Date(t.time).toISOString(),
-    "Amount: " + t.amount + " tQMS",
+    "Amount: " + t.amount + " "+(t.token??"tQMS"),
     "From: " + t.from,
     "To: " + t.to,
     "Network fee: " + (t.fee || "Unknown") + " tQMS",

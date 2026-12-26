@@ -134,8 +134,8 @@ export default function Notices({
                     })}
                   </small>
                   {!hidden && !t.approval && !t.cancelled && (
-                    <b title={t.amount + " " + (t.market?.first || "tQMS")}>
-                      {amount(t.amount)} {t.market?.first || "tQMS"}
+                    <b title={t.amount + " " + (t.market?.first || t.token || "tQMS")}>
+                      {amount(t.amount)} {t.market?.first || t.token || "tQMS"}
                     </b>
                   )}
                 </button>

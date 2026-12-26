@@ -1,6 +1,8 @@
+import { tokenTransfer, type Asset, rawAmount } from "./requestAssets";
 import { address, chain, units, type Tx } from "./payments";
 
 export type InvoiceWindow = {
+  token?: Asset;
   id: string;
   account: string;
   amount: string;
@@ -31,6 +33,7 @@ export function paymentCandidates(
     hashes = new Map<string, number>();
   for (const bill of bills) {
     if (
+      (bill.token && bill.token !== "tQMS") ||
       bill.paid ||
       bill.linkedHash ||
       !Number.isSafeInteger(bill.createdAt) ||
@@ -64,6 +67,7 @@ export function paymentCandidates(
         if (
           address(tx.to) !== recipient ||
           address(tx.from) === recipient ||
+          tx.token ||
           units(bill.amount) !== units(tx.amount)
         )
           continue;
@@ -105,11 +109,21 @@ export async function verifyPayment(
     r.status !== "0x1" ||
     !t.blockNumber ||
     r.blockNumber !== t.blockNumber ||
-    t.input !== "0x" ||
-    address(t.to) !== address(b.account) ||
     address(t.from) === address(b.account) ||
     address(r.from) !== address(t.from) ||
-    address(r.to) !== address(t.to) ||
+    address(r.to) !== address(t.to)
+  )
+    throw Error();
+  if (b.token && b.token !== "tQMS") {
+    const parsed = tokenTransfer(b.token, t, r);
+    if (
+      parsed.to !== address(b.account) ||
+      parsed.n !== rawAmount(b.amount, b.token)
+    )
+      throw Error();
+  } else if (
+    t.input !== "0x" ||
+    address(t.to) !== address(b.account) ||
     BigInt(t.value) !== units(b.amount)
   )
     throw Error();

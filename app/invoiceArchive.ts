@@ -1,4 +1,4 @@
-import { units } from "./payments";
+import { asset, rawAmount, type Asset } from "./requestAssets";
 export type Bill = {
   createdAt?: number;
   paid?: boolean;
@@ -6,6 +6,7 @@ export type Bill = {
   simulated?: boolean;
   id: string;
   date: string;
+  token?: Asset;
   amount: string;
   note: string;
   due: string;
@@ -32,7 +33,7 @@ export function parseArchive(raw: string | null) {
       (row.simulated !== undefined && typeof row.simulated !== "boolean")
     )
       throw Error();
-    units(row.amount);
+    rawAmount(row.amount, asset(row.token === undefined ? "tQMS" : row.token));
     ids.add(row.id);
     if (row.linkedHash !== undefined) {
       if (
@@ -76,6 +77,7 @@ export function exportInvoices(
       paid,
       linkedHash,
       simulated: mock,
+      token,
     }) => ({
       id,
       date,
@@ -83,7 +85,7 @@ export function exportInvoices(
       note,
       due,
       amount,
-      token: "tQMS",
+      token: token ?? "tQMS",
       status: paid
         ? mock
           ? "Paid (demo)"
@@ -140,4 +142,80 @@ export function exportInvoices(
       .map((row) => row.map(csvCell).join(","))
       .join("\r\n")
   );
+}
+
+// Only accept the invoice export schema. A linked receipt must be checked
+// independently before the caller commits any new records.
+export function restorePlan(
+  raw: string,
+  account: string,
+  demo: boolean,
+  saved: Bill[],
+) {
+  const v = JSON.parse(raw);
+  if (
+    v.schema !== "qsendra-invoices/1" ||
+    v.chainId !== 19480 ||
+    v.simulated !== demo ||
+    typeof v.account !== "string" ||
+    v.account.toLowerCase() !== account.toLowerCase() ||
+    !Array.isArray(v.items) ||
+    !v.items.length ||
+    v.items.length > 50
+  )
+    throw Error();
+  function date(s: string) {
+    return (
+      typeof s === "string" &&
+      /^\d{4}-\d\d-\d\d$/.test(s) &&
+      new Date(s).toISOString().slice(0, 10) === s
+    );
+  }
+  const rows = v.items.map((r: any) => {
+    const {
+      id,
+      amount,
+      date: issued,
+      createdAt,
+      due,
+      note,
+      linkedHash,
+      status,
+    } = r;
+    if (
+      !date(issued) ||
+      (due !== "" && !date(due)) ||
+      typeof note !== "string" ||
+      note.length > 96 ||
+      /[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(note) ||
+      ![
+        "Pending",
+        "Overdue",
+        "Paid (manual)",
+        "Paid (demo)",
+        "Confirmed",
+      ].includes(status) ||
+      (status === "Confirmed") !== (linkedHash !== undefined) ||
+      (status === "Paid (demo)" && !demo) ||
+      (demo && linkedHash) ||
+      (linkedHash && !createdAt)
+    )
+      throw Error();
+    return {
+      id,
+      amount,
+      date: issued,
+      createdAt,
+      due,
+      note,
+      linkedHash,
+      token: asset(r.token),
+      paid: status.startsWith("Paid") || status === "Confirmed",
+      simulated: status === "Paid (demo)",
+    };
+  });
+  const clean = parseArchive(JSON.stringify(rows)).rows;
+  const added = clean.filter((row) => !saved.some((x) => x.id === row.id));
+  parseArchive(JSON.stringify([...saved, ...added]));
+  return { added, skipped: clean.length - added.length };
 }

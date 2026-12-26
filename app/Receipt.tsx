@@ -89,7 +89,7 @@ async function pdf(
       bold,
       blue,
     );
-  } else text(t.amount + " tQMS", 585, 38, numeric);
+  } else text(t.amount+" "+(t.token??"tQMS"), 585, 38, numeric);
   text(
     demo
       ? "SIMULATION ONLY   /   No funds moved"
@@ -151,7 +151,7 @@ export default function Receipt({ t }: { t: Tx }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [error, warn] = useState("");
   const [url, set] = useState("");
-  const { hash, time, amount, from, to, fee, market } = t;
+  const { hash, time, amount, from, to, fee, market,token } = t;
   useEffect(() => {
     let active = true,
       link = "";
@@ -161,7 +161,7 @@ export default function Receipt({ t }: { t: Tx }) {
         if (active) file.current = blob;
       },
       canvas.current,
-      { hash, time, amount, from, to, fee, market, status: "Confirmed" },
+      { hash, time, amount, from, to, fee, market,token, status: "Confirmed" },
       lang,
       tr,
     )
@@ -186,7 +186,7 @@ export default function Receipt({ t }: { t: Tx }) {
     to,
     fee,
     lang,
-    market?.kind,
+    token,market?.kind,
     market?.first,
     market?.second,
     market?.actual,

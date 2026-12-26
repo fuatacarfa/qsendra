@@ -1,12 +1,22 @@
-# Qsendra · 2.0 Beta 2
+# Qsendra · 2.0 Beta 3
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
-Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQMS by link or QR code, check the recipient and network fee, and download a PDF receipt. Use Qsendra Wallet or an external EVM wallet. Swap tokens or add liquidity through Qwap.
+Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQMS, USDT or USDC by link or QR code, check the recipient and network fee, and download a PDF receipt. Use Qsendra Wallet or an external EVM wallet. Swap tokens or add liquidity through Qwap.
 
 [About and Why QMS](https://qsendra.vercel.app/about) · [90-day plan](docs/ROADMAP.md) · [Reviewer walkthrough](docs/BUILDER.md)
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
+
+## Beta 3 · Stablecoin requests and invoice backup
+
+[Request preview](docs/b3-request.webp) · [Backup controls](docs/b3-backup.webp) · [Filtered export](docs/beta3-export.webp)
+
+Choose tQMS, USDT or USDC in Receive. The payment link, QR code and invoice PDF carry the selected asset. Existing links without a token still use tQMS. Token links only accept the two configured QMS Testnet assets, each with six decimals. A direct transfer requires wallet confirmation and gas in tQMS. It does not require an allowance. The demo simulates transfers.
+
+To verify a stablecoin invoice, paste the hash of a direct transfer. The app checks the contract, calldata, Transfer event, exact amount, parties, successful receipt and block on chain 19480. Automatic suggestions still cover native transfers only. Stablecoin transfers are tracked locally and excluded from the native submission feed.
+
+Invoice backup saves all local bills for the current account as unencrypted JSON. Keep the file private. CSV and JSON exports follow the active filters. Restore accepts Qsendra invoice JSON for the same wallet, chain and mode. Review the new and skipped counts before confirming. Existing IDs are preserved. Conflicting payment hashes, invalid records and archives exceeding 50 invoices stop the import. Linked payments must pass chain verification again. Manually paid invoices remain manual. A backup is neither a wallet backup nor proof of payment.
 
 ## Beta 2 · Portfolio and liquidity
 
@@ -321,7 +331,3 @@ WalletConnect is optional. Set NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID to a public 
 ### Beta 2 maintenance
 
 Pool charts refresh independently of the 15-second activity feed. Manual refresh updates both. A 40-second upstream budget prioritizes recent TVL observations when the chain is slow. If invoice storage is unreadable or contains conflicting identifiers, the app stops archive writes to preserve the existing data. Keep the original storage intact for recovery.
-
-### Beta 3 development · [Invoice exports](docs/beta3-export.webp)
-
-The archive exports only the current search and status selection. CSV uses localized labels and guards formula-like cells. JSON retains original decimal strings and marks simulated records. Both downloads contain unencrypted public addresses and descriptions. Store them privately. Exports do not prove payment and this milestone does not import them.
