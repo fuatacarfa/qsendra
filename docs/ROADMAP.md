@@ -6,13 +6,13 @@ QMS Testnet · Target windows may change after testing.
 
 Create links for the remaining balance and preview reminders before sharing. Test partial payments after a backup restore.
 
-## Days 31–60 · Connection and speed
+## Days 31–60 · Finding receipts
 
-Test pending payments after a connection loss. Measure mobile load times and reduce repeated balance requests.
+Show the invoice number beside linked payments in Activity so users can find the right receipt by invoice number.
 
-## Days 61–90 · Release review
+## Days 61–90 · Community demo
 
-Review wallet approvals on Android and iOS, check seven languages in both themes and publish known issues before deciding on a release candidate.
+Share a short demo showing how to request a payment and check its receipt. Ask the QMS community which steps were unclear and simplify them.
 
 WalletConnect depends on Reown configuration and connection tests. No mainnet or stable release date is scheduled.
 

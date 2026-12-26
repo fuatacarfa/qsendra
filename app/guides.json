@@ -443,36 +443,36 @@
    "Создать ссылки на остаток и предпросмотр напоминаний. Проверить частичные платежи после восстановления копии."
   ],
   [
-   "31–60. gün · Bağlantı ve hız",
-   "Días 31–60 · Conexión y velocidad",
-   "Dias 31–60 · Conexão e velocidade",
-   "第 31–60 天 · 连接与性能",
-   "Hari 31–60 · Koneksi dan kecepatan",
-   "Дни 31–60 · Связь и скорость"
+   "31–60. gün · Makbuzlara kolay erişim",
+   "Días 31–60 · Acceso a recibos",
+   "Dias 31–60 · Acesso aos recibos",
+   "第 31–60 天 · 查找收据",
+   "Hari 31–60 · Akses bukti pembayaran",
+   "Дни 31–60 · Поиск квитанций"
   ],
   [
-   "Ağ kesintisinden sonra bekleyen işlemlerin takibini sınayacağız. Mobil açılış süresini ölçüp tekrarlanan bakiye sorgularını azaltacağız.",
-   "Probar el seguimiento de pagos tras una desconexión. Medir la carga móvil y reducir consultas repetidas de saldo.",
-   "Testar pagamentos pendentes após falhas de conexão. Medir o carregamento móvel e reduzir consultas repetidas de saldo.",
-   "测试断线后待处理交易的跟踪，测量移动端加载时间并减少重复余额查询。",
-   "Uji pelacakan pembayaran setelah koneksi terputus. Ukur waktu muat seluler dan kurangi permintaan saldo berulang.",
-   "Проверить отслеживание платежей после обрыва связи. Измерить загрузку на телефонах и сократить повторные запросы баланса."
+   "Eşleştirilen ödemelerin yanında fatura numarasını göstermeyi planlıyoruz. Böylece işlem geçmişinde fatura numarasıyla arama yaparak makbuza ulaşabileceksiniz.",
+   "Mostrar el número de factura junto a los pagos vinculados en el historial para encontrar el recibo por ese número.",
+   "Mostrar o número da fatura ao lado dos pagamentos vinculados no histórico para facilitar a busca do recibo pelo número.",
+   "在交易记录中为已关联的付款显示发票号码，方便按号码查找收据。",
+   "Tampilkan nomor tagihan di samping pembayaran terkait dalam riwayat agar bukti pembayaran mudah dicari dengan nomor tersebut.",
+   "Показывать номер счёта рядом со связанными платежами в истории, чтобы по нему можно было найти квитанцию."
   ],
   [
-   "61–90. gün · Sürüm değerlendirmesi",
-   "Días 61–90 · Revisión de versión",
-   "Dias 61–90 · Revisão da versão",
-   "第 61–90 天 · 版本评估",
-   "Hari 61–90 · Evaluasi rilis",
-   "Дни 61–90 · Проверка версии"
+   "61–90. gün · Demo ve topluluk geri bildirimleri",
+   "Días 61–90 · Demo con la comunidad",
+   "Dias 61–90 · Demonstração com a comunidade",
+   "第 61–90 天 · 社区体验",
+   "Hari 61–90 · Demo bersama komunitas",
+   "Дни 61–90 · Демо для сообщества"
   ],
   [
-   "Android ve iOS’ta imza ekranlarını, yedi dilde iki temayı kontrol edeceğiz. Bilinen sorunları yayımlayıp sürüm adayına hazır olup olmadığımızı değerlendireceğiz.",
-   "Revisar firmas en Android e iOS, comprobar siete idiomas en ambos temas y publicar problemas conocidos antes de decidir sobre la versión candidata.",
-   "Revisar assinaturas no Android e iOS, testar sete idiomas nos dois temas e publicar problemas conhecidos antes de decidir sobre a versão candidata.",
-   "检查安卓和 iOS 上的签名提示，测试两种主题和七种语言，公布已知问题后再决定是否推出候选版。",
-   "Tinjau tanda tangan di Android dan iOS, uji tujuh bahasa dalam kedua tema dan terbitkan masalah yang diketahui sebelum menentukan kandidat rilis.",
-   "Проверить подписи на Android и iOS и семь языков в обеих темах. Опубликовать известные проблемы и оценить готовность к выпуску."
+   "Ödeme talebi oluşturmayı ve makbuzu kontrol etmeyi gösteren kısa bir demo paylaşmayı planlıyoruz. QMS topluluğunun geri bildirimlerine göre anlaşılmayan adımları sadeleştireceğiz.",
+   "Compartir una demo breve para solicitar un pago y consultar el recibo. Simplificar los pasos que la comunidad de QMS encuentre confusos.",
+   "Compartilhar uma demonstração curta de como solicitar um pagamento e conferir o recibo. Simplificar as etapas que gerarem dúvidas na comunidade QMS.",
+   "分享创建付款请求和查看收据的简短演示，根据 QMS 社区的反馈简化容易引起困惑的步骤。",
+   "Bagikan demo singkat cara meminta pembayaran dan memeriksa buktinya. Sederhanakan langkah yang membingungkan berdasarkan masukan komunitas QMS.",
+   "Показать в коротком демо, как запросить платёж и проверить квитанцию. Упростить непонятные шаги по отзывам сообщества QMS."
   ]
  ]
 }

@@ -6,13 +6,13 @@ QMS Testnet · Test sonuçlarına göre süreler değişebilir.
 
 Kalan tutara özel ödeme bağlantısı ve paylaşmadan önce önizlenebilen hatırlatmalar eklemeyi planlıyoruz. Yedekten dönen kısmi ödemeleri farklı senaryolarda sınayacağız.
 
-## 31–60. gün · Bağlantı ve hız
+## 31–60. gün · Makbuzlara kolay erişim
 
-Ağ kesintisinden sonra bekleyen işlemlerin takibini sınayacağız. Mobil açılış süresini ölçüp tekrarlanan bakiye sorgularını azaltacağız.
+Eşleştirilen ödemelerin yanında fatura numarasını göstermeyi planlıyoruz. Böylece işlem geçmişinde fatura numarasıyla arama yaparak makbuza ulaşabileceksiniz.
 
-## 61–90. gün · Sürüm değerlendirmesi
+## 61–90. gün · Demo ve topluluk geri bildirimleri
 
-Android ve iOS’ta imza ekranlarını, yedi dilde iki temayı kontrol edeceğiz. Bilinen sorunları yayımlayıp sürüm adayına hazır olup olmadığımızı değerlendireceğiz.
+Ödeme talebi oluşturmayı ve makbuzu kontrol etmeyi gösteren kısa bir demo paylaşmayı planlıyoruz. QMS topluluğunun geri bildirimlerine göre anlaşılmayan adımları sadeleştireceğiz.
 
 WalletConnect için Reown yapılandırması ve bağlantı testi gerekiyor. Ana ağ veya kararlı sürüm için tarih belirlenmedi.
 
