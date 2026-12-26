@@ -1,4 +1,6 @@
 {
+  "Export filtered invoices": ["Filtrelenen faturaları indir","Exportar facturas filtradas","Exportar faturas filtradas","导出筛选的发票","Ekspor faktur terfilter","Экспорт отфильтрованных счетов"],
+  "Unencrypted file. Includes descriptions and public addresses.": ["Dosya şifresizdir. Açıklamaları ve açık adresleri içerir.","Archivo sin cifrar. Incluye descripciones y direcciones públicas.","Arquivo sem criptografia. Inclui descrições e endereços públicos.","文件未加密，包含描述和公开地址。","File tidak dienkripsi. Berisi deskripsi dan alamat publik.","Файл не зашифрован. Содержит описания и публичные адреса."],
   "Archive unavailable. Saving paused to protect existing invoices.": [
     "Arşive erişilemiyor. Mevcut faturaları korumak için kayıt durduruldu.",
     "Archivo no disponible. Se pausó el guardado para proteger las facturas existentes.",

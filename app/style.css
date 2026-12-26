@@ -3654,3 +3654,8 @@ img.coinGlyph{clip-path:circle(49.8%);object-fit:cover;flex-shrink:0}
 .desk .tradeHead .chainBadge{font-size:10px}
 }
 .qsPanel .poolBenchmark{margin:14px 0;font-size:14px}.qsPanel .poolBenchmark summary{cursor:pointer;color:var(--blue)}.qsPanel .poolBenchmark .insRow{margin:10px 0}.poolBenchmark .insRow b{overflow-wrap:anywhere;max-width:100%}
+.billExport{width:100%;font-size:13px}
+.billExport summary{color:var(--blue)}
+.billExport small{color:var(--soft)}
+.billExport div{display:flex;gap:10px;margin-top:8px}
+.billExport button{border:1px solid var(--line);padding:6px 18px;border-radius:12px}

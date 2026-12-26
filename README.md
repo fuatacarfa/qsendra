@@ -321,3 +321,7 @@ WalletConnect is optional. Set NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID to a public 
 ### Beta 2 maintenance
 
 Pool charts refresh independently of the 15-second activity feed. Manual refresh updates both. A 40-second upstream budget prioritizes recent TVL observations when the chain is slow. If invoice storage is unreadable or contains conflicting identifiers, the app stops archive writes to preserve the existing data. Keep the original storage intact for recovery.
+
+### Beta 3 development · [Invoice exports](docs/beta3-export.webp)
+
+The archive exports only the current search and status selection. CSV uses localized labels and guards formula-like cells. JSON retains original decimal strings and marks simulated records. Both downloads contain unencrypted public addresses and descriptions. Store them privately. Exports do not prove payment and this milestone does not import them.

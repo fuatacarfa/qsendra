@@ -8,12 +8,13 @@ import {
   type Tx,
   demo,
   save,
+  download,
   units,
   short,
 } from "./payments";
 import { useLanguage } from "./Language";
 
-import {parseArchive, type Bill} from "./invoiceArchive";
+import {exportInvoices,parseArchive, type Bill} from "./invoiceArchive";
 function reference() {
   return (
     "QS-" +
@@ -335,6 +336,19 @@ export default function Requests({
             <small>
               {visible.length}/{saved.length}
             </small>
+            <details className="billExport">
+              <summary>{tr("Export filtered invoices")} ({visible.length})</summary>
+              <small>{tr("Unencrypted file. Includes descriptions and public addresses.")}</small>
+              <div>
+              {(["csv","json"] as const).map(format=><button type="button" key={format}
+                disabled={!visible.length || busy}
+                onClick={()=>download(
+                  "Qsendra-"+(demo?"demo-":"")+"invoices-"+today+"."+format,
+                  exportInvoices(visible,account,demo,today,tr,format),
+                  format==="csv"?"text/csv;charset=utf-8":"application/json"
+                )}>{format.toUpperCase()}</button>)}
+              </div>
+            </details>
           </div>
         )}
         {visible.map((v) => (

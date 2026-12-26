@@ -49,3 +49,95 @@ export function parseArchive(raw: string | null) {
   }
   return { rows, raw };
 }
+
+function csvCell(text: string) {
+  // Spreadsheet applications can interpret even a quoted cell as a formula.
+  const value = /^[\s\u200b\ufeff]*[=+@\-＝＋＠－]/u.test(text)
+    ? "'" + text
+    : text;
+  return '"' + value.replaceAll('"', '""') + '"';
+}
+export function exportInvoices(
+  rows: Bill[],
+  account: string,
+  simulated: boolean,
+  today: string,
+  tr: (key: string) => string,
+  format: "csv" | "json",
+) {
+  const items = rows.map(
+    ({
+      id,
+      date,
+      createdAt,
+      note,
+      due,
+      amount,
+      paid,
+      linkedHash,
+      simulated: mock,
+    }) => ({
+      id,
+      date,
+      createdAt,
+      note,
+      due,
+      amount,
+      token: "tQMS",
+      status: paid
+        ? mock
+          ? "Paid (demo)"
+          : linkedHash
+            ? "Confirmed"
+            : "Paid (manual)"
+        : due && due < today
+          ? "Overdue"
+          : "Pending",
+      linkedHash: simulated ? undefined : linkedHash,
+    }),
+  );
+  const network = simulated ? tr("Simulation") : "QMS Testnet";
+  if (format === "json")
+    return JSON.stringify(
+      {
+        schema: "qsendra-invoices/1",
+        chainId: 19480,
+        simulated,
+        account,
+        items,
+      },
+      null,
+      2,
+    );
+  return (
+    "\uFEFF" +
+    [
+      [
+        tr("Invoice"),
+        tr("Date"),
+        tr("Due date"),
+        tr("Amount"),
+        tr("Token"),
+        tr("Description"),
+        tr("Status"),
+        tr("To"),
+        tr("Transaction hash"),
+        tr("Network"),
+      ],
+      ...items.map((v) => [
+        v.id,
+        v.date,
+        v.due,
+        v.amount,
+        v.token,
+        v.note,
+        tr(v.status),
+        account,
+        v.linkedHash ?? "",
+        network,
+      ]),
+    ]
+      .map((row) => row.map(csvCell).join(","))
+      .join("\r\n")
+  );
+}
