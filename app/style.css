@@ -3176,7 +3176,7 @@ html[data-theme=dark] :is(.queueBar,.historyRange),.dark :is(.queueBar,.historyR
 .statusDock summary::-webkit-details-marker,.historyRange summary::-webkit-details-marker{display:none}
 .statusDock summary svg,.historyRange summary>svg{color:var(--soft);transition:transform .18s}
 .networkState[open] summary svg,.historyRange[open] summary>svg{transform:rotate(180deg)}
-.queueToggle,.networkInfo button,.queuePanel .line h2 svg,.queueIcon,.rangeIcon{color:var(--blue);background:var(--tint)}
+.queueToggle,.networkInfo button,.queueIcon,.rangeIcon{color:var(--blue);background:var(--tint)}
 .queueToggle b,.queuePanel h2 b,.rangeCount b{
  display:inline-grid;place-items:center;font-variant-numeric:tabular-nums;
  min-width:23px;height:23px;padding:0 6px;border-radius:16px;font-size:12px;background:#194ee5;color:white

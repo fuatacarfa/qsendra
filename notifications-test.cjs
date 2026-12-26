@@ -80,6 +80,24 @@ const { chromium } = require("playwright"),
     assert(Math.abs(b.width - box.width) < 1);
     assert(Math.abs(b.y - box.y) < 1);
     assert(b.height <= 650);
+    for (const theme of ["dark", "light"]) {
+      await p.evaluate(
+        (t) => (document.documentElement.dataset.theme = t),
+        theme,
+      );
+      for (const icon of await p.locator(".queueBar svg.lucide").all()) {
+        assert.equal(
+          await icon.evaluate((e) => getComputedStyle(e).backgroundColor),
+          "rgba(0, 0, 0, 0)",
+        );
+      }
+      assert.equal(
+        await panel
+          .locator("h2 svg")
+          .evaluate((e) => getComputedStyle(e).backgroundColor),
+        "rgba(0, 0, 0, 0)",
+      );
+    }
     await shot("pending", ".queuePanel");
     await p.keyboard.press("Escape");
     await p.reload();
