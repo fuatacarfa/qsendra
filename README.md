@@ -317,3 +317,7 @@ Next.js 16 uses proxy.ts for nonce-based CSP. Use Node 22 or 24. The security pa
 Production rate limits Analytics POSTs by IP at the firewall (60/min) and in each instance. The daily recovery job isolates individual record failures. GET /api/analytics?days=30&page=2 returns the next 15 records and full summary totals. Use days=7 for the weekly view. Monitor the shared snapshot size as traffic grows.
 
 WalletConnect is optional. Set NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID to a public Reown project ID restricted to the production origin and rebuild. The QR pairing requests eip155:19480 and eth_sendTransaction only. The simulation excludes this connection option. Test with a compatible wallet before rollout.
+
+### Beta 2 maintenance
+
+Pool charts refresh independently of the 15-second activity feed. Manual refresh updates both. A 40-second upstream budget prioritizes recent TVL observations when the chain is slow. If invoice storage is unreadable or contains conflicting identifiers, the app stops archive writes to preserve the existing data. Keep the original storage intact for recovery.

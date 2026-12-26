@@ -56,3 +56,7 @@ The compact portfolio defaults to the asset list. Check that opening Breakdown c
 Run node portfolio-test.cjs for average LP basis, partial exits and invalid histories. Run market-demo-test.cjs with APP_URL for a simulated deposit and P/L disclosure without external requests. For manual review, compare each active pool with Explorer, including the wallet LP balance. Check unavailable history on unsupported transfers and confirm that hiding balances removes the disclosure.
 
 Run node pool-ui-test.cjs with APP_URL for a seven-language, 320px check of chart navigation, missing TVL points and notification actions. The chart uses mocked data. The transaction dashboard is deliberately unavailable in this test. Test the public pool endpoint separately for live data. node portfolio-test.cjs checks aggregate totals, chronology, stale observations and partial intervals.
+
+### Beta 2 closeout
+
+Run the wallet suite only on an isolated local Anvil chain (19480). Check manual lock, timeout, cross-tab lock and explicit per-action consent. In Analytics, focus a pool point for at least 16 seconds. Activity should poll without remounting the chart. Manual refresh should request both datasets. With a new disposable demo store, supply malformed JSON for the invoice archive. Saving should be disabled and the original value should remain intact.

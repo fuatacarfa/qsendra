@@ -8,23 +8,12 @@ import {
   type Tx,
   demo,
   save,
-  read,
   units,
   short,
 } from "./payments";
 import { useLanguage } from "./Language";
 
-type Bill = {
-  createdAt?: number;
-  paid?: boolean;
-  linkedHash?: string;
-  simulated?: boolean;
-  id: string;
-  date: string;
-  amount: string;
-  note: string;
-  due: string;
-};
+import {parseArchive, type Bill} from "./invoiceArchive";
 function reference() {
   return (
     "QS-" +
@@ -50,25 +39,12 @@ export default function Requests({
 }) {
   const { tr } = useLanguage();
   const key = "qs-requests-" + account;
-  const [saved, update] = useState<Bill[]>(() => {
-    const data = read<Bill[]>(key, []);
-    if (!Array.isArray(data)) return [];
-    return data
-      .filter((v) => {
-        try {
-          units(v.amount);
-          return (
-            /^QS-[A-F0-9]{8}$/.test(v.id) &&
-            typeof v.note === "string" &&
-            typeof v.due === "string" &&
-            typeof v.date === "string"
-          );
-        } catch {
-          return false;
-        }
-      })
-      .slice(0, 50);
+  const [archive] = useState(() => {
+    try { return parseArchive(localStorage.getItem(key) ?? null); }
+    catch { return null; }
   });
+  const [saved, update] = useState<Bill[]>(archive?.rows ?? []);
+  const snapshot = useRef(archive?.raw);
   const candidates = paymentCandidates(
     chain,
     saved.map((v) => ({ ...v, account, createdAt: v.createdAt ?? 0 })),
@@ -99,7 +75,6 @@ export default function Requests({
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
-  const snapshot = useRef(JSON.stringify(read(key, [])));
   async function linkTx(v: Bill, raw: string) {
     if (busy || demo || v.paid) return;
     wait(true);
@@ -131,7 +106,11 @@ export default function Requests({
     }
   }
   function persist(rows: Bill[]) {
-    if (JSON.stringify(read(key, [])) !== snapshot.current) {
+    if (!archive) return;
+    let current;
+    try { current = localStorage.getItem(key) ?? null; }
+    catch { say("Browser storage unavailable."); return; }
+    if (current !== snapshot.current) {
       say("Reload to see changes.");
       return;
     }
@@ -294,6 +273,7 @@ export default function Requests({
           className="outline"
           disabled={
             !amount ||
+            !archive ||
             busy ||
             saved.some((v) => v.id === id && (v.linkedHash || v.simulated)) ||
             (saved.length >= 50 && !saved.some((v) => v.id === id))
@@ -331,7 +311,7 @@ export default function Requests({
         >
           {tr("New request")}
         </button>
-        <small role="status">{tr(message)}</small>
+        <small role="status">{tr(archive ? message : "Archive unavailable. Saving paused to protect existing invoices.")}</small>
         {!!saved.length && (
           <div className="archiveFilters">
             <input

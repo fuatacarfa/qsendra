@@ -50,11 +50,11 @@ export function aggregate(d: any, days: number, now = Date.now()): Series {
     throw Error();
   return { start, end, total, points };
 }
-async function json(url: string, body?: unknown) {
+async function json(url: string, budget: AbortSignal, body?: unknown) {
   const res = await fetch(url, {
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.any([budget, AbortSignal.timeout(10000)]),
     ...(body
       ? {
           method: "POST",
@@ -66,7 +66,7 @@ async function json(url: string, body?: unknown) {
   if (!res.ok) throw Error();
   return res.json();
 }
-async function snapshot(pair: string, time: number) {
+async function snapshot(pair: string, time: number, budget: AbortSignal) {
   const seconds = Math.floor(time / 1000);
   const n = Number(
     (
@@ -75,6 +75,7 @@ async function snapshot(pair: string, time: number) {
           "/api?module=block&action=getblocknobytime&timestamp=" +
           seconds +
           "&closest=before",
+        budget,
       )
     ).result?.blockNumber,
   );
@@ -101,6 +102,7 @@ async function snapshot(pair: string, time: number) {
   ];
   const replies = await json(
     rpc,
+    budget,
     calls.map(([method, params], id) => ({
       method,
       params,
@@ -144,14 +146,15 @@ export async function build(pair: string, days: number, tvl: boolean) {
     pools[pair].toLowerCase() +
     "/volume-history?range=" +
     (days === 7 ? "1w" : "1m");
-  const result = aggregate(await json(url), days);
+  const budget = AbortSignal.timeout(40000);
+  const result = aggregate(await json(url, budget), days);
   if (tvl) {
     let next = 0;
     await Promise.all(
       Array.from({ length: 4 }, async () => {
-        while (next < result.points.length) {
-          const p = result.points[next++];
-          p.tvl = await snapshot(pair, p.time).catch(() => null);
+        while (!budget.aborted && next < result.points.length) {
+          const p = result.points[result.points.length - 1 - next++];
+          p.tvl = await snapshot(pair, p.time, budget).catch(() => null);
         }
       }),
     );

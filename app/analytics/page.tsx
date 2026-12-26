@@ -22,8 +22,21 @@ export default function Analytics() {
     document.title = tr("Analytics") + " · Qsendra";
   }, [lang]);
   const [kind, filterKind] = useState(-1);
+  useEffect(() => {
+    let last = Date.now();
+    function renew() {
+      if (!document.hidden && Date.now()-last>=300000) {
+        last=Date.now();
+        refreshPools(t=>t+1);
+      }
+    }
+    const timer = setInterval(renew,300000);
+    document.addEventListener("visibilitychange",renew);
+    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",renew)};
+  },[]);
   const [requested, go] = useState(1);
   const [days, range] = useState(30),
+    [poolTick, refreshPools] = useState(0),
     [tick, refresh] = useState(0),
     [data, set] = useState<
       | (ReturnType<typeof aggregate> & { page: number; previous?: number[] })
@@ -205,11 +218,11 @@ export default function Analytics() {
                 ? tr("Data unavailable")
                 : "…"}
           </span>
-          <button title={tr("Refresh")} onClick={() => refresh(tick + 1)}>
+          <button title={tr("Refresh")} onClick={() => {refresh(t=>t+1);refreshPools(t=>t+1)}}>
             <RefreshCw />
           </button>
         </div>
-        <PoolChart days={days} tick={tick} />
+        <PoolChart days={days} tick={poolTick} />
         {error && data && (
           <p role="alert">
             {tr("Unable to refresh. Try again.")} ·{" "}

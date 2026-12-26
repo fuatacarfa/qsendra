@@ -25,7 +25,7 @@ import Markets from "./Markets";
 import Receipt from "./Receipt";
 import QmsMark from "./QmsMark";
 import Wordmark from "./Wordmark";
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
 import {
   ArrowDown,
   ArrowUpRight as Outbound,
@@ -408,7 +408,7 @@ function Dashboard({
   const [started] = useState(Date.now);
   const localKey = "qs-tx-" + account,
     book = "qs-book-" + account;
-  const items = Array.from(
+  const items = useMemo(() => Array.from(
     new Map(
       [
         ...local,
@@ -416,7 +416,7 @@ function Dashboard({
         ...local.filter((t) => t.market || t.status !== "Pending"),
       ].map((t) => [t.hash.toLowerCase(), t]),
     ).values(),
-  ).sort((a, b) => b.time - a.time);
+  ).sort((a, b) => b.time - a.time), [local, remote]);
   const draft = useRef("");
   draft.current = JSON.stringify([to, amount, page, receive, modal]);
   const detail = items.find((t) => t.hash === selected);

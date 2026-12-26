@@ -31,7 +31,6 @@ export default function Notices({
   const backdrop = useBackdrop(close);
   const list = items
     .filter((t) => !t.archived && (t.from === account || t.to === account))
-    .sort((a, b) => b.time - a.time)
     .slice(0, 20);
   const [seen, mark] = useState<string[]>([]);
   const ids = list.map((t) => t.hash + t.status);
