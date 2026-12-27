@@ -1,4 +1,4 @@
-# Qsendra · 2.0 Beta 6
+# Qsendra · 2.0 Beta 7
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -8,7 +8,13 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
-![Qsendra home](docs/home.webp)
+![Qsendra wallet overview](docs/b7-1440.webp)
+
+## Beta 7 · Wallet toolbar
+
+Larger trading controls and a wider wordmark share the header. The transfer action stays prominent. Mobile keeps the main tabs within reach and groups invoices, QR and payment links beneath the balance.
+
+<img src="docs/b7-390.webp" width="305" alt="Mobile wallet overview in light mode">
 
 ## Beta 6 · Activity, market data and languages
 

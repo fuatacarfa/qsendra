@@ -3812,3 +3812,103 @@ html[data-theme=dark] .app .inputIssue:not(:empty){color:#ff9b9b}
  .app .activityFilters .historyRange summary{padding:6px 9px;flex-wrap:wrap}
  .app .activityFilters .historyRange:not([open]) :is(.rangeZone,.rangeCount){display:none}
 }
+
+/* Wallet toolbar and payment shortcuts */
+.app .wrap.signedIn>header.appHeader>.logo .wordmark{width:clamp(132px,10.6vw,148px)}
+.app .signedIn .appHeader .modeBar .markets{
+  background:color-mix(in srgb,var(--ink) 4%,var(--bg));
+  border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
+  padding:4px;gap:3px;border-radius:18px
+}
+.app .signedIn .appHeader .modeBar .markets>button{
+  min-height:44px;padding:9px 15px;gap:8px;font-size:15px;font-weight:750;
+  border:1px solid transparent;border-radius:13px;letter-spacing:-.015em;
+  transition:background-color .16s,border-color .16s
+}
+.app .signedIn .appHeader .modeBar .markets>button svg{width:20px;height:20px;stroke-width:2}
+.app .signedIn .appHeader .modeBar .markets>button:first-child{
+  color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,var(--bg));
+  border-color:color-mix(in srgb,var(--blue) 25%,transparent)
+}
+.app .signedIn .appHeader .modeBar .markets>button:hover{
+  color:var(--blue);background:color-mix(in srgb,var(--blue) 19%,var(--bg));
+  border-color:color-mix(in srgb,var(--blue) 35%,transparent)
+}
+.app .signedIn .appHeader .modeBar .markets>button+button svg{color:var(--blue)}
+.app .signedIn .actions{gap:9px}
+.app .signedIn .actions button{
+  border-radius:15px;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);
+  background:color-mix(in srgb,var(--ink) 2.6%,var(--bg));min-height:56px;gap:8px
+}
+.app .signedIn .actions button:hover{
+  background:color-mix(in srgb,var(--blue) 7%,var(--bg));border-color:color-mix(in srgb,var(--blue) 32%,transparent)
+}
+.app .signedIn .transfer .sendFunds{margin:8px 0 4px}
+.app .signedIn .transfer .sendFunds button{padding:7px 15px}
+.app .signedIn .transfer .active:after{background:var(--blue);border-radius:4px}
+.app .signedIn .transfer>.primary{box-shadow:0 5px 18px #1749f225}
+@media(min-width:1240px){
+ .app .wrap.signedIn{width:min(96%,1240px)}
+ .app .wrap.signedIn>header.appHeader{
+  min-height:90px;grid-template-columns:auto minmax(0,1fr) auto auto auto;
+  grid-template-areas:"brand tabs trades tools account";gap:12px
+ }
+ .app .wrap.signedIn .appHeader nav{justify-content:center}
+ .app .wrap.signedIn .appHeader nav button{padding-inline:10px}
+ .app .wrap.signedIn .appHeader .flex{gap:10px}
+ .app .wrap.signedIn .appHeader nav button span{overflow-wrap:anywhere}
+}
+@media(min-width:961px) and (max-width:1239px){
+ .app .signedIn>header.appHeader{row-gap:10px}
+ .app .signedIn .appHeader .modeBar .markets>button{padding-inline:12px}
+}
+@media(max-width:960px){
+ .app .wrap.signedIn>header.appHeader>.logo .wordmark{width:clamp(100px,26vw,136px)}
+ .app .signedIn .appHeader .modeBar .markets{border-radius:15px;padding:3px}
+ .app .signedIn .appHeader .modeBar .markets>button{font-size:14px;min-height:42px;padding:7px 11px;gap:6px;border-radius:11px}
+ .app .signedIn .appHeader .modeBar .markets>button svg{width:17px;height:17px}
+ .app .signedIn .actions{gap:6px}
+ .app .signedIn .actions button{border-radius:13px;gap:5px;min-height:68px;padding:6px 3px;align-self:stretch}
+}
+@media(max-width:510px){
+ .app .wrap.signedIn>header.appHeader>.logo .wordmark{width:clamp(79px,calc(100vw - 260px),114px)}
+ .app .signedIn .appHeader .modeBar .markets>button{padding:6px 8px;font-size:13px;gap:5px}
+ .app .signedIn .appHeader .modeBar .markets>button svg{display:block;width:16px;height:16px}
+ .app .signedIn .appHeader>.modeBar:has(.markets){max-width:calc(100% - 135px)}
+ .app .wrap.signedIn>header.appHeader{row-gap:6px}
+ .app .signedIn .appHeader .modeBar .markets>button{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+ .app .wrap.signedIn .appHeader .account:has(.qmsMark){padding:0 7px;gap:5px}
+ .app .wrap.signedIn .appHeader .account:has(.qmsMark)>svg:last-child{display:none}
+ .app .signedIn .appHeader .modeBar .markets>button{padding:6px;gap:4px}
+ .app .signedIn .appHeader .queueBar .noticeBell{min-width:32px}
+ .app .signedIn .appHeader .queueBar .networkState summary svg{display:none}
+ .app .signedIn .appHeader>.modeBar:has(.markets){max-width:calc(100% - 126px)}
+}
+@media(max-width:370px){
+ .app .signedIn .appHeader .modeBar .markets>button{font-size:12px;padding:4px}
+ .app .signedIn .appHeader .modeBar .markets>button svg{display:none}
+ .app .signedIn .appHeader .queueBar .simulationBadge a{font-size:11px}
+}
+@media(max-width:510px){
+ .app .signedIn .appHeader .modeBar .markets{max-width:100%}
+ .app .signedIn .appHeader .modeBar .markets>button{min-width:0}
+ .app .signedIn .appHeader .modeBar .markets>button svg{flex:none}
+ .app .signedIn .appHeader .queueBar .queueInner .statusDock{gap:1px;padding:0}
+ .app .signedIn .appHeader .queueBar .queueInner .statusDock :is(summary,.queueToggle){padding-inline:4px;gap:4px}
+ .app .signedIn .appHeader .queueBar .queueInner .statusDock .queueToggle:has(b:not([data-count="0"])) b{position:absolute;top:-3px;right:-3px}
+ .app .signedIn .appHeader .queueBar .queueToggle{position:relative}
+ .app .signedIn>main{padding-top:12px}
+ .app .signedIn .grid .card{min-height:160px;padding:14px 5%;gap:5px}
+ .app .signedIn .actions button{min-height:57px}
+ .app .signedIn .transfer .amountLabel,.app .signedIn .recipientBox label{margin-top:12px}
+ .app .signedIn .transfer .field{padding:5px 0 9px}
+ .app .signedIn .transfer .line{margin:14px 0 16px;flex-wrap:wrap;font-size:14px;overflow-wrap:anywhere}
+ .app .signedIn .transfer>.primary{min-height:50px;border-radius:13px}
+ .app .signedIn .transfer .tabs button{padding-bottom:10px}
+}
+@media(max-width:399px){
+ .app .signedIn .appHeader .queueBar .simulationBadge a{font-size:11px;gap:4px}
+ html:lang(ru) .app .signedIn .appHeader .modeBar .markets>button svg{display:none}
+}
