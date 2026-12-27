@@ -19,7 +19,7 @@ const { chromium } = require("playwright"),
           .replace(/impact:[a-zA-Z_$][\w$]*,approval:/g, (match) =>
             unknown ? "impact:null,approval:" : match,
           )
-          .replace('"WBTC"?"10":"1000000"', '"WBTC"?"10":"100"'),
+          .replace('"WQMS"?"2000000":"1000000"', '"WQMS"?"100":"50"'),
       }),
     );
     for (const [amount, warning, extra, locale = "en"] of [
