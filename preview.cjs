@@ -158,8 +158,9 @@ const { chromium } = require("playwright"),
     }
     await p.fill("#recipient", "0x" + "0".repeat(40));
     await p.fill("#amount", "0.1");
-    await click(".transfer .primary");
-    await p.locator("[role=status]:visible").first().waitFor();
+    await p.waitForSelector("#recipient[aria-invalid=true]");
+    await p.waitForSelector("#receiverIssue:visible");
+    assert(await p.locator(".transfer .primary").first().isDisabled());
     await p.fill("#recipient", "0x" + "2".repeat(40));
     await click(".transfer .primary");
     await p.getByText("Confirm in wallet", { exact: true }).last().waitFor();
