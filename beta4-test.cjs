@@ -42,7 +42,7 @@ assert.match(base, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
           result:
             method === "eth_chainId"
               ? "0x4c18"
-              : { number: "0x99", timestamp: Math.floor(Date.now() / 1000) },
+              : { number: "0x" + (153 + heads).toString(16), timestamp: Math.floor(Date.now() / 1000) },
         },
       });
     });
@@ -88,7 +88,10 @@ assert.match(base, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
     });
     const before = heads;
     await p.click(".networkState summary");
-    await p.waitForFunction(() => document.querySelector(".networkInfo time"));
+    await p.waitForFunction((previous) => {
+      const height = document.querySelector(".networkState[open] .networkInfo b");
+      return height && Number(height.textContent.slice(1)) > previous;
+    }, 153 + before);
     assert(heads > before);
     await p.click(".networkState summary");
     balance = "0xde0b6b3a7640000";
