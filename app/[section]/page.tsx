@@ -1,3 +1,6 @@
+import {headers} from "next/headers";
+import {codes} from "../locales";
+import translations from "../guides.json";
 import Home from "../page";
 import {viewFor} from "../routes";
 import GuideView from "../GuideView";
@@ -164,6 +167,8 @@ export async function generateMetadata({params}:{params:Promise<{section:string}
  const view=viewFor("/"+section);if(view!=="Overview")return {title:view+" · Qsendra",robots:{index:false,follow:false}};
  if(!Object.hasOwn(guides,section))return {}
  const g=guides[section]
- const title=g.title+" · Qsendra",description=g.lead
- return {title,description,alternates:{canonical:"/"+section},openGraph:{title,description,images:["/social.png"]}}
+ const i=codes.indexOf((await headers()).get("x-qs-lang")||"en")-1
+ const rows=translations[section as keyof typeof translations]
+ const title=(rows[0][i]||g.title)+" · Qsendra",description=rows[1][i]||g.lead
+ return {title,description,openGraph:{title,description,images:["/social.png"]}}
 }

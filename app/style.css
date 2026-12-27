@@ -3796,3 +3796,19 @@ html[data-theme=dark] .app .inputIssue:not(:empty){color:#ff9b9b}
  .invoicePage .request>*{grid-column:1}
  .invoicePage .request>.billTools{grid-column:2;grid-row:1/span 8;margin:0}
 }
+.app .activityFilters{display:grid;grid-template-columns:1fr 1fr minmax(160px,1.45fr) 1.6fr;align-items:end;gap:12px;margin:22px 0}
+.activityFilters label{font-size:13px;color:var(--soft);min-width:0}
+.app .activityFilters select,.app .activityFilters>.outline{margin:5px 0 0;padding:0 12px;min-height:48px;width:100%;min-width:0;border-radius:13px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:14px;color:var(--ink);display:block}
+.app .activityFilters>.outline{display:flex;justify-content:start}
+.app .activityFilters>.outline input{width:100%;min-width:0;color:var(--ink)}
+.app .activityFilters .historyRange{margin:0;min-width:0;border-radius:13px}
+.app .activityFilters .historyRange summary{min-height:48px;gap:7px;padding:8px 12px;font-size:13px}
+.app .activityFilters .historyRange[open]{grid-column:1/-1}
+.app .activityFilters .historyRange[open]>div{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
+.app .activityFilters .historyRange:not([open]) .rangeCount{font-size:0}
+.app .swapOnly{display:block;color:var(--soft);font-size:12px;line-height:1.4;margin-top:3px}
+@media(max-width:1080px){
+ .app .activityFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .app .activityFilters .historyRange summary{padding:6px 9px;flex-wrap:wrap}
+ .app .activityFilters .historyRange:not([open]) :is(.rangeZone,.rangeCount){display:none}
+}

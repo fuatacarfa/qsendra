@@ -1,3 +1,4 @@
+import {localNumbers} from "./locales";
 import { useEffect } from "react";
 import { parts, balance, reconcile } from "./invoiceArchive";
 import { incoming, inspectPayment } from "./matches";
@@ -51,7 +52,7 @@ export default function Requests({
   token: Asset;
   choose: (amount: string, token?: Asset) => void;
 }) {
-  const { tr } = useLanguage();
+  const { tr,lang } = useLanguage();
   const key = "qs-requests-" + account;
   const [archive] = useState(() => {
     try {
@@ -658,7 +659,7 @@ export default function Requests({
                   say("");
                 }}
               >
-                {v.id} · {v.amount} {v.token ?? "tQMS"} {v.due && " · " + v.due}
+                {v.id} · {localNumbers(v.amount,lang)} {v.token ?? "tQMS"} {v.due && " · " + v.due}
               </button>
               <button
                 className="blue"
@@ -675,7 +676,7 @@ export default function Requests({
                   <div>
                     <span>{tr("Received")}</span>
                     <strong>
-                      {sum.received}
+                      {localNumbers(sum.received,lang)}
                       {unit}
                     </strong>
                   </div>
@@ -689,7 +690,7 @@ export default function Requests({
                       {tr(sum.excess !== "0" ? "Overpayment" : "Remaining")}
                     </span>
                     <strong>
-                      {sum.excess !== "0" ? sum.excess : sum.remaining}
+                      {localNumbers(sum.excess !== "0" ? sum.excess : sum.remaining,lang)}
                       {unit}
                     </strong>
                   </div>
@@ -701,7 +702,7 @@ export default function Requests({
                     {list.map((p, i) => (
                       <div key={p.hash ?? i}>
                         <span>
-                          {p.amount}
+                          {localNumbers(p.amount,lang)}
                           {unit}{" "}
                           {p.hash && (
                             <a

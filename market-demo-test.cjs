@@ -70,14 +70,14 @@ const { chromium } = require("playwright"),
           .length === 2,
     );
     for (const kind of ["Swap", "Liquidity"]) {
-      await p.locator(".filters .tabs button", { hasText: kind }).click();
+      await p.selectOption(".kindChoices",kind);
       assert.equal(await p.locator("button.row").count(), 1);
       await click("button.row");
       await p.waitForSelector(".marketSummary");
       assert.match(await p.innerText(".marketSummary"), /tQMS.*USDT/);
       await p.keyboard.press("Escape");
     }
-    await click(".filters .tabs button");
+    await p.selectOption(".kindChoices","All");
     if (process.env.CAPTURE) {
       await p.setViewportSize({ width: 1440, height: 1000 });
       await p.mouse.move(1, 1);

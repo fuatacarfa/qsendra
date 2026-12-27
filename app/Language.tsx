@@ -1,8 +1,28 @@
 "use client";
-import { useRef, useEffect, useSyncExternalStore } from "react";
+import { codes, splitLocale, withLocale } from "./locales";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
 import { Check, ChevronDown } from "lucide-react";
 import messages from "./messages.json";
-const codes = ["en", "tr", "es", "pt", "zh", "id", "ru"];
+const initial = createContext("");
+export function InitialLanguage({
+  code,
+  children,
+}: {
+  code: string;
+  children: React.ReactNode;
+}) {
+  return <initial.Provider value={code}>{children}</initial.Provider>;
+}
+function explicit() {
+  return splitLocale(new URL(window.location.href).pathname).code;
+}
+
 const names = [
   "English",
   "Türkçe",
@@ -20,6 +40,7 @@ const browser =
 let fallback = codes.includes(browser) ? browser : "en";
 function current() {
   try {
+    if (explicit()) return explicit();
     const code = window.localStorage.getItem(key);
     return code && codes.includes(code) ? code : fallback;
   } catch {
@@ -41,7 +62,10 @@ function subscribe(update: () => void) {
   };
 }
 export function useLanguage() {
-  const lang = useSyncExternalStore(subscribe, current, () => "en");
+  const server = useContext(initial);
+  const lang = useSyncExternalStore(subscribe, current, () => server || "en");
+  const prefix = useSyncExternalStore(subscribe, explicit, () => server);
+  const localPath = (path: string) => withLocale(path, prefix);
   const index = codes.indexOf(lang);
   function tr(text: string) {
     const k = text.trim().replace(/\s+/g, " ") as keyof typeof messages;
@@ -49,7 +73,7 @@ export function useLanguage() {
       ? (messages[k][index - 1] ?? text)
       : text;
   }
-  return { lang, index, tr };
+  return { lang, index, tr, localPath };
 }
 export default function Language() {
   const { tr, lang, index } = useLanguage();
@@ -112,6 +136,15 @@ export default function Language() {
             aria-pressed={lang === c}
             onClick={() => {
               fallback = c;
+              if (process.env.QSENDRA_DEMO!=="1"&&!window.location.search&&window.location.protocol!=="file:") {
+                const u = new URL(window.location.href);
+                u.pathname = withLocale(splitLocale(u.pathname).path, c);
+                history.replaceState(
+                  { qsParent: history.state?.qsParent },
+                  "",
+                  u.href,
+                );
+              }
               try {
                 window.localStorage.setItem(key, c);
               } catch {}

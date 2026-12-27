@@ -17,7 +17,7 @@ import { day, type aggregate } from "../metrics";
 import "./panel.css";
 
 export default function Analytics() {
-  const { tr, lang } = useLanguage();
+  const { tr, lang,localPath } = useLanguage();
   useEffect(() => {
     document.title = tr("Analytics") + " · Qsendra";
   }, [lang]);
@@ -155,7 +155,7 @@ export default function Analytics() {
     <div className="app">
       <div className="qsPanel">
         <div className="paTop">
-          <a href="/" aria-label="Qsendra" className="logo">
+          <a href={localPath("/")} aria-label="Qsendra" className="logo">
             <Wordmark />
           </a>
           <Language />
@@ -174,7 +174,7 @@ export default function Analytics() {
           </button>
         </div>
         <div className="paRow">
-          <a href="/">
+          <a href={localPath("/")}>
             <ArrowLeft /> {tr("Overview")}
           </a>
           <div className="paRange">
@@ -222,7 +222,7 @@ export default function Analytics() {
             <RefreshCw />
           </button>
         </div>
-        <PoolChart days={days} tick={poolTick} />
+
         {error && data && (
           <p role="alert">
             {tr("Unable to refresh. Try again.")} ·{" "}
@@ -231,10 +231,12 @@ export default function Analytics() {
         )}
         {data && (
           <>
-            <p>
-              {tr("App submissions")} · {data.total - data.historical}　{" "}
-              {tr("Verified history")} · {data.historical}
-            </p>
+            <section className="appVolume">
+              <div><h2>Qsendra · {tr("App submissions")}</h2>
+              <strong>{(data.total-data.historical).toLocaleString(lang)}</strong></div>
+              <div><h2>{tr("Verified history")}</h2><strong>{data.historical.toLocaleString(lang)}</strong></div>
+              <p>{tr("The chain confirms transactions, not the interface used.")}</p>
+            </section>
             <Trends
               now={data.now}
               previous={data.previous}
@@ -264,7 +266,7 @@ export default function Analytics() {
                   <strong
                     title={i === 2 ? formatEther(data.volume) : undefined}
                   >
-                    {n}
+                    {n.toLocaleString(lang)}
                   </strong>
                 </div>
               ))}
@@ -413,6 +415,11 @@ export default function Analytics() {
             "Active wallets count distinct senders. Payments include direct transfers only.",
           )}
         </p>
+        <section className="poolContext">
+          <h2>{tr("Qwap market")}</h2>
+          <p>{tr("Selected pool only. This volume includes trades from other apps.")}</p>
+          <PoolChart days={days} tick={poolTick} />
+        </section>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-# Qsendra · 2.0 Beta 5
+# Qsendra · 2.0 Beta 6
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -9,6 +9,18 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
 ![Qsendra home](docs/home.webp)
+
+## Beta 6 · Activity, market data and languages
+
+Filter by status, type, address or hash, and a preset or custom UTC date range. The analytics page separates application submissions and historical records from Qwap pool-wide volume. The chain alone cannot identify the interface used to sign a transaction. WETH, WBTC and WQMS are marked as swap-only in the transfer context.
+
+[English](https://qsendra.vercel.app/en) · [Türkçe](https://qsendra.vercel.app/tr) · [Español](https://qsendra.vercel.app/es) · [Português](https://qsendra.vercel.app/pt) · [中文](https://qsendra.vercel.app/zh) · [Bahasa Indonesia](https://qsendra.vercel.app/id) · [Русский](https://qsendra.vercel.app/ru)
+
+![Activity filters and date controls](docs/b6-activity.webp)
+
+[Mobile filters](docs/b6-filters.webp) · [Try demo activity](https://qsendra.vercel.app/demo#activity) · [Turkish analytics](https://qsendra.vercel.app/tr/analytics)
+
+Run `APP_URL=http://127.0.0.1:3120 node beta6-test.cjs` to check language URLs, server HTML, alternate links and combined filters. WalletConnect requires a Reown project ID and an allowed production domain.
 
 ## Beta 5 · Wallet navigation
 

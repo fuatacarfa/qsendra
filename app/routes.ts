@@ -1,3 +1,4 @@
+import { splitLocale, withLocale } from "./locales";
 export const paths = {
   Overview: "/",
   Activity: "/activity",
@@ -22,14 +23,16 @@ export function viewFor(path: string): View {
 }
 export function currentView(simulation: boolean) {
   const u = new URL(window.location.href);
-  return viewFor(simulation ? "/" + u.hash.slice(1) : u.pathname);
+  return viewFor(
+    simulation ? "/" + u.hash.slice(1) : splitLocale(u.pathname).path,
+  );
 }
 export function navigate(view: View, simulation: boolean, replace = false) {
   const u = new URL(window.location.href);
   const from = currentView(simulation);
   if (view === from && !u.search) return;
   if (simulation) u.hash = paths[view].slice(1);
-  else u.pathname = paths[view];
+  else u.pathname = withLocale(paths[view], splitLocale(u.pathname).code);
   u.search = "";
   const state = isMarket(view)
     ? { qsParent: isMarket(from) ? history.state?.qsParent : from }

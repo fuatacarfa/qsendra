@@ -14,10 +14,10 @@ const base = process.env.APP_URL || "http://127.0.0.1:3120";
       await p.goto(base + "/demo");
       await p.waitForSelector("html[lang=" + locale + "]");
       await p.click('[data-page="Activity"]');
-      const options = p.locator(".statusChoices button");
+      const options = p.locator("select.statusChoices");
       for (const i of [1, 3, 2, 0]) {
-        await options.nth(i).tap();
-        assert.equal(await options.nth(i).getAttribute("aria-pressed"), "true");
+        await options.selectOption({index:i});
+        assert.equal(await options.inputValue(),["All","Pending","Confirmed","Failed"][i]);
         const rows = await p.locator(".activity button.row").count();
         assert(rows > 0);
         if (i) assert.equal(await p.locator(".activity button.row ." + ["", "Pending", "Confirmed", "Failed"][i]).count(), rows);

@@ -503,7 +503,7 @@ export default function Portfolio({
                 {updated > 0 && (
                   <span>
                     {tr("Last successful update")} ·{" "}
-                    {new Date(updated).toLocaleTimeString(lang)}
+                    {new Date(updated).toLocaleTimeString(lang,{timeZone:"UTC"})} UTC
                   </span>
                 )}
               </div>
@@ -512,7 +512,7 @@ export default function Portfolio({
               {assets.map((s, i) => (
                 <div className="assetLine" key={s}>
                   <TokenIcon symbol={s} />
-                  <span>{s}</span>
+                  <span>{s}{["WETH","WBTC","WQMS"].includes(s)&&<small className="swapOnly">{tr("Swap only")}</small>}</span>
                   <b>
                     {balances[i] != null
                       ? fmt(balances[i], s)

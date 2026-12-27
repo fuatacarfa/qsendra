@@ -53,7 +53,7 @@ const base = process.env.APP_URL;
       await row.locator(".partDemo button").click();
     }
     await part("0,5");
-    await row.getByText("0.75 USDC", { exact: true }).waitFor();
+    await row.getByText("0,75 USDC", { exact: true }).waitFor();
     await shot("b3-partial", row);
     const [dl] = await Promise.all([
       p.waitForEvent("download"),
@@ -81,9 +81,9 @@ const base = process.env.APP_URL;
     await box.locator(".backupTools button:last-of-type:enabled").waitFor();
     await picker.setInputFiles(file);
     await box.getByText("Yeni fatura yok.").waitFor();
-    await row.getByText("0.75 USDC", { exact: true }).waitFor();
+    await row.getByText("0,75 USDC", { exact: true }).waitFor();
     await part("0,85");
-    await row.getByText("0.1 USDC", { exact: true }).waitFor();
+    await row.getByText("0,1 USDC", { exact: true }).waitFor();
     assert.equal(await row.locator(".partDemo").count(), 0);
     await box.locator(".billRow button").nth(1).click();
     assert.equal(

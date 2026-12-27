@@ -1,3 +1,4 @@
+import {localNumbers} from "./locales";
 import {feedback} from "./feedback";
 import { useState, useRef, useEffect } from "react";
 import { formatUnits } from "ethers";
@@ -24,7 +25,7 @@ export default function Allowances({
   rows: Tx[];
   stop: () => void;
 }) {
-  const { tr } = useLanguage(),
+  const { tr,lang } = useLanguage(),
     [data, set] = useState<Record<string, string>>({}),
     [busy, wait] = useState(false),
     [msg, say] = useState("");
@@ -93,7 +94,7 @@ export default function Allowances({
             [tr("Wallet address"), account],
             [tr("Token contract"), target],
             ["Qwap · " + tr("Spender"), router],
-            [tr("Network fee"), "≈ " + fee + " tQMS"],
+            [tr("Network fee"), "≈ " + localNumbers(fee,lang) + " tQMS"],
           ],
           tr(
             "This sets the Qwap allowance to zero. Your tokens and liquidity stay in place.",
@@ -153,7 +154,7 @@ export default function Allowances({
               <span>
                 {name} · {short(to)}
                 <br />
-                {data[to]}
+                {localNumbers(data[to],lang)}
               </span>
               <button
                 className="outline"

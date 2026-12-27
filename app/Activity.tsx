@@ -10,11 +10,10 @@ import {
   ChevronDown,
   CalendarDays,
   RotateCcw,
-  Check,
   Download,
   Search,
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Tx, short, download, demo } from "./payments";
 export const date = (ms: number, lang = "en") =>
   new Date(ms).toLocaleString(lang === "en" ? "en-GB" : lang, {
@@ -94,6 +93,7 @@ export default function Activity({
         t.hash,
         tr(kind(t)),
         t.amount,
+        display(t.amount, lang),
         t.market?.first ?? t.token ?? "tQMS",
         ...contacts
           .filter((c) => c.addr === t.from || c.addr === t.to)
@@ -221,36 +221,41 @@ export default function Activity({
               })}
             </div>
           </section>
-          <div className="statusChoices" role="group" aria-label={tr("Status")}>
-            {["All", "Pending", "Confirmed", "Failed"].map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={status === value}
-                onClick={() => {
-                  setStatus(value);
+          <div className="activityFilters">
+            <label>
+              {tr("Status")}
+              <select
+                className="statusChoices"
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value);
                   setPage(0);
                 }}
               >
-                {tr(value)}
-              </button>
-            ))}
-          </div>
-          <div className="filters">
-            <div className="tabs">
-              {["All", "Sent", "Received", "Swap", "Liquidity"].map((x) => (
-                <button
-                  key={x}
-                  className={filter === x ? "active" : ""}
-                  onClick={() => {
-                    setPage(0);
-                    setFilter(x);
-                  }}
-                >
-                  {tr(x)}
-                </button>
-              ))}
-            </div>
+                {["All", "Pending", "Confirmed", "Failed"].map((s) => (
+                  <option value={s} key={s}>
+                    {tr(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {tr("Type")}
+              <select
+                className="kindChoices"
+                value={filter}
+                onChange={(e) => {
+                  setFilter(e.target.value);
+                  setPage(0);
+                }}
+              >
+                {["All", "Sent", "Received", "Swap", "Liquidity"].map((s) => (
+                  <option value={s} key={s}>
+                    {tr(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="outline">
               <Search />
               <input
@@ -263,93 +268,106 @@ export default function Activity({
                 }}
               />
             </label>
-            <Period
-              days={days}
-              choose={(d) => {
-                setDays(d);
-                fromDate("");
-                toDate("");
-                setPage(0);
-              }}
-            />
+            <details className="historyRange">
+              <summary>
+                <span className="rangeIcon">
+                  <CalendarDays size={17} />
+                </span>
+                <span className="rangeTitle">
+                  {tr("Date range")}
+                  {(since || until || days > 0) && (
+                    <small>
+                      {days
+                        ? tr("Last {n} days").replace("{n}", String(days))
+                        : (since || "…") + " → " + (until || "…")}
+                    </small>
+                  )}
+                </span>
+                <small className="rangeZone">UTC</small>
+                <span className="rangeCount">
+                  {tr("Transactions")} <b>{list.length}</b>
+                </span>
+                <ChevronDown size={17} />
+              </summary>
+              <div>
+                <label>
+                  {tr("Period")}
+                  <select
+                    value={days}
+                    onChange={(e) => {
+                      setDays(+e.target.value);
+                      fromDate("");
+                      toDate("");
+                      setPage(0);
+                    }}
+                  >
+                    {[0, 7, 30, 90].map((n) => (
+                      <option key={n} value={n}>
+                        {n
+                          ? tr("Last {n} days").replace("{n}", String(n))
+                          : since || until
+                            ? tr("Date range")
+                            : tr("All dates")}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {tr("Start date")}
+                  <input
+                    type="date"
+                    max={until || undefined}
+                    value={since}
+                    onChange={(e) => {
+                      fromDate(e.target.value);
+                      setDays(0);
+                      setPage(0);
+                    }}
+                  />
+                </label>
+                <label>
+                  {tr("End date")}
+                  <input
+                    type="date"
+                    min={since || undefined}
+                    value={until}
+                    onChange={(e) => {
+                      toDate(e.target.value);
+                      setDays(0);
+                      setPage(0);
+                    }}
+                  />
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={oldest}
+                    onChange={(e) => {
+                      setOldest(e.target.checked);
+                      setPage(0);
+                    }}
+                  />{" "}
+                  {tr("Oldest first")}
+                </label>
+                <button
+                  className="blue"
+                  onClick={() => {
+                    fromDate("");
+                    toDate("");
+                    setOldest(false);
+                    setDays(0);
+                    setSearch("");
+                    setFilter("All");
+                    setStatus("All");
+                    setPage(0);
+                  }}
+                >
+                  <RotateCcw size={14} />
+                  {tr("Clear filters")}
+                </button>
+              </div>
+            </details>
           </div>
-          <details className="historyRange">
-            <summary>
-              <span className="rangeIcon">
-                <CalendarDays size={17} />
-              </span>
-              <span className="rangeTitle">
-                {tr("Date range")}
-                {(since || until || days > 0) && (
-                  <small>
-                    {days
-                      ? tr("Last {n} days").replace("{n}", String(days))
-                      : (since || "…") + " → " + (until || "…")}
-                  </small>
-                )}
-              </span>
-              <small className="rangeZone">UTC</small>
-              <span className="rangeCount">
-                {tr("Transactions")} <b>{list.length}</b>
-              </span>
-              <ChevronDown size={17} />
-            </summary>
-            <div>
-              <label>
-                {tr("From")}
-                <input
-                  type="date"
-                  max={until || undefined}
-                  value={since}
-                  onChange={(e) => {
-                    fromDate(e.target.value);
-                    setDays(0);
-                    setPage(0);
-                  }}
-                />
-              </label>
-              <label>
-                {tr("To")}
-                <input
-                  type="date"
-                  min={since || undefined}
-                  value={until}
-                  onChange={(e) => {
-                    toDate(e.target.value);
-                    setDays(0);
-                    setPage(0);
-                  }}
-                />
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={oldest}
-                  onChange={(e) => {
-                    setOldest(e.target.checked);
-                    setPage(0);
-                  }}
-                />{" "}
-                {tr("Oldest first")}
-              </label>
-              <button
-                className="blue"
-                onClick={() => {
-                  fromDate("");
-                  toDate("");
-                  setOldest(false);
-                  setDays(0);
-                  setSearch("");
-                  setFilter("All");
-                  setStatus("All");
-                  setPage(0);
-                }}
-              >
-                <RotateCcw size={14} />
-                {tr("Clear filters")}
-              </button>
-            </div>
-          </details>
           <div className="row labels">
             <span>{tr("Type")}</span>
             <span>{tr("Address / Pair")}</span>
@@ -415,7 +433,7 @@ export default function Activity({
             ) : (
               <>
                 {t.status === "Failed" ? "" : sent(t) ? "−" : "+"}
-                {display(t.amount, lang)} {t.token??"tQMS"}
+                {display(t.amount, lang)} {t.token ?? "tQMS"}
               </>
             )}
           </span>
@@ -424,7 +442,19 @@ export default function Activity({
       ))}
       {!list.length && (
         <p>
-          {notice === "Syncing…" ? tr(notice) : tr(items.length||status!=="All"||filter!=="All"||since||until||days||search?"No matching activity.":"No transactions yet. Send or receive your first payment.")}
+          {notice === "Syncing…"
+            ? tr(notice)
+            : tr(
+                items.length ||
+                  status !== "All" ||
+                  filter !== "All" ||
+                  since ||
+                  until ||
+                  days ||
+                  search
+                  ? "No matching activity."
+                  : "No transactions yet. Send or receive your first payment.",
+              )}
         </p>
       )}
       <div className="line meta">
@@ -459,91 +489,5 @@ export default function Activity({
         )}
       </div>
     </section>
-  );
-}
-
-function Period({
-  days,
-  choose,
-}: {
-  days: number;
-  choose: (d: number) => void;
-}) {
-  const box = useRef<HTMLDetailsElement>(null);
-  const { tr } = useLanguage();
-  const label = (n: number) =>
-    n ? tr("Last {n} days").replace("{n}", String(n)) : tr("All dates");
-  function close() {
-    const el = box.current;
-    if (el) {
-      el.open = false;
-      el.querySelector("summary")?.focus();
-    }
-  }
-  useEffect(() => {
-    function outside(e: Event) {
-      const el = box.current;
-      if (el?.open && !el.contains(e.target as Node)) el.open = false;
-    }
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, []);
-  return (
-    <details
-      ref={box}
-      className="period"
-      onBlur={(e) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
-          e.currentTarget.open = false;
-      }}
-      onKeyDown={(e) => {
-        const el = e.currentTarget;
-        if (e.key === "Escape" && el.open) {
-          e.preventDefault();
-          close();
-        }
-        if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
-          e.preventDefault();
-          el.open = true;
-          const options = Array.from(el.querySelectorAll("button"));
-          const i = options.indexOf(
-            document.activeElement as HTMLButtonElement,
-          );
-          options[
-            e.key === "Home"
-              ? 0
-              : e.key === "End"
-                ? options.length - 1
-                : i < 0
-                  ? [0, 7, 30, 90].indexOf(days)
-                  : (i + (e.key === "ArrowDown" ? 1 : -1) + options.length) %
-                    options.length
-          ].focus();
-        }
-      }}
-    >
-      <summary
-        className="outline"
-        aria-label={tr("Period") + ", " + label(days)}
-      >
-        {label(days)}
-        <ChevronDown aria-hidden />
-      </summary>
-      <div role="group" aria-label={tr("Period")}>
-        {[0, 7, 30, 90].map((n) => (
-          <button
-            key={n}
-            aria-pressed={days === n}
-            onClick={() => {
-              choose(n);
-              close();
-            }}
-          >
-            {label(n)}
-            {days === n && <Check aria-hidden />}
-          </button>
-        ))}
-      </div>
-    </details>
   );
 }

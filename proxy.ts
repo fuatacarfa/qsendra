@@ -1,3 +1,5 @@
+import { publicPaths, splitLocale } from "./app/locales";
+import { paths } from "./app/routes";
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(req: NextRequest) {
@@ -24,7 +26,17 @@ export function proxy(req: NextRequest) {
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
-  const response = NextResponse.next({ request: { headers } });
+  const { code, path } = splitLocale(req.nextUrl.pathname);
+  const known =
+    publicPaths.includes(path) || Object.values(paths).includes(path);
+  headers.set("x-qs-lang", known ? code : "");
+  headers.set("x-qs-path", known ? path : "");
+  const target = req.nextUrl.clone();
+  if (code && known) target.pathname = path;
+  const response =
+    code && known
+      ? NextResponse.rewrite(target, { request: { headers } })
+      : NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("Cache-Control", "private, no-store");
   return response;

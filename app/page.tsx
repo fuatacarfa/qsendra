@@ -1,4 +1,5 @@
 "use client";
+import {localNumbers} from "./locales";
 import {currentView,isMarket,navigate,primary as mainTabs,type View} from "./routes"
 import {House,ArrowLeftRight,ContactRound,ChartPie,FileText} from "lucide-react"
 import Notices from "./Notices";
@@ -291,7 +292,7 @@ function Dashboard({
   restored: () => void;
   theme: React.ReactNode;
 }) {
-  const { tr, lang } = useLanguage();
+  const { tr, lang,localPath } = useLanguage();
   const openVault = () => window.dispatchEvent(new Event("qs-open-vault"));
   const [page, setPage] = useState("Overview"),
     [modal, show] = useState(""),
@@ -417,7 +418,7 @@ function Dashboard({
   const sitePath = (path: string) =>
     demo && typeof location !== "undefined" && location.protocol === "file:"
       ? "https://qsendra.vercel.app" + path
-      : path;
+      : path.startsWith("/#")?path:localPath(path);
   const dialog = useRef<HTMLDialogElement>(null);
   const [started] = useState(Date.now);
   const localKey = "qs-tx-" + account,
@@ -2521,7 +2522,7 @@ function Dashboard({
               </div>
               <small>{tr("You're sending")}</small>
               <strong>
-                {amount} <em>{sendAsset}</em>
+                {display(amount,lang)} <em>{sendAsset}</em>
               </strong>
             </div>
             {(contacts.some(
@@ -2657,7 +2658,7 @@ function Dashboard({
                   ],
                   ["From", detail.from],
                   ["To", detail.to],
-                  ["Network fee", (detail.fee || "—") + " tQMS"],
+                  ["Network fee", localNumbers(detail.fee || "—",lang) + " tQMS"],
                   [demo ? "Simulation ID" : "Transaction hash", detail.hash],
                 ].map(([k, v]) => (
                   <div className="line" key={k}>

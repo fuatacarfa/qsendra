@@ -1,3 +1,4 @@
+import {localNumbers} from "./locales";
 import {isMarket,type View} from "./routes"
 import { checkIntent } from "./localWallet";
 import ReviewCard from "./ReviewCard";
@@ -1032,8 +1033,8 @@ export default function Markets({
                             : BigInt(0));
                       return (
                         <div key={s}>
-                          {s} · {formatUnits(balance, d)} → ≈{" "}
-                          {formatUnits(after, d)}
+                          {s} · {localNumbers(formatUnits(balance, d),lang)} → ≈{" "}
+                          {localNumbers(formatUnits(after, d),lang)}
                         </div>
                       );
                     })}
@@ -1061,7 +1062,7 @@ export default function Markets({
                       })}
                     </strong>
                     <span>
-                      ≈ +{formatUnits(quote.projection.minted, 18)} LP
+                      ≈ +{localized(formatUnits(quote.projection.minted, 18),lang)} LP
                     </span>
                   </span>
                 )}
@@ -1080,7 +1081,7 @@ export default function Markets({
                 )}
                 {!pool && <div className="tradeRoute"><Route size={14}/>{quote.route}</div>}
                 <div>
-                  {tr("Min.")} <b>{quote.minimum}</b>
+                  {tr("Min.")} <b>{localNumbers(quote.minimum,lang)}</b>
                 </div>
               </div>
               {(unknownImpact || impact > 0.03) && (

@@ -1,3 +1,4 @@
+import {localNumbers} from "./locales";
 import { decide } from "./decision";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./Language";
@@ -374,7 +375,7 @@ export default function Queue({
               </div>
               {!hidden && !t.legacy && !t.cancelling && !t.approval && (
                 <div className="queueAmount">
-                  {t.amount} {t.market?.first || t.token || "tQMS"}{" "}
+                  {localNumbers(t.amount,lang)} {t.market?.first || t.token || "tQMS"}{" "}
                   <span>→</span> {t.market?.second || short(t.to)}
                 </div>
               )}
@@ -471,7 +472,7 @@ export default function Queue({
                           {tr("To")} · {proposalInfo.tx.to}
                         </span>
                         <span>
-                          {tr("Maximum fee")} · {proposalInfo.fee} tQMS
+                          {tr("Maximum fee")} · {localNumbers(proposalInfo.fee,lang)} tQMS
                         </span>
                         <small>
                           {tr(

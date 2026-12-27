@@ -305,3 +305,10 @@
 .poolAxis{padding:8px 0 14px}.poolNote{line-height:1.6;font-size:12px}
 .poolChart .poolBenchmark{border-top:1px solid var(--line);padding-top:12px;margin:12px 0 0}
 .plotWait{display:grid;place-items:center;height:240px}
+.qsPanel .appVolume{display:grid;grid-template-columns:2fr 1fr;gap:18px;padding:clamp(16px,3vw,36px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(115deg,color-mix(in srgb,var(--blue) 9%,var(--bg)),var(--bg));margin-block:22px}
+.qsPanel .appVolume h2{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.qsPanel .appVolume strong{font-size:clamp(26px,4vw,54px);font-variant-numeric:tabular-nums}
+.qsPanel .appVolume div:first-child strong{color:var(--blue)}
+.qsPanel .appVolume p{grid-column:1/-1;margin:0}
+.qsPanel .poolContext{margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+@media(max-width:580px){.qsPanel .appVolume{grid-template-columns:1fr 1fr;gap:12px}.qsPanel .appVolume h2{font-size:13px}}

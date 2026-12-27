@@ -3766,5 +3766,53 @@
     "主导航",
     "Navigasi utama",
     "Главное меню"
+  ],
+  "Swap only": [
+    "Yalnızca takas",
+    "Solo intercambio",
+    "Apenas troca",
+    "仅限兑换",
+    "Hanya tukar",
+    "Только обмен"
+  ],
+  "Qwap market": [
+    "Qwap geneli",
+    "Mercado de Qwap",
+    "Mercado Qwap",
+    "Qwap 市场",
+    "Pasar Qwap",
+    "Рынок Qwap"
+  ],
+  "Selected pool only. This volume includes trades from other apps.": [
+    "Yalnızca seçili havuz. Hacme diğer uygulamalardan gelen takaslar da dahildir.",
+    "Solo el pool seleccionado. El volumen incluye operaciones de otras aplicaciones.",
+    "Apenas o pool selecionado. O volume inclui trocas de outros aplicativos.",
+    "仅限所选资金池。交易量包含来自其他应用的兑换。",
+    "Hanya pool yang dipilih. Volume termasuk transaksi dari aplikasi lain.",
+    "Только выбранный пул. Объём включает обмены из других приложений."
+  ],
+  "Start date": [
+    "Başlangıç tarihi",
+    "Fecha inicial",
+    "Data inicial",
+    "开始日期",
+    "Tanggal mulai",
+    "Дата начала"
+  ],
+  "End date": [
+    "Bitiş tarihi",
+    "Fecha final",
+    "Data final",
+    "结束日期",
+    "Tanggal akhir",
+    "Дата окончания"
+  ],
+  "Wallet activity and Qwap pool statistics on QMS Testnet.": [
+    "QMS Testnet üzerindeki cüzdan hareketleri ve Qwap havuz istatistikleri.",
+    "Actividad de carteras y estadísticas de pools de Qwap en QMS Testnet.",
+    "Atividade de carteiras e estatísticas de pools Qwap na QMS Testnet.",
+    "QMS 测试网上的钱包活动和 Qwap 池统计。",
+    "Aktivitas dompet dan statistik pool Qwap di QMS Testnet.",
+    "Активность кошельков и статистика пулов Qwap в тестовой сети QMS."
   ]
 }

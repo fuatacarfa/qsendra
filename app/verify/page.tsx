@@ -1,4 +1,5 @@
 "use client";
+import {localNumbers} from "../locales";
 import { useEffect, useState } from "react";
 import { stables, tokenTransfer, type Stable } from "../requestAssets";
 import { formatUnits, formatEther, getAddress } from "ethers";
@@ -7,7 +8,7 @@ import Language, { useLanguage } from "../Language";
 import { chain, explorer } from "../payments";
 import { rpcRead } from "../network";
 export default function Verify() {
-  const { tr } = useLanguage(),
+  const { tr,lang } = useLanguage(),
     [value, input] = useState(""),
     [status, set] = useState(""),
     [row, show] = useState<string[]>([]);
@@ -115,7 +116,7 @@ export default function Verify() {
                   ][i],
                 )}
                 <br />
-                <code>{v}</code>
+                <code>{i===3?localNumbers(v,lang):v}</code>
               </div>
             ))}
             <a

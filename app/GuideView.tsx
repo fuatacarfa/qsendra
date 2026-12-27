@@ -15,7 +15,7 @@ export default function GuideView({
   repo: string;
   pages: string[];
 }) {
-  const { index, tr } = useLanguage();
+  const { index, tr,localPath } = useLanguage();
   const lines = translations[section as keyof typeof translations].map(
     (r) => r[index - 1],
   );
@@ -35,11 +35,11 @@ export default function GuideView({
     <div className="app">
       <div className="wrap manual">
         <header>
-          <a className="logo" aria-label="Qsendra" href="/">
+          <a className="logo" aria-label="Qsendra" href={localPath("/")}>
             <Wordmark />
           </a>
           <Language />
-          <a className="blue" href={section === "docs" ? "/" : "/demo"}>
+          <a className="blue" href={section === "docs" ? localPath("/") : "/demo"}>
             {section === "docs" ? "QMS Testnet" : tr("Explore demo")}{" "}
             <ArrowRight />
           </a>
@@ -50,7 +50,7 @@ export default function GuideView({
               <a
                 key={k}
                 aria-current={k === section ? "page" : undefined}
-                href={"/" + k}
+                href={localPath("/" + k)}
               >
                 {tr(
                   k === "github"
@@ -69,7 +69,7 @@ export default function GuideView({
                 : undefined
             }
           >
-            <small>QSENDRA / 2.0 Beta 5</small>
+            <small>QSENDRA / 2.0 Beta 6</small>
             <h1>{guide.title}</h1>
             <p>{guide.lead}</p>
             {section === "github" &&
@@ -118,7 +118,7 @@ export default function GuideView({
                   >
                     X · @0xFAlpha ↗
                   </a>
-                  <a className="blue" href="/security#report">
+                  <a className="blue" href={localPath("/security")+"#report"}>
                     {tr("Security")} →
                   </a>
                 </div>
@@ -165,7 +165,7 @@ export default function GuideView({
         </main>
         <footer>
           <span>{tr("Independent project · QMS Testnet")}</span>
-          <a href="/">{tr("Back to Qsendra")}</a>
+          <a href={localPath("/")}>{tr("Back to Qsendra")}</a>
         </footer>
       </div>
     </div>
