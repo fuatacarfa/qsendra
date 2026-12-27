@@ -31,7 +31,7 @@ const assert = require("node:assert/strict"),
         if(sent.length===1){
           assert(await p.isVisible(".desk[open] .approvalSteps"));
           assert.equal(await p.locator(".txProgress[open]").count(),0);
-          assert.equal(await p.locator(".desk input").first().inputValue(),"4.0");
+          assert.equal(await p.locator(".desk input").first().inputValue(),"4,0");
           assert.equal(params[0].data.slice(0,10),"0xf305d719");
         }
         sent.push(params[0].data.slice(0, 10));
@@ -107,11 +107,11 @@ const assert = require("node:assert/strict"),
     await p.waitForTimeout(1250);
     assert.equal(await out.inputValue(), "1,25");
     await p.click('.assetFunds [data-percent="100"]');
-    assert.equal(await input.inputValue(), "9.99965");
+    assert.equal(await input.inputValue(), "9,99965");
     await p.locator(".desk .tabs button").last().click();
     await p.click('.assetFunds [data-percent="100"]');
     await p.waitForFunction(() => document.querySelectorAll(".desk input")[1].value === "2,00");
-    assert.equal(await input.inputValue(), "4.0");
+    assert.equal(await input.inputValue(), "4,0");
     assert.equal(await out.inputValue(), "2,00");
 
     for (let i = 0; i < 3; i+=2) {
@@ -181,7 +181,7 @@ const assert = require("node:assert/strict"),
     const [f]=await Promise.all([p.waitForEvent("download"),p.click("dialog[open] a[download]")])
     await p.keyboard.press("Escape")
     const text=require("node:child_process").execFileSync("pdftotext",[await f.path(),"-"],{encoding:"utf8"})
-    assert.match(text,/0.01 tQMS/)
+    assert.match(text,/0,01 tQMS/)
     assert.match(text,/USDT/)
     assert.match(text,/Takas/)
     console.log("Guest gating, old 0.01 swaps, new quote, duplicate consent and swap PDF OK")
