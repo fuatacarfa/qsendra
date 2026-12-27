@@ -1,4 +1,4 @@
-import {localNumbers} from "./locales";
+import {localNumbers,recordAmount} from "./locales";
 import { useEffect } from "react";
 import { parts, balance, reconcile } from "./invoiceArchive";
 import { incoming, inspectPayment } from "./matches";
@@ -182,7 +182,7 @@ export default function Requests({
       if (
         await decide(tr("Link payment") + " · " + v.id + "?", tr, [
           [tr("From"), tx.from],
-          [tr("Amount"), tx.amount + " " + (v.token ?? "tQMS")],
+          [tr("Amount"), recordAmount(tx.amount,lang) + " " + (v.token ?? "tQMS")],
           [
             tr(sum.excess !== "0" ? "Overpayment" : "Remaining"),
             (sum.excess !== "0" ? sum.excess : sum.remaining) +
@@ -328,7 +328,7 @@ export default function Requests({
           (due || "—"),
         145,
       );
-      line(amount + " " + token, 204, 32, true);
+      line(recordAmount(amount,lang) + " " + token, 204, 32, true);
       line(tr("To"), 251, 12, true);
       line(account, 276, 15);
       line(tr("Description"), 318, 12, true);
@@ -723,7 +723,7 @@ export default function Requests({
                                 tr("Unlink payment") + " · " + v.id + "?",
                                 tr,
                                 [
-                                  [tr("Amount"), p.amount + unit],
+                                  [tr("Amount"), recordAmount(p.amount,lang) + unit],
                                   [
                                     tr("Transaction hash"),
                                     p.hash ?? tr("Simulation"),

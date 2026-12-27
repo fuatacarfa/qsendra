@@ -30,12 +30,15 @@ globalThis.simIcons=${JSON.stringify(Object.fromEntries(['tQMS','USDT','USDC','W
 import App from './app/page'
 import {parseEther} from 'ethers'
 const account='0x71f2'+'a'.repeat(32)+'8a42'
-const data=[-12.5,80,-4,25,-30,100,-7.5,9,-2,12].map((n,i)=>{
+const empty=location.search==='?start=empty'
+globalThis.emptyDemo=empty
+const data=empty?[]:[-12.5,80,-4,25,-30,100,-7.5,9,-2,12].map((n,i)=>{
  const addr='0x'+['3a7e','8c4d','b91c','f2a9','c6e1','d4b8','9e72','ab15','2345','2911'][i]+'0'.repeat(32)+['91b0','2f19','4d2e','7c3d','9a7b','e1f0','3c6f','4321','0912','3012'][i]
  return {from:{hash:n<0?account:addr},to:{hash:n<0?addr:account},timestamp:new Date(Date.now()-i*75490000-3600000).toISOString(),value:String(parseEther(String(Math.abs(n)))),hash:'0x'+(i+1).toString(16).repeat(64),fee:{value:'21000000000000'},status:i===3?null:i===8?'error':'ok'}
 })
 globalThis.demoFetch=async()=>({ok:true,json:async()=>({items:data})})
-let balance=parseEther('1248.50');const txs={}
+let balance=empty?0n:parseEther('1248.50');const txs={}
+globalThis.fundDemo=()=>{if(!balance) balance=parseEther('10');return balance}
 globalThis.demoWallet={request:async({method,params})=>{
  if(method==='eth_call')return marketRead(params[0])
  if(method==='eth_sendTransaction'){const hash='0x'+Date.now().toString(16).padStart(64,'0');balance=params[0].data?.length>2?marketWrite(params[0],balance):balance-BigInt(params[0].value)-21000000000000n;txs[hash]={...params[0],hash};return hash}

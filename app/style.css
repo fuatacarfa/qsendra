@@ -3625,7 +3625,7 @@ img.coinGlyph{clip-path:circle(49.8%);object-fit:cover;flex-shrink:0}
 .desk[data-review]{border:1px solid color-mix(in srgb,var(--blue) 15%,var(--line));box-shadow:0 24px 80px #0004}
 .desk .tradeHead{gap:8px;margin-bottom:10px}
 .desk .tradeHead strong{font-size:16px;flex:1;letter-spacing:-.025em}
-.desk .tradeHead .chainBadge{font-size:11px;font-weight:600;color:var(--soft);gap:4px}
+.desk .tradeHead .chainBadge{font-size:12px;font-weight:600;color:var(--soft);gap:4px}
 .desk .tradeHead button{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .desk .tradeHead button:hover{color:var(--blue)}
 .desk[data-review] .lpReview{grid-template-columns:minmax(0,1fr);gap:8px;text-align:center}
@@ -3647,7 +3647,6 @@ img.coinGlyph{clip-path:circle(49.8%);object-fit:cover;flex-shrink:0}
 .desk[data-review]>section{padding:12px 14px 14px}
 .desk .tradeHead{flex-wrap:wrap}
 .desk .tradeHead strong{font-size:14px}
-.desk .tradeHead .chainBadge{font-size:10px}
 }
 .qsPanel .poolBenchmark{margin:14px 0;font-size:14px}.qsPanel .poolBenchmark summary{cursor:pointer;color:var(--blue)}.qsPanel .poolBenchmark .insRow{margin:10px 0}.poolBenchmark .insRow b{overflow-wrap:anywhere;max-width:100%}
 .billExport{width:100%;font-size:13px}
@@ -3940,3 +3939,5 @@ html[data-theme=dark] .app .inputIssue:not(:empty){color:#ff9b9b}
 }
 .walletCard.card .money.longBalance { font-size: clamp(14px, 6.1cqi, 26px); }
 .walletCard.card .money em { letter-spacing: normal; white-space: nowrap; }
+.app .desk .quoteData b { font-size: max(12px, 1em); overflow-wrap: anywhere; }
+.app .desk .vaultSummary b { font-size: max(12px, 1em); overflow-wrap: anywhere; }

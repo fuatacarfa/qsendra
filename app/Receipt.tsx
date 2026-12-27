@@ -1,3 +1,4 @@
+import { recordAmount } from "./locales";
 import { useLanguage } from "./Language";
 import { QRCodeCanvas } from "qrcode.react";
 import { useEffect, useState, useRef } from "react";
@@ -71,11 +72,11 @@ async function pdf(
   text(lang === "en" ? title.toUpperCase() : title, 642, 12, bold, blue);
   if (t.market) {
     text(
-      t.amount +
+      recordAmount(t.amount,lang) +
         " " +
         t.market.first +
         (t.market.kind === "Swap" ? "  ->  " : "  +  ") +
-        t.market.quote +
+        recordAmount(t.market.quote,lang) +
         " " +
         t.market.second,
       603,
@@ -89,7 +90,7 @@ async function pdf(
       bold,
       blue,
     );
-  } else text(t.amount+" "+(t.token??"tQMS"), 585, 38, numeric);
+  } else text(recordAmount(t.amount,lang)+" "+(t.token??"tQMS"), 585, 38, numeric);
   text(
     demo
       ? "SIMULATION ONLY   /   No funds moved"
@@ -106,7 +107,7 @@ async function pdf(
     ],
     ["From", t.from],
     ["To", t.to],
-    ["Network fee", t.fee ? t.fee + " tQMS" : "Unavailable"],
+    ["Network fee", t.fee ? recordAmount(t.fee,lang) + " tQMS" : "Unavailable"],
     [demo ? "Simulation ID" : "Transaction hash", t.hash],
   ];
   rows.forEach(([label, value], i) => {
@@ -208,8 +209,8 @@ export default function Receipt({ t }: { t: Tx }) {
       )}
       {market?.actual && market.original && market.kind === "Swap" && (
         <div className="qsBadge">
-          {tr("Quoted amounts")} · {market.original} → {tr("Settled amounts")} ·{" "}
-          {market.quote} {market.second}
+          {tr("Quoted amounts")} · {recordAmount(market.original,lang)} → {tr("Settled amounts")} ·{" "}
+          {recordAmount(market.quote,lang)} {market.second}
         </div>
       )}
       {url && !demo && (

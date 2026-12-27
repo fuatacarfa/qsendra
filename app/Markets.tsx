@@ -265,8 +265,19 @@ export default function Markets({
   const [estimated,setEstimated]=useState<{key:string;output:bigint}>()
   const estimateKey=JSON.stringify([account,pair,amount,pool])
   const [effect,setEffect]=useState<number|null>(null)
-  let insufficient=false
-  try{insufficient=!!funds&&!!amount&&parseUnits(amount,decimals(pair[0]))>funds.raw[0]}catch{insufficient=true}
+  let shortage = ""
+  let badAmount = false
+  if (amount && !quote) {
+    try {
+      const input = parseUnits(amount, decimals(pair[0]))
+      badAmount = input <= BigInt(0)
+      if (funds && input > funds.raw[0]) shortage = pair[0]
+      else if (pool && funds && estimated?.key === estimateKey && estimated.output > funds.raw[1])
+        shortage = pair[1]
+    } catch { badAmount = true }
+  }
+  const insufficient = !!shortage || badAmount
+  const [editingSwap, setEditingSwap] = useState(false)
 
   useEffect(() => {
     let live = true;
@@ -841,7 +852,9 @@ export default function Markets({
                       inputMode="decimal"
                       placeholder={i ? "—" : (0).toLocaleString(lang,{minimumFractionDigits:2})}
                       readOnly={i === 1}
-                      value={i&&amounts[i]?localized(amounts[i],lang):amounts[i]}
+                      onFocus={() => {if (!i) setEditingSwap(true)}}
+                      onBlur={() => setEditingSwap(false)}
+                      value={i&&amounts[i]?localized(amounts[i],lang):!i&&!editingSwap?amounts[i].replace(".", (1.1).toLocaleString(lang)[1]):amounts[i]}
                       onChange={(e) => {
                         const v = e.target.value.replace(",", ".");
                         if (
@@ -939,7 +952,8 @@ export default function Markets({
               </div>
             ))}
           </fieldset>
-          {!quote&&insufficient&&<p role="alert" className="inputIssue">{tr("Insufficient tQMS balance").replace("tQMS",pair[0])}</p>}
+          {!quote&&shortage&&<p role="alert" className="inputIssue">{tr("Insufficient tQMS balance").replace("tQMS",shortage)}</p>}
+          {!quote&&badAmount&&<p role="alert" className="inputIssue">{tr("Enter an amount greater than zero.")}</p>}
           {!quote&&!pool&&estimate&&estimated?.key===estimateKey&&!!Number(amount)&&!hidden&&<div className="liveQuote">
             <div>1 {pair[0]} ≈ {(Number(estimate)/Number(amount)).toLocaleString(lang,{maximumSignificantDigits:7})} {pair[1]}</div>
             <div className={effect!==null&&effect>0.03?"inputIssue":""}>{tr("Price impact")} · {effect===null?"—":effect.toLocaleString(lang,{style:"percent",maximumFractionDigits:3})}</div>

@@ -1,4 +1,4 @@
-# Qsendra · 2.0 Beta 7.2
+# Qsendra · 2.0 Beta 8
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -8,9 +8,32 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
-![Qsendra wallet overview](docs/b7-1440.webp)
+## Beta 8 · First payment
+
+[Try an empty wallet](https://qsendra.vercel.app/demo?start=empty). Enter an amount to see the balance warning, then add 10 simulated tQMS and enter a recipient to preview the fee. Reloading resets the simulation. No real faucet or wallet connection is involved.
+
+![Demo transfer with fee and total](docs/b8-send.webp)
+
+<img src="docs/b8-empty.webp" width="305" alt="Empty demo wallet showing simulated funding and an inline balance warning">
+
+Liquidity checks both assets before review. Receipts and invoices keep the exact amount with local number formatting. Payment links keep canonical decimals.
+
+### Review of the 31 reported items
+
+| Items | Implementation and checks |
+| --- | --- |
+| 1–3, 5 | Balance before gas estimation, localized RPC failures, a fresh head on network panel open, and a faucet for zero tQMS. See beta4-test.cjs and beta8-test.cjs. |
+| 4 | WalletConnect requires an operator-provided Reown Project ID. In Reown allow `https://qsendra.vercel.app`, set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` in Vercel Production and redeploy. Verify with a phone wallet supporting eip155:19480. |
+| 6–13 | Numeric inputs, inline field errors, contact validation, trade balance checks, quotes, fee-aware MAX, estimated fee and recipient preview. |
+| 14–21 | Section URLs, 404 links, empty states, UTC labels, locale-aware amounts, combined filters and matching guide labels. See beta5-test.cjs, beta6-test.cjs and languages-test.cjs. |
+| 22–24 | Separate Qwap analytics, simulated reserves near 0.5 USDT per tQMS, swap-only labels for assets outside Send. |
+| 25–31 | Current-page semantics, larger close targets, trade text sizing, font loading, page metadata, language paths, compact header and navigation. See layout-test.cjs and toolbar-test.cjs. |
+
+Browser tests use simulated or mocked accounts. Real mobile pairing, screen reader sessions and signed testnet transactions require separate verification.
 
 ## Beta 7 · Wallet toolbar
+
+![Qsendra wallet overview](docs/b7-1440.webp)
 
 Larger trading controls and a wider wordmark share the header. The transfer action stays prominent. Mobile keeps the main tabs within reach and groups invoices, QR and payment links beneath the balance.
 

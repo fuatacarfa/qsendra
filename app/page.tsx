@@ -298,7 +298,7 @@ function Dashboard({
     [modal, show] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
-  const [balance, setBalance] = useState(demo ? "1248.50" : ""),
+  const [balance, setBalance] = useState(demo ? ((globalThis as any).emptyDemo ? "0" : "1248.50") : ""),
     [hidden, hide] = useState(false),
     [amount, setAmount] = useState(""),
     [to, setTo] = useState(""),
@@ -501,6 +501,7 @@ function Dashboard({
     if(sendAsset!=="tQMS"){setAmount(stableFunds);return}
     if(!validAddress(to)||receiverError){document.getElementById("recipient")?.focus();issue(receiverError||"Enter a valid, nonzero wallet address.");return}
     const b=BigInt(await request("eth_getBalance",[account,"latest"]))
+    if(snapshot!==draft.current)return
     if(!b){issue(low);return}
     const fee=await estimateCost({from:account,to,value:"0x1"})
     if(snapshot!==draft.current)return
@@ -525,7 +526,7 @@ function Dashboard({
   }
   useEffect(() => {
     url(location.origin + "/");
-    if (location.search) {
+    if (location.search && !(demo && location.search === "?start=empty")) {
       const href = demo
         ? location.origin + location.pathname + location.search
         : location.href;
@@ -790,7 +791,7 @@ function Dashboard({
       const reason=feedback(e,e?.shortMessage||e?.message?.slice(0,145)||"Please try again.")
       if(sending&&(fn===send||fn===fillAll)&&Number(e?.code)!==4001){
         issue(reason)
-        document.getElementById(!amount||invalid?"amount":"recipient")?.focus()
+        document.getElementById(!amount||invalid||reason===low||reason===gasError?"amount":"recipient")?.focus()
       }else say(reason)
     } finally {
       lock.current = false;
@@ -1020,7 +1021,7 @@ function Dashboard({
     if(nativeBalance<=(token?BigInt(0):value))throw Error(gasError)
     if(token){
       const [balance]=await tokenRead(stables[token],"balanceOf",[account])
-      if(balance<value)throw Error("Insufficient balance for amount and network fee.")
+      if(balance<value)throw Error(low)
     }
     if (!modal) {
       approve(false);
@@ -1663,9 +1664,10 @@ function Dashboard({
                     <Copy />
                   </button>
                 </div>
-                {!demo&&!hidden&&balance&&parseEther(balance)===BigInt(0)&&<div className="firstFunds">
+                {!hidden&&balance&&parseEther(balance)===BigInt(0)&&<div className="firstFunds">
+                  {demo ? <button type="button" className="primary" onClick={()=>setBalance(formatEther((globalThis as any).fundDemo()))}>{tr("Add 10 simulated tQMS")}</button> : <>
                   <a href="https://faucet.testnet.qms.finance/" target="_blank" rel="noreferrer">{tr("Get test tokens")} <ExternalLink size={16}/></a>
-                  <button onClick={()=>copy(account)}>{tr("Copy address")}</button>
+                  <button onClick={()=>copy(account)}>{tr("Copy address")}</button></>}
                 </div>}
                 <div className="actions">
                   <button onClick={()=>go("Invoices")}><FileText/>{tr("Invoices")}</button>
@@ -1811,8 +1813,8 @@ function Dashboard({
                       </select>
                     </div>
                     <div className="sendFunds"><small>{tr("Available balance")} · {hidden?"••••":fundsText?display(fundsText,lang):"—"} {sendAsset}</small>
-                    <button type="button" disabled={busy||!fundsText||hidden} onClick={()=>run(fillAll)}>{tr("MAX")}</button></div>
-                    <div id="sendIssue" className="inputIssue" role="status">{invalid===low?tr(low).replace("tQMS",sendAsset):tr(invalid||(!receiverError&&formIssue!=="Enter a valid, nonzero wallet address."?formIssue:""))}</div>
+                    <button type="button" disabled={busy||!fundsText||hidden||!Number(fundsText)} onClick={()=>run(fillAll)}>{tr("MAX")}</button></div>
+                    <div id="sendIssue" className="inputIssue" role="status">{(invalid||formIssue)===low?tr(low).replace("tQMS",sendAsset):tr(invalid||(!receiverError&&formIssue!=="Enter a valid, nonzero wallet address."?formIssue:""))}</div>
                     <div
                       ref={recipientBox}
                       className="recipientBox"
@@ -2014,7 +2016,7 @@ function Dashboard({
                 {tr("Add contact")}
               </button>
             </div>
-            {!contacts.length&&!demo?<p>{tr("No contacts yet. Contacts stay on this device.")}</p>:<p>
+            {!contacts.length?<p>{demo?tr("No contacts yet. Demo contacts last until reload."):tr("No contacts yet. Contacts stay on this device.")}</p>:<p>
               {demo
                 ? tr("In this session for")
                 : tr("Saved on this device for")}{" "}
@@ -2282,10 +2284,10 @@ function Dashboard({
                       "Test tokens only. Disconnect ends this session. Manage site permissions in your wallet.",
                     )}
             </p>
-            <button
-              className="endSession"
-              onClick={() => (demo ? location.reload() : login(""))}
-            >
+            {demo && <a className="outline" href={(globalThis as any).emptyDemo ? location.pathname : "?start=empty"}>
+              {(globalThis as any).emptyDemo ? tr("Open funded demo") : tr("Try an empty wallet")}
+            </a>}
+            <button className="endSession" onClick={() => (demo ? location.reload() : login(""))}>
               <LogOut />
               {demo ? tr("Reset demo") : tr("Disconnect")}
             </button>
@@ -2315,6 +2317,7 @@ function Dashboard({
                 "Contacts and sent transfers stay in this browser. Connecting requires no signature or spending approval.",
               )}
             </p>
+            {!demo && !wcId && !providers.length && <p>{tr("WalletConnect is unavailable. Use Qsendra Wallet or a browser wallet on QMS Testnet.")}</p>}
             {!demo &&
               wcId &&
               (pairUri ? (
@@ -2696,8 +2699,8 @@ function Dashboard({
                   <>
                     <details className="receiptText" key={detail.hash}>
                       <summary>{tr("View or copy receipt")}</summary>
-                      <pre>{receipt(detail, tr)}</pre>
-                      <button onClick={() => copy(receipt(detail, tr))}>
+                      <pre>{receipt(detail, tr, lang)}</pre>
+                      <button onClick={() => copy(receipt(detail, tr, lang))}>
                         <Copy /> {tr("Copy receipt")}
                       </button>
                     </details>

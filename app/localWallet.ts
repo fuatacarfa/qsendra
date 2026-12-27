@@ -112,8 +112,9 @@ async function call(method: string, params: unknown[] = []) {
   });
   const data = await response.json().catch(()=>null);
   if(data?.id===id&&data.error)throw Object.assign(new Error(data.error.message||"Please try again."),{code:data.error.code,rpcFault:true})
+  if (response.status >= 500 || response.status === 429) throw Error("QMS RPC unavailable");
   if (!response.ok || !data || data.id !== id || !("result" in data))
-    throw Error("QMS RPC unavailable");
+    throw Error("Invalid network response. Please try again.");
   return data.result;
 }
 export type Review = {

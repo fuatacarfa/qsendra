@@ -47,5 +47,5 @@ for(const suffix of ["&token=USDT&token=USDC","&token=USDC&amount=0.0000001","&t
   for(const [,label] of source.matchAll(/\btr\(\s*["`]([^"`]+)["`]/g))
    if(!label.includes("${"))assert(Object.hasOwn(messages,label.trim().replace(/\s+/g," ")),path+": "+label)
  }
- for(const k of ["Insufficient tQMS balance","QMS RPC unavailable","Insufficient balance for amount and network fee.","Not enough liquidity."])assert(messages[k],k)
+ for(const k of ["Insufficient tQMS balance","QMS RPC unavailable","Insufficient balance for amount and network fee.","Not enough liquidity.","Invalid network response. Please try again."])assert(messages[k],k)
 }

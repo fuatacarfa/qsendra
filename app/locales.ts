@@ -29,3 +29,11 @@ export function localNumbers(text: string, lang: string) {
       fraction,
   );
 }
+
+// Preserve every digit, including trailing zeros, in human-readable payment records.
+export function recordAmount(value: string, lang: string) {
+  return value.replace(/^(\d+)(?:\.(\d+))?$/, (_, whole, fraction) =>
+    BigInt(whole).toLocaleString(lang).replace(/[\u00a0\u202f]/g," ") +
+    (fraction ? (1.1).toLocaleString(lang)[1] + fraction : "")
+  );
+}

@@ -11,7 +11,7 @@ const funds = {},
   permissions = {},
   pools = {};
 for (const a of assets) {
-  funds[a] = parseUnits(a === "WBTC" ? "0.15" : "2500", decimals(a));
+  funds[a] = location.search === "?start=empty" ? 0n : parseUnits(a === "WBTC" ? "0.15" : "2500", decimals(a));
   for (const b of assets) {
     const id = poolFor(a, b);
     if (!id || pools[id]) continue;

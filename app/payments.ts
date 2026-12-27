@@ -1,3 +1,4 @@
+import { recordAmount } from "./locales";
 import {asset,rawAmount,tokenTransfer,type Asset,type Stable} from "./requestAssets";
 import { getAddress, parseEther, formatEther, ZeroAddress } from "ethers";
 export const chain = "0x4c18",
@@ -336,7 +337,7 @@ export function download(file: string, text: string, type = "text/plain") {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
-export function receipt(t: Tx, tr: (s: string) => string) {
+export function receipt(t: Tx, tr: (s: string) => string, lang = "en") {
   if (t.market || tr("From") !== "From")
     return [
       t.market
@@ -354,17 +355,17 @@ export function receipt(t: Tx, tr: (s: string) => string) {
       t.market
         ? tr(t.market.actual ? "Settled amounts" : "Quoted amounts") +
           " · " +
-          t.amount +
+          recordAmount(t.amount,lang) +
           " " +
           t.market.first +
           (t.market.kind === "Swap" ? " → " : " + ") +
-          t.market.quote +
+          recordAmount(t.market.quote,lang) +
           " " +
           t.market.second
-        : tr("Amount") + ": " + t.amount + " "+(t.token??"tQMS"),
+        : tr("Amount") + ": " + recordAmount(t.amount,lang) + " "+(t.token??"tQMS"),
       tr("From") + ": " + t.from,
       tr("To") + ": " + t.to,
-      tr("Network fee") + ": " + (t.fee || tr("Unknown")) + " tQMS",
+      tr("Network fee") + ": " + ((t.fee && recordAmount(t.fee,lang)) || tr("Unknown")) + " tQMS",
       tr(demo ? "Simulation ID" : "Transaction hash") + ": " + t.hash,
       demo
         ? tr("This record is not proof of payment.")
@@ -378,10 +379,10 @@ export function receipt(t: Tx, tr: (s: string) => string) {
     "QMS Testnet · Chain 19480 · No monetary value",
     t.status,
     new Date(t.time).toISOString(),
-    "Amount: " + t.amount + " "+(t.token??"tQMS"),
+    "Amount: " + recordAmount(t.amount,lang) + " "+(t.token??"tQMS"),
     "From: " + t.from,
     "To: " + t.to,
-    "Network fee: " + (t.fee || "Unknown") + " tQMS",
+    "Network fee: " + ((t.fee && recordAmount(t.fee,lang)) || "Unknown") + " tQMS",
     (demo ? "Simulation ID: " : "Transaction hash: ") + t.hash,
     demo
       ? "This record exists only in the simulation."

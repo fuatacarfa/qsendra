@@ -11,7 +11,7 @@ export function feedback(e: any, fallback = "Please try again.") {
   if (/insufficient_liquidity/i.test(reason)) return "Not enough liquidity.";
   if (/insufficient_output|expired|slippage/i.test(reason))
     return "Quote changed. Review again.";
-  if (/failed to fetch|networkerror|QMS RPC unavailable/i.test(reason))
+  if (e?.name === "TimeoutError" || /failed to fetch|networkerror|QMS RPC unavailable/i.test(reason))
     return "QMS RPC unavailable";
   return e?.rpcFault ? "Please try again." : fallback;
 }

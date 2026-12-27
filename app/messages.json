@@ -1,4 +1,60 @@
 {
+  "Add 10 simulated tQMS": [
+    "10 demo tQMS ekle",
+    "Añadir 10 tQMS simulados",
+    "Adicionar 10 tQMS simulados",
+    "添加 10 个模拟 tQMS",
+    "Tambah 10 tQMS simulasi",
+    "Добавить 10 тестовых tQMS"
+  ],
+  "Try an empty wallet": [
+    "Boş cüzdanı dene",
+    "Probar una billetera vacía",
+    "Testar carteira vazia",
+    "体验空钱包",
+    "Coba dompet kosong",
+    "Попробовать пустой кошелёк"
+  ],
+  "Open funded demo": [
+    "Bakiyeli demoyu aç",
+    "Abrir demo con saldo",
+    "Abrir demo com saldo",
+    "打开有余额的演示",
+    "Buka demo dengan saldo",
+    "Открыть демо с балансом"
+  ],
+  "No contacts yet. Demo contacts last until reload.": [
+    "Henüz kişi yok. Demo kişileri sayfa yenilendiğinde silinir.",
+    "Aún no hay contactos. Se borran al recargar la demo.",
+    "Nenhum contato ainda. Os contatos são apagados ao recarregar a demo.",
+    "暂无联系人。刷新后会清空演示联系人。",
+    "Belum ada kontak. Kontak demo terhapus saat halaman dimuat ulang.",
+    "Контактов пока нет. При перезагрузке демо контакты удаляются."
+  ],
+  "WalletConnect is unavailable. Use Qsendra Wallet or a browser wallet on QMS Testnet.": [
+    "WalletConnect şu anda kullanılamıyor. QMS Testnet için Qsendra Wallet veya tarayıcı cüzdanı kullanabilirsin.",
+    "WalletConnect no está disponible. Usa Qsendra Wallet o una billetera del navegador en QMS Testnet.",
+    "WalletConnect indisponível. Use Qsendra Wallet ou uma carteira do navegador na QMS Testnet.",
+    "WalletConnect 暂不可用。请在 QMS Testnet 上使用 Qsendra Wallet 或浏览器钱包。",
+    "WalletConnect tidak tersedia. Gunakan Qsendra Wallet atau dompet browser di QMS Testnet.",
+    "WalletConnect недоступен. В сети QMS Testnet используйте Qsendra Wallet или браузерный кошелёк."
+  ],
+  "Enter an amount greater than zero.": [
+    "Sıfırdan büyük bir tutar gir.",
+    "Introduce un importe mayor que cero.",
+    "Digite um valor maior que zero.",
+    "请输入大于零的金额。",
+    "Masukkan jumlah lebih dari nol.",
+    "Введите сумму больше нуля."
+  ],
+  "Invalid network response. Please try again.": [
+    "Ağdan geçersiz yanıt geldi. Tekrar dene.",
+    "Respuesta de red no válida. Vuelve a intentarlo.",
+    "Resposta de rede inválida. Tente novamente.",
+    "网络响应无效，请重试。",
+    "Respons jaringan tidak valid. Coba lagi.",
+    "Некорректный ответ сети. Повторите попытку."
+  ],
   "Remaining": [
     "Kalan",
     "Restante",
