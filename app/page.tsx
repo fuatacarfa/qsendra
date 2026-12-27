@@ -1,6 +1,6 @@
 "use client";
 import {localNumbers} from "./locales";
-import {currentView,isMarket,navigate,primary as mainTabs,type View} from "./routes"
+import {currentView,isMarket,navigate,paths,primary as mainTabs,type View} from "./routes"
 import {House,ArrowLeftRight,ContactRound,ChartPie,FileText} from "lucide-react"
 import Notices from "./Notices";
 import Allowances from "./Allowances";
@@ -315,6 +315,22 @@ function Dashboard({
       chooseContact(false)
       window.scrollTo({top:0,behavior:"instant"})
     }
+  }
+  function pageLink(next: View) {
+    const path = paths[next];
+    const href = demo
+      ? (location.protocol === "file:" ? location.href.split(/[?#]/)[0] : "/demo") +
+        (path === "/" ? "" : "#" + path.slice(1))
+      : localPath(path);
+    return {
+      href,
+      onClick(e: React.MouseEvent<HTMLAnchorElement>) {
+        if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (msg === "Simulation complete" || msg === "Confirmed") say("");
+        go(next);
+      },
+    };
   }
   function go(next:View){
     navigate(next,demo)
@@ -1415,28 +1431,24 @@ function Dashboard({
         />
       )}
       <header className="appHeader">
-        <button
+        <a
           className="logo"
           aria-label="Qsendra"
-          onClick={() => go("Overview")}
+          {...pageLink("Overview")}
         >
           <Wordmark />
-        </button>
+        </a>
         {account && (
           <nav aria-label={tr("Main navigation")}>
             {mainTabs.map((n,i) => (
-              <button
+              <a
                 data-page={n} aria-current={page===n?"page":undefined}
                 className={page === n ? "active" : ""}
                 key={n}
-                onClick={() => {
-                  if (msg === "Simulation complete" || msg === "Confirmed")
-                    say("");
-                  go(n);
-                }}
+                {...pageLink(n)}
               >
                 {[<House key="h"/>,<ArrowLeftRight key="a"/>,<ContactRound key="c"/>,<ChartPie key="p"/>][i]}<span>{tr(n)}</span>
-              </button>
+              </a>
             ))}
           </nav>
         )}

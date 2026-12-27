@@ -31,7 +31,7 @@ const { chromium } = require("playwright"),
     await p.waitForSelector("dialog[open]", { state: "hidden" });
     await p.evaluate(() => document.fonts.ready);
     await shot("Overview");
-    await click("nav button:nth-child(2)");
+    await click("header nav a:nth-child(2)");
     await shot("Activity");
     await click("button.row");
     await p.waitForTimeout(450);
@@ -42,10 +42,10 @@ const { chromium } = require("playwright"),
     ]);
     await click("[title=Close]");
     await p.waitForSelector("dialog[open]", { state: "hidden" });
-    await p.fill(".filters input", "3a7e");
+    await p.fill(".activityFilters input[aria-label]", "3a7e");
     assert.equal(await p.locator("button.row").count(), 1);
     await Promise.all([p.waitForEvent("download"), click("button.outline")]);
-    await click("nav button:nth-child(3)");
+    await click("header nav a:nth-child(3)");
     await click("button.outline");
     await p.locator("dialog[open] input").first().fill("Ada");
     await p
@@ -82,7 +82,7 @@ const { chromium } = require("playwright"),
     await click(".grid .tabs button:nth-child(2)");
     await check();
     await p.waitForSelector(".qr");
-    await click("nav button:nth-child(2)");
+    await click("header nav a:nth-child(2)");
     await check();
     await shot("PhoneActivity");
     console.log("demo checks passed");

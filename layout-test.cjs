@@ -90,7 +90,7 @@ const { chromium } = require("playwright"),
         await p.keyboard.press("Escape");
       }
       for (const i of [1, 2, 0]) {
-        await p.locator("header nav button").nth(i).click();
+        await p.locator("header nav a[data-page]").nth(i).click();
         if (i) await scan(lang + " nav" + i);
       }
       console.log(lang, issues.length);

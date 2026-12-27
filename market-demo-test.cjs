@@ -63,7 +63,7 @@ const { chromium } = require("playwright"),
     await p.keyboard.press("Escape");
     await p.waitForSelector(".row .marketAmounts");
     assert.equal(await p.locator(".row .marketAmounts").count(), 2);
-    await p.locator("header nav button").nth(1).click();
+    await p.locator("header nav a[data-page]").nth(1).click();
     await p.waitForFunction(
       () =>
         document.querySelectorAll(".row:has(.marketAmounts) .Confirmed")
@@ -84,7 +84,7 @@ const { chromium } = require("playwright"),
       await p.waitForTimeout(600);
       await p.screenshot({ path: "docs/activity.png", fullPage: true });
     }
-    await click("header nav button");
+    await click("header nav a[data-page]");
     await click('[data-page="Portfolio"]');
     const button = p.locator(".removeLP");
     await p.click(".lpHistory summary");

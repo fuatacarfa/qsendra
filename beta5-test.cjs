@@ -91,6 +91,23 @@ assert.match(base, /^http:\/\/(localhost|127\.0\.0\.1):\d+$/);
         await p.waitForSelector(".invoicePage details[open]");
       else await active(n);
     }
+    await p.goto(base + "/tr/activity");
+    await active("Activity");
+    assert.deepEqual(
+      await p
+        .locator("header nav a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      ["/tr", "/tr/activity", "/tr/contacts", "/tr/portfolio"],
+    );
+    const [nextTab] = await Promise.all([
+      p.context().waitForEvent("page", { timeout: 10000 }),
+      p.click("a[data-page=Contacts]", { modifiers: ["Control"] }),
+    ]);
+    await nextTab.waitForURL(base + "/tr/contacts", { timeout: 10000 });
+    assert.equal(p.url(), base + "/tr/activity");
+    await nextTab.close();
+    await p.goto(base + "/");
+    await active("Overview");
     await click("Activity");
     await click("Contacts");
     await p.goBack();
