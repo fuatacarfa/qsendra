@@ -229,14 +229,14 @@ export default function Queue({
             if (e.key === "Escape") e.currentTarget.open = false;
           }}
         >
-          <summary>
+          <summary title={tr(status)} aria-label={"QMS Testnet · "+tr(status)}>
             {!account && (
               <span className="modeTabs">
                 <strong>QMS Testnet</strong>
               </span>
             )}
             <i />
-            {tr(status)}
+            <span className="networkLabel">{tr(status)}</span>
             <ChevronDown size={14} />
           </summary>
           <div className="networkInfo">
@@ -255,7 +255,7 @@ export default function Queue({
         </details>
         {account && (
           <button
-            className="queueToggle"
+            className="queueToggle" aria-label={tr("Pending")+" ("+pending.length+")"} title={tr("Pending")}
             aria-haspopup="dialog"
             onClick={() => {
               recheck();now(Date.now());
@@ -264,7 +264,7 @@ export default function Queue({
             }}
           >
             <Clock3 size={16} />
-            {tr("Pending")}{" "}
+            <span className="pendingLabel">{tr("Pending")}</span>
             <b data-count={pending.length}>({pending.length})</b>
           </button>
         )}

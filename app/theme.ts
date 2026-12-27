@@ -2,7 +2,7 @@
 export const themeInit = `try{document.documentElement.dataset.theme=localStorage.getItem("qs-theme")==="true"?"dark":"light"}catch{}`;
 
 // A slow first download can leave server-rendered buttons visible before React starts.
-export const walletEntryInit = `if(location.pathname==="/"){
+export const walletEntryInit = `if(["/","/activity","/portfolio","/contacts","/swap","/liquidity","/invoices"].includes(location.pathname)){
   try{
     if(sessionStorage.getItem("qs-active")||localStorage.getItem("qsendra-testnet-v1")){
       document.documentElement.dataset.restoring="true";

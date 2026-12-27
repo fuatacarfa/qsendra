@@ -1,4 +1,4 @@
-# Qsendra · 2.0 Beta 4
+# Qsendra · 2.0 Beta 5
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -9,6 +9,18 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
 ![Qsendra home](docs/home.webp)
+
+## Beta 5 · Wallet navigation
+
+Open [Activity](https://qsendra.vercel.app/activity), [Contacts](https://qsendra.vercel.app/contacts), [Portfolio](https://qsendra.vercel.app/portfolio), [Invoices](https://qsendra.vercel.app/invoices), [Swap](https://qsendra.vercel.app/swap) or [Liquidity](https://qsendra.vercel.app/liquidity) directly. Connect a wallet to view the selected section. Links carry no wallet address or transaction details. Back, forward and reload preserve the selected view. The offline demo uses equivalent fragments such as [demo portfolio](https://qsendra.vercel.app/demo#portfolio).
+
+![Desktop navigation in dark mode](docs/b5-desktop.webp)
+
+| Mobile overview | Invoice workspace |
+| --- | --- |
+| <img src="docs/b5-mobile.webp" width="240" alt="Mobile wallet with bottom navigation"> | ![Demo invoices](docs/b5-invoices.webp) |
+
+Run `APP_URL=http://127.0.0.1:3120 node beta5-test.cjs` against a local build to check direct links, refresh and history using a simulated wallet.
 
 ## Beta 4 · Payments and swap previews
 

@@ -1,3 +1,4 @@
+import {isMarket,type View} from "./routes"
 import { checkIntent } from "./localWallet";
 import ReviewCard from "./ReviewCard";
 import { useBackdrop } from "./useBackdrop";
@@ -49,6 +50,7 @@ export function TokenIcon({ symbol }: { symbol: string }) {
   );
 }
 export default function Markets({
+  route,changeRoute,exitRoute,
   networkWarning,
   account,
   connect,
@@ -61,6 +63,7 @@ export default function Markets({
   stop,
   refresh,
 }: {
+  route:View; changeRoute:(v:View,replace:boolean)=>void;exitRoute:()=>void;
   networkWarning: string;
   account: string;
   connect: () => void;
@@ -635,6 +638,13 @@ export default function Markets({
     setPool(v);
     reset(pair);
   }
+  useEffect(()=>{
+    if(isMarket(route)){
+      if(!ref.current?.open)open(route==="Liquidity")
+    }else if(ref.current?.open&&!busy&&!waitingForPermission){
+      ref.current.close()
+    }
+  },[route])
   function open(v: boolean) {
     if (!busy && !pending && !(approved && v === pool)) tab(v);
     display(true);
@@ -642,10 +652,10 @@ export default function Markets({
   }
   return (
     <div className="markets" data-guest={(!account && !demo) || undefined}>
-      <button onClick={() => open(false)}>
+      <button onClick={() => changeRoute("Swap",false)}>
         <ArrowDownUp /> {tr("Swap")}
       </button>
-      <button onClick={() => open(true)}>
+      <button onClick={() => changeRoute("Liquidity",false)}>
         <Layers /> {tr("Liquidity")}
       </button>
       <dialog
@@ -653,6 +663,7 @@ export default function Markets({
         data-review={!!quote || undefined}
         data-liquidity={pool || undefined}
         onClose={() => {
+          exitRoute()
           continuation.current = null;
           nextSignature.current = undefined;
           pick(-1);
@@ -777,13 +788,13 @@ export default function Markets({
             <div className="tabs">
               <button
                 className={!pool ? "active" : ""}
-                onClick={() => tab(false)}
+                onClick={() => {tab(false);changeRoute("Swap",true)}}
               >
                 {tr("Swap")}
               </button>
               <button
                 className={pool ? "active" : ""}
-                onClick={() => tab(true)}
+                onClick={() => {tab(true);changeRoute("Liquidity",true)}}
               >
                 {tr("Liquidity")}
               </button>

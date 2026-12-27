@@ -3683,3 +3683,116 @@ html[data-theme=dark] .app .inputIssue:not(:empty){color:#ff9b9b}
 .app .liveQuote{padding:12px 14px;margin:12px 0;border-radius:14px;background:#608aff10;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
 .app .desk section>.line>button{min-width:44px;min-height:44px;display:grid;place-items:center}
 .app .desk :is(small,.coinBox label,.coinBox button){font-size:max(12px,.8rem)}
+
+/* Beta 5: one persistent wallet shell, with a thumb-accessible mobile dock. */
+.app .wrap>header.appHeader{height:auto;min-height:78px;padding:10px 0;align-items:center;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"brand tools account";gap:10px}
+.app .signedIn>header.appHeader{grid-template-columns:auto 1fr auto auto auto;grid-template-areas:"brand tabs trades tools account";gap:clamp(8px,1.1vw,18px)}
+.appHeader>.logo{grid-area:brand}
+.signedIn .appHeader>.logo{font-size:23px}
+.appHeader>.flex{grid-area:account;gap:12px}
+.appHeader>.queueBar{grid-area:tools;margin:0;gap:4px;background:none;flex-wrap:nowrap;align-items:center}
+.appHeader>.queueBar :is(.noticeBell,.statusDock){border:0;background:none;padding:0}
+.appHeader .simulationBadge a{font-size:12px;gap:6px;color:var(--soft);font-weight:700}
+.signedIn .appHeader .queueBar .queueInner .statusDock :is(summary,.queueToggle){height:44px;min-width:36px;padding:0 8px;background:none;color:var(--ink)}
+.signedIn .appHeader :is(.networkLabel,.pendingLabel,.queueToggle b[data-count="0"]){display:none}
+.appHeader .networkInfo{right:0;z-index:45}
+.appHeader>.modeBar:has(.markets){grid-area:trades;padding:0;min-height:0;margin:0;border:none;width:auto}
+.app .appHeader .modeBar .markets{width:auto;display:flex;gap:0;background:none;padding:0;border:0}
+.app .appHeader .modeBar .markets>button{background:none;color:var(--ink);box-shadow:none;min-height:44px;padding:8px 9px;font-size:13px;gap:6px}
+.app .appHeader .modeBar .markets>button:hover,.appHeader nav button:hover{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.appHeader nav{grid-area:tabs;justify-content:center;gap:2px;width:auto;min-width:0}
+.appHeader nav button{font-size:14px;border-radius:12px;padding:11px 12px;color:var(--soft);min-height:44px;line-height:1.3}
+.appHeader nav button.active{color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.appHeader nav button.active:after{display:none}
+.appHeader nav button svg{display:none}
+.app .signedIn>main{padding-top:32px}
+.app .signedIn .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:16px}
+.app .signedIn .actions button{font-size:14px;line-height:1.3;min-height:44px;width:100%;padding:6px;overflow-wrap:anywhere}
+.app .signedIn .actions button svg{color:var(--blue);flex:none}
+.invoicePage{width:min(100%,660px);margin:auto}
+.invoicePage>.line{margin-bottom:22px;flex-wrap:wrap}
+.invoicePage .request{width:100%}
+@media(max-width:1340px){
+ .app .signedIn>header.appHeader{grid-template-columns:auto 1fr auto auto;grid-template-areas:"brand . tools account" "tabs tabs trades trades";gap:4px 12px}
+ .appHeader nav{justify-content:flex-start}
+ .app .appHeader>.modeBar:has(.markets){justify-self:end}
+}
+@media(max-width:960px){
+ .app .signedIn>header.appHeader{grid-template-areas:"brand account" "trades tools";grid-template-columns:1fr auto;gap:3px;padding:7px 0}
+ .app .appHeader>.modeBar:has(.markets){justify-self:start}
+ .app .signedIn>.appHeader>.flex{justify-self:end}
+ .app .signedIn>header.appHeader>nav{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);gap:2px;background:var(--bg);height:auto;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px #0a1b3c0a}
+ .appHeader nav button{flex-direction:column;gap:4px;min-height:54px;padding:6px 1px;font-size:12px;letter-spacing:-.2px;overflow-wrap:anywhere}
+ .appHeader nav button svg{display:block;width:20px;height:20px}
+ .app .signedIn{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .app .signedIn :is(.toast,.receiptNotice,.txMini){bottom:calc(86px + env(safe-area-inset-bottom))}
+ .app .signedIn .actions button{flex-direction:column;gap:5px;font-size:12px}
+ .app .signedIn>main{padding-top:16px}
+ .appHeader .networkInfo{right:-42px}
+ .app .signedIn .appHeader .modeBar .markets>button{padding-inline:6px}
+ .app .signedIn .appHeader .queueBar{justify-self:end}
+ .app .signedIn .appHeader .queueBar .statusDock{flex-wrap:nowrap}
+}
+@media(max-width:780px){
+ .app .signedIn .grid>section:first-child{min-height:0}
+ .app .signedIn .grid .card{height:auto;min-height:176px;aspect-ratio:auto;padding:18px 6%;gap:7px}
+ .app .signedIn .grid .card .money{font-size:clamp(21px,9cqi,36px)}
+ .app .signedIn .actions{margin-top:10px}
+ .app .signedIn .transfer{margin-top:14px}
+ .app .guestHome>header.appHeader{grid-template-columns:auto 1fr;grid-template-areas:"brand account" "tools tools";gap:3px;padding:6px 0}
+ .app .guestHome .appHeader>.flex{justify-self:end}
+ .app .guestHome .queueBar{justify-self:end}
+ .guestHome .appHeader .networkInfo{right:0}
+ .app .signedIn .appHeader .modeBar .markets>button{font-size:12px;padding-inline:5px}
+}
+@media(max-width:510px){
+ .app .signedIn>header.appHeader{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand account" "trades trades"}
+ .app .signedIn .appHeader>.queueBar{grid-area:trades;justify-self:end}
+ .app .signedIn .appHeader>.modeBar:has(.markets){max-width:calc(100% - 148px)}
+ .app .signedIn .appHeader .modeBar .markets{min-width:0}
+ .app .signedIn .appHeader .modeBar .markets>button{min-width:0;overflow-wrap:anywhere;line-height:1.25;gap:4px}
+ .app .signedIn .appHeader>.logo{font-size:19px}
+ .app .signedIn .appHeader .flex{gap:8px}
+ .appHeader .simulationBadge a{font-size:11px}
+}
+@media(max-width:410px){
+ .app .signedIn .appHeader .modeBar .markets>button svg{display:none}
+ .app .signedIn .appHeader .queueBar .queueInner .statusDock :is(summary,.queueToggle){padding:0 4px;min-width:32px}
+ .app .signedIn .appHeader .queueBar .noticeBell{min-width:36px}
+ .app .signedIn .appHeader>.modeBar:has(.markets){max-width:calc(100% - 133px)}
+ .app .signedIn .appHeader>.logo{font-size:16px}
+}
+.app .appHeader .modeBar .markets>button{flex:0 1 auto;white-space:nowrap;overflow-wrap:normal}
+.app .appHeader .simulationBadge{padding:0;border:0;background:none}
+.app .appHeader .simulationBadge a{border:0;min-height:44px;padding-inline:3px}
+.app .appHeader .modeBar .markets{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:13px}
+.app .appHeader nav button:focus-visible,.app .appHeader .markets>button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+@media(max-width:960px){
+ .signedIn :is(input,button,summary,select,a){scroll-margin-bottom:96px}
+ .app .signedIn .appHeader .modeBar .markets>button{font-size:13px;padding:7px 10px}
+ .app .signedIn .appHeader>.modeBar:has(.markets){max-width:none}
+}
+@media(max-width:510px){
+ .app .signedIn .appHeader .modeBar .markets>button{font-size:12px;gap:5px;padding:6px 8px}
+ .app .signedIn .appHeader .modeBar .markets>button svg{display:block;width:15px;height:15px}
+ .app .signedIn .appHeader .modeBar .markets>button{white-space:nowrap;overflow-wrap:normal}
+ .app .signedIn .appHeader .flex{gap:6px}
+ .app .signedIn .sendFunds small{flex:1;min-width:0}
+}
+@media(max-width:440px){
+ .app .signedIn .appHeader .modeBar .markets>button svg{display:none}
+ .app .signedIn .appHeader .modeBar .markets>button{padding-inline:5px}
+}
+@media(max-width:370px){
+ .app .signedIn .appHeader>.logo{font-size:14px}
+ .app .signedIn .appHeader .queueBar{gap:0}
+ .app .signedIn .appHeader .modeBar .markets>button{padding-inline:4px;letter-spacing:-.3px}
+ .app .signedIn .appHeader .simulationBadge a{gap:3px}
+ .app .signedIn .appHeader .queueBar .networkState summary svg{display:none}
+}
+@media(min-width:961px){
+ .app .invoicePage{width:min(100%,1040px)}
+ .app .invoicePage .request{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:42px}
+ .invoicePage .request>*{grid-column:1}
+ .invoicePage .request>.billTools{grid-column:2;grid-row:1/span 8;margin:0}
+}

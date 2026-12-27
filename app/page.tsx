@@ -1,4 +1,6 @@
 "use client";
+import {currentView,isMarket,navigate,primary as mainTabs,type View} from "./routes"
+import {House,ArrowLeftRight,ContactRound,ChartPie,FileText} from "lucide-react"
 import Notices from "./Notices";
 import Allowances from "./Allowances";
 import { decide } from "./decision";
@@ -302,29 +304,37 @@ function Dashboard({
     [choosing, chooseContact] = useState(false),
     [receive, setReceive] = useState(false),
     [fee, setFee] = useState("");
-  const viewKey = (demo ? "qs-demo-tab:" : "qs-tab:") + account;
-  function go(next: string) {
-    setPage(next);
-    if (account)
-      try {
-        sessionStorage.setItem(viewKey, next);
-      } catch {}
+  const [route,setRoute]=useState<View>("Overview")
+  function applyRoute(next:View){
+    setRoute(next)
+    const parent=history.state?.qsParent
+    const target=isMarket(next)?(mainTabs.includes(parent)||parent==="Invoices"?parent:"Overview"):next
+    setPage(target)
+    if(!isMarket(next)){
+      chooseContact(false)
+      window.scrollTo({top:0,behavior:"instant"})
+    }
   }
-  useLayoutEffect(() => {
-    if (!account) return;
-    try {
-      const last = sessionStorage.getItem(viewKey);
-      if (
-        last &&
-        ["Overview", "Activity", "Portfolio", "Contacts"].includes(last) &&
-        !location.search &&
-        performance
-          .getEntriesByType("navigation")
-          .some((e) => (e as PerformanceNavigationTiming).type === "reload")
-      )
-        setPage(last);
-    } catch {}
-  }, [account]);
+  function go(next:View){
+    navigate(next,demo)
+    applyRoute(next)
+    if(next==="Overview")setReceive(false)
+  }
+  useLayoutEffect(()=>{
+    if(!account)return
+    function restore(){
+      applyRoute(currentView(demo))
+    }
+    restore()
+    window.addEventListener("popstate",restore)
+    return ()=>window.removeEventListener("popstate",restore)
+  },[account])
+  useEffect(()=>{
+    if(page==="Invoices"){
+      const tools=document.querySelector<HTMLDetailsElement>(".invoicePage .billTools")
+      if(tools)tools.open=true
+    }
+  },[page])
   const [receiptHash, offerReceipt] = useState("");
   const [tracking, follow] = useState("");
   const currentProgress = useRef("");
@@ -497,7 +507,7 @@ function Dashboard({
     }
   }
   useEffect(() => {
-    url(location.origin + location.pathname);
+    url(location.origin + "/");
     if (location.search) {
       const href = demo
         ? location.origin + location.pathname + location.search
@@ -778,10 +788,10 @@ function Dashboard({
   }
   function tab(v: boolean) {
     chooseContact(false);
-    setReceive(v);setSendAsset("tQMS");
+    setSendAsset("tQMS");
     setAmount("");
     setFee("");
-    go("Overview");
+    go("Overview");setReceive(v);
   }
   function open(t: Tx) {
     if (!demo) {
@@ -1349,8 +1359,8 @@ function Dashboard({
   }
   useEffect(() => {
     document.title =
-      tr(page) + " · Qsendra · " + (demo ? tr("Simulation") : "QMS Testnet");
-  }, [page, lang]);
+      tr(route) + " · Qsendra · " + (demo ? tr("Simulation") : "QMS Testnet");
+  }, [route, lang]);
   const message = msg &&
     !tracking &&
     !(readyReceipt && (msg === "Confirmed" || msg === "Pending")) && (
@@ -1381,7 +1391,7 @@ function Dashboard({
       </div>
     );
   return (
-    <div className={account ? "wrap" : "wrap guestHome"}>
+    <div className={account ? "wrap signedIn" : "wrap guestHome"}>
       {tracking && (
         <MarketProgress
           key={tracking}
@@ -1403,53 +1413,7 @@ function Dashboard({
           }}
         />
       )}
-      {account && (
-        <div className="modeBar">
-          <div
-            className="modeTabs"
-            role="group"
-            aria-label={tr("Payment mode")}
-          >
-            {demo ? (
-              <a
-                className="switchWallet"
-                href={
-                  location.protocol === "file:"
-                    ? "https://qsendra.vercel.app/"
-                    : "/"
-                }
-              >
-                <QmsMark /> QMS Testnet
-              </a>
-            ) : (
-              <strong aria-current="page">
-                <QmsMark /> QMS Testnet
-              </strong>
-            )}
-            {demo && <strong aria-current="page">{tr("Simulation")}</strong>}
-          </div>
-          <Markets
-            networkWarning={networkWarning}
-            rows={local}
-            retryTrade={retryTrade}
-            hidden={hidden}
-            record={record}
-            connecting={!!modal}
-            account={account}
-            blocked={blocked || busy}
-            stop={() => blockWallet(true)}
-            refresh={(completed, hash) => {
-              if (!completed) {
-                requestedHash.current = hash;
-                refresh((x) => x + 1);
-              }
-              if (completed) done(hash);
-            }}
-            connect={() => show("Connect wallet")}
-          />
-        </div>
-      )}
-      <header>
+      <header className="appHeader">
         <button
           className="logo"
           aria-label="Qsendra"
@@ -1458,8 +1422,8 @@ function Dashboard({
           <Wordmark />
         </button>
         {account && (
-          <nav>
-            {["Overview", "Activity", "Contacts", "Portfolio"].map((n) => (
+          <nav aria-label={tr("Main navigation")}>
+            {mainTabs.map((n,i) => (
               <button
                 data-page={n} aria-current={page===n?"page":undefined}
                 className={page === n ? "active" : ""}
@@ -1470,7 +1434,7 @@ function Dashboard({
                   go(n);
                 }}
               >
-                {tr(n)}
+                {[<House key="h"/>,<ArrowLeftRight key="a"/>,<ContactRound key="c"/>,<ChartPie key="p"/>][i]}<span>{tr(n)}</span>
               </button>
             ))}
           </nav>
@@ -1500,7 +1464,39 @@ function Dashboard({
             )}
           </button>
         </div>
-      </header>
+      {account && (
+        <div className="modeBar">
+          <Markets
+            route={route}
+            changeRoute={(next,replace)=>{
+              navigate(next,demo,replace)
+              setRoute(next)
+            }}
+            exitRoute={()=>{
+              if(!isMarket(currentView(demo)))return
+              if(history.state?.qsParent)history.back()
+              else {navigate("Overview",demo,true);applyRoute("Overview")}
+            }}
+            networkWarning={networkWarning}
+            rows={local}
+            retryTrade={retryTrade}
+            hidden={hidden}
+            record={record}
+            connecting={!!modal}
+            account={account}
+            blocked={blocked || busy}
+            stop={() => blockWallet(true)}
+            refresh={(completed, hash) => {
+              if (!completed) {
+                requestedHash.current = hash;
+                refresh((x) => x + 1);
+              }
+              if (completed) done(hash);
+            }}
+            connect={() => show("Connect wallet")}
+          />
+        </div>
+      )}
       <div className="queueBar">
         {account && (
           <Notices
@@ -1512,8 +1508,8 @@ function Dashboard({
           />
         )}
         {demo && (
-          <div className="statusDock">
-            <strong>{tr("Simulation")}</strong>
+          <div className="modeTabs simulationBadge">
+            <a className="switchWallet" href={sitePath("/")} aria-label="QMS Testnet" title="QMS Testnet"><QmsMark/>{tr("Simulation")}</a>
           </div>
         )}
         {!demo && (
@@ -1551,6 +1547,7 @@ function Dashboard({
           />
         )}
       </div>
+      </header>
       {incoming && (incoming.token??"tQMS")===sendAsset && incoming.to === to && incoming.amount === amount && (
         <article className="incoming">
           <button aria-label={tr("Close")} onClick={() => showLink(undefined)}>
@@ -1658,6 +1655,7 @@ function Dashboard({
                   <button onClick={()=>copy(account)}>{tr("Copy address")}</button>
                 </div>}
                 <div className="actions">
+                  <button onClick={()=>go("Invoices")}><FileText/>{tr("Invoices")}</button>
                   <button
                     onClick={() => {
                       setReceiveAmount("");
@@ -1937,6 +1935,10 @@ function Dashboard({
             )}
           </div>
         )}
+        {account && page==="Invoices" && <section className="invoicePage">
+          <div className="line"><h1>{tr("Invoices")}</h1><button className="blue" onClick={()=>go("Overview")}>{tr("Overview")} →</button></div>
+          {requestPanel}
+        </section>}
         {account && page === "Portfolio" && (
           <Portfolio
             networkWarning={networkWarning}

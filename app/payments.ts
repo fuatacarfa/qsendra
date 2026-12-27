@@ -47,7 +47,7 @@ export function payment(s:string):{to:string;amount:string;token?:Asset} {
   if (s.startsWith("0x")) return { to: address(s), amount: "" };
   if (
     s.length > 2048 ||
-    !s.startsWith(location.origin + location.pathname + "?") ||
+    !s.startsWith(location.origin + "/?") ||
     /[\s#]/.test(s)
   )
     throw Error("Invalid payment link.");
@@ -62,7 +62,7 @@ export function payment(s:string):{to:string;amount:string;token?:Asset} {
     q.get("amount") === ""
   )
     throw Error("Invalid payment link.");
-  if (u.origin !== location.origin || u.pathname !== location.pathname)
+  if (u.origin !== location.origin || u.pathname !== "/")
     throw Error("Use a Qsendra request or a wallet address.");
   const amount = u.searchParams.get("amount") || "";
   const token=asset(q.get("token")??"tQMS");

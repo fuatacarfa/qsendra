@@ -1,3 +1,5 @@
+import Home from "../page";
+import {viewFor} from "../routes";
 import GuideView from "../GuideView";
 
 import { notFound } from "next/navigation";
@@ -141,6 +143,7 @@ export default async function Guide({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
+  if(viewFor("/"+section)!=="Overview")return <Home/>;
   if (!Object.hasOwn(guides, section)) notFound();
   const guide = guides[section];
   const repo =
@@ -158,6 +161,7 @@ export default async function Guide({
 
 export async function generateMetadata({params}:{params:Promise<{section:string}>}){
  const {section}=await params
+ const view=viewFor("/"+section);if(view!=="Overview")return {title:view+" · Qsendra",robots:{index:false,follow:false}};
  if(!Object.hasOwn(guides,section))return {}
  const g=guides[section]
  const title=g.title+" · Qsendra",description=g.lead

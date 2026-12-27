@@ -3750,5 +3750,21 @@
     "流动性不足。",
     "Likuiditas tidak cukup.",
     "Недостаточно ликвидности."
+  ],
+  "Invoices": [
+    "Faturalar",
+    "Facturas",
+    "Faturas",
+    "发票",
+    "Faktur",
+    "Счета"
+  ],
+  "Main navigation": [
+    "Ana menü",
+    "Navegación principal",
+    "Navegação principal",
+    "主导航",
+    "Navigasi utama",
+    "Главное меню"
   ]
 }
