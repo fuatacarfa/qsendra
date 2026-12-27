@@ -1,4 +1,4 @@
-# Qsendra · 2.0 Beta 3
+# Qsendra · 2.0 Beta 4
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
@@ -9,6 +9,16 @@ Qsendra is an independent payments app for QMS Testnet (chain 19480). Request tQ
 > Use test assets only. Cancel any wallet security warning. See [security history and limitations](SECURITY.md). No independent audit or verified public transaction is claimed here.
 
 ![Qsendra home](docs/home.webp)
+
+## Beta 4 · Payments and swap previews
+
+The send form checks available funds before estimating gas. A zero native balance reveals the testnet faucet. Enter a recipient to calculate the network fee and use MAX. The estimate can change before signing. Swap previews show the rate, price impact and minimum output before review.
+
+| Send in the demo | Swap in the demo |
+| --- | --- |
+| ![Transfer with fee and estimated total](docs/b4-send.webp) | ![Swap preview with minimum output](docs/b4-quote.webp) |
+
+Run `APP_URL=http://127.0.0.1:3120 node beta4-test.cjs` against a local build for the seven-language zero-balance and fee checks. The browser test uses a simulated provider.
 
 ## Wallet updates
 

@@ -143,8 +143,22 @@
     "Gunakan maksimal 6 angka desimal.",
     "До 6 знаков после запятой."
   ],
-  "Export filtered invoices": ["Filtrelenen faturaları indir","Exportar facturas filtradas","Exportar faturas filtradas","导出筛选的发票","Ekspor faktur terfilter","Экспорт отфильтрованных счетов"],
-  "Unencrypted file. Includes descriptions and public addresses.": ["Dosya şifresizdir. Açıklamaları ve açık adresleri içerir.","Archivo sin cifrar. Incluye descripciones y direcciones públicas.","Arquivo sem criptografia. Inclui descrições e endereços públicos.","文件未加密，包含描述和公开地址。","File tidak dienkripsi. Berisi deskripsi dan alamat publik.","Файл не зашифрован. Содержит описания и публичные адреса."],
+  "Export filtered invoices": [
+    "Filtrelenen faturaları indir",
+    "Exportar facturas filtradas",
+    "Exportar faturas filtradas",
+    "导出筛选的发票",
+    "Ekspor faktur terfilter",
+    "Экспорт отфильтрованных счетов"
+  ],
+  "Unencrypted file. Includes descriptions and public addresses.": [
+    "Dosya şifresizdir. Açıklamaları ve açık adresleri içerir.",
+    "Archivo sin cifrar. Incluye descripciones y direcciones públicas.",
+    "Arquivo sem criptografia. Inclui descrições e endereços públicos.",
+    "文件未加密，包含描述和公开地址。",
+    "File tidak dienkripsi. Berisi deskripsi dan alamat publik.",
+    "Файл не зашифрован. Содержит описания и публичные адреса."
+  ],
   "Archive unavailable. Saving paused to protect existing invoices.": [
     "Arşive erişilemiyor. Mevcut faturaları korumak için kayıt durduruldu.",
     "Archivo no disponible. Se pausó el guardado para proteger las facturas existentes.",
@@ -241,7 +255,14 @@
     "Hanya bagian aktif. Transfer langsung dapat memengaruhi estimasi.",
     "Только остаток позиции. Прямые переводы могут влиять на оценку."
   ],
-  "Average fee": ["Ortalama ücret","Comisión media","Taxa média","平均手续费","Biaya rata-rata","Средняя комиссия"],
+  "Average fee": [
+    "Ortalama ücret",
+    "Comisión media",
+    "Taxa média",
+    "平均手续费",
+    "Biaya rata-rata",
+    "Средняя комиссия"
+  ],
   "Active": [
     "Ağ aktif",
     "Red activa",
@@ -3649,5 +3670,85 @@
     "无法验证完整成本。",
     "Biaya lengkap tidak dapat diverifikasi.",
     "Не удалось проверить полную себестоимость."
+  ],
+  "QMS RPC unavailable": [
+    "QMS ağına ulaşılamıyor.",
+    "No se puede conectar a QMS.",
+    "Não foi possível conectar à QMS.",
+    "无法连接 QMS 网络。",
+    "Jaringan QMS tidak dapat dijangkau.",
+    "Сеть QMS недоступна."
+  ],
+  "Insufficient tQMS balance": [
+    "Yetersiz tQMS bakiyesi",
+    "Saldo de tQMS insuficiente",
+    "Saldo de tQMS insuficiente",
+    "tQMS 余额不足",
+    "Saldo tQMS tidak cukup",
+    "Недостаточно tQMS"
+  ],
+  "Get test tokens": [
+    "Test tokenı al",
+    "Obtener tokens de prueba",
+    "Obter tokens de teste",
+    "领取测试代币",
+    "Dapatkan token uji",
+    "Получить тестовые токены"
+  ],
+  "Enter a name.": [
+    "Ad girin.",
+    "Escribe un nombre.",
+    "Informe um nome.",
+    "请输入姓名。",
+    "Masukkan nama.",
+    "Введите имя."
+  ],
+  "No contacts yet. Contacts stay on this device.": [
+    "Henüz kişi yok. Kişiler yalnızca bu cihazda saklanır.",
+    "Sin contactos. Se guardan solo en este dispositivo.",
+    "Nenhum contato. Os contatos ficam neste dispositivo.",
+    "暂无联系人。联系人仅保存在此设备上。",
+    "Belum ada kontak. Kontak hanya disimpan di perangkat ini.",
+    "Контактов пока нет. Они хранятся только на этом устройстве."
+  ],
+  "No transactions yet. Send or receive your first payment.": [
+    "Henüz işlemin yok. İlk ödemeni gönder veya al.",
+    "Sin transacciones. Envía o recibe tu primer pago.",
+    "Sem transações. Envie ou receba seu primeiro pagamento.",
+    "暂无交易。发送或接收第一笔付款。",
+    "Belum ada transaksi. Kirim atau terima pembayaran pertama.",
+    "Транзакций пока нет. Отправьте или получите первый платёж."
+  ],
+  "Checking network…": [
+    "Ağ kontrol ediliyor…",
+    "Comprobando red…",
+    "Verificando rede…",
+    "正在检查网络…",
+    "Memeriksa jaringan…",
+    "Проверка сети…"
+  ],
+  "Page not found": [
+    "Sayfa bulunamadı",
+    "Página no encontrada",
+    "Página não encontrada",
+    "找不到页面",
+    "Halaman tidak ditemukan",
+    "Страница не найдена"
+  ],
+  "Home": [
+    "Ana sayfa",
+    "Inicio",
+    "Início",
+    "首页",
+    "Beranda",
+    "Главная"
+  ],
+  "Not enough liquidity.": [
+    "Yeterli likidite yok.",
+    "Liquidez insuficiente.",
+    "Liquidez insuficiente.",
+    "流动性不足。",
+    "Likuiditas tidak cukup.",
+    "Недостаточно ликвидности."
   ]
 }

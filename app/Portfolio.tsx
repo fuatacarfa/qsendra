@@ -1,3 +1,4 @@
+import {feedback} from "./feedback";
 import LpHistory from "./LpHistory";
 import Insights from "./Insights";
 import { dollars, spotPrices, estimateUSD } from "./valuation";
@@ -128,7 +129,7 @@ export default function Portfolio({
         ? pause
         : e.code === 4001
           ? "Cancelled"
-          : "Unable to refresh. Try again.",
+          : feedback(e,"Unable to refresh. Try again."),
     );
   }
   useEffect(() => {

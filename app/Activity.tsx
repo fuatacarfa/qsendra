@@ -424,7 +424,7 @@ export default function Activity({
       ))}
       {!list.length && (
         <p>
-          {notice === "Syncing…" ? tr(notice) : tr("No matching activity.")}
+          {notice === "Syncing…" ? tr(notice) : tr(items.length||status!=="All"||filter!=="All"||since||until||days||search?"No matching activity.":"No transactions yet. Send or receive your first payment.")}
         </p>
       )}
       <div className="line meta">

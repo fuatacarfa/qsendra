@@ -155,3 +155,11 @@ export default async function Guide({
     />
   );
 }
+
+export async function generateMetadata({params}:{params:Promise<{section:string}>}){
+ const {section}=await params
+ if(!Object.hasOwn(guides,section))return {}
+ const g=guides[section]
+ const title=g.title+" · Qsendra",description=g.lead
+ return {title,description,alternates:{canonical:"/"+section},openGraph:{title,description,images:["/social.png"]}}
+}

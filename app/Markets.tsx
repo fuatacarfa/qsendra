@@ -7,6 +7,8 @@ import { useState, useRef, useEffect } from "react";
 import { ArrowDownUp, ChevronDown, Minus, X } from "lucide-react";
 import { useLanguage } from "./Language";
 import QmsMark from "./QmsMark";
+import {feedback} from "./feedback";
+import {floorLimit,priceImpact} from "./qwap";
 import { formatUnits, parseUnits } from "ethers";
 import {
   walletFunds,
@@ -256,16 +258,26 @@ export default function Markets({
     };
   }, [active, account, pair, pool, missing, pending]);
   const amount = values[0];
+  const [estimated,setEstimated]=useState<{key:string;output:bigint}>()
+  const estimateKey=JSON.stringify([account,pair,amount,pool])
+  const [effect,setEffect]=useState<number|null>(null)
+  let insufficient=false
+  try{insufficient=!!funds&&!!amount&&parseUnits(amount,decimals(pair[0]))>funds.raw[0]}catch{insufficient=true}
+
   useEffect(() => {
     let live = true;
-    setEstimate("");
+    setEstimate("");setEffect(null);
     failed(false);
     if (!active || missing || busy || quote || pending || !/[1-9]/.test(amount))
       return;
     const timer = setTimeout(async () => {
       try {
         const result = await preview(account, pair, amount, pool);
-        if (live) setEstimate(result.formatted);
+        if (live){
+          setEstimated({key:estimateKey,output:result.output});setEstimate(result.formatted);
+          if(!pool){const value=wrapping?0:await priceImpact(result.symbols,result.input,result.output).catch(()=>null)
+          if(live)setEffect(value)}
+        }
       } catch {
         if (live) failed(true);
       }
@@ -329,7 +341,7 @@ export default function Markets({
   const impact = quote?.impact ?? 0;
   const unknownImpact = !pool && quote?.impact === null;
   const needsImpactConsent = unknownImpact || impact > 0.1;
-  const amounts = [amount, quote?.output ?? estimate];
+  const amounts = [amount, quote?.output ?? (estimated?.key===estimateKey?estimate:"")];
   const max = funds && !missing ? maximum(pair, funds, pool, ratio) : "";
   function clear() {
     setApproved(false);
@@ -337,7 +349,7 @@ export default function Markets({
     setPermissions([]);
     setRisk([]);
     acknowledge(false);
-    setEstimate("");
+    setEstimate("");setEffect(null);
     failed(false);
 
     setQuote(undefined);
@@ -603,7 +615,7 @@ export default function Markets({
           ? pause
           : +e.code === 4001
             ? "Request cancelled."
-            : "Please check the balance, network and amount.",
+            : feedback(e,"Please check the balance, network and amount."),
       );
     } finally {
       sign(false);
@@ -815,9 +827,9 @@ export default function Markets({
                       }
                       aria-label={a + " " + tr("Amount")}
                       inputMode="decimal"
-                      placeholder={i ? "—" : "0.00"}
+                      placeholder={i ? "—" : (0).toLocaleString(lang,{minimumFractionDigits:2})}
                       readOnly={i === 1}
-                      value={amounts[i]}
+                      value={i&&amounts[i]?localized(amounts[i],lang):amounts[i]}
                       onChange={(e) => {
                         const v = e.target.value.replace(",", ".");
                         if (
@@ -915,6 +927,12 @@ export default function Markets({
               </div>
             ))}
           </fieldset>
+          {!quote&&insufficient&&<p role="alert" className="inputIssue">{tr("Insufficient tQMS balance").replace("tQMS",pair[0])}</p>}
+          {!quote&&!pool&&estimate&&estimated?.key===estimateKey&&!!Number(amount)&&!hidden&&<div className="liveQuote">
+            <div>1 {pair[0]} ≈ {(Number(estimate)/Number(amount)).toLocaleString(lang,{maximumSignificantDigits:7})} {pair[1]}</div>
+            <div className={effect!==null&&effect>0.03?"inputIssue":""}>{tr("Price impact")} · {effect===null?"—":effect.toLocaleString(lang,{style:"percent",maximumFractionDigits:3})}</div>
+            <div>{tr("Min.")} · {localized(wrapping?estimate:formatUnits(floorLimit(estimated.output,bps),decimals(pair[1])),lang)} {pair[1]}</div>
+          </div>}
           <div className="marketInfo">
             {demo ? (
               <span>{tr("Simulation")}</span>
@@ -1138,7 +1156,7 @@ export default function Markets({
               className="primary"
               onClick={() => action()}
               disabled={
-                (!demo && !!account && !!networkWarning) ||
+                insufficient || (!demo && !!account && !!networkWarning) ||
                 !!pending ||
                 blocked ||
                 busy ||

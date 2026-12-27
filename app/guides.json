@@ -73,12 +73,12 @@
    "Обмен через Qwap"
   ],
   [
-   "Pariteyi seç. Tutar gir veya %25, %50, %75 ya da MAX düğmesini kullan. Tahmini karşılığı incele. Token izni istenirse izin işleminden sonra takası ayrıca onayla.",
-   "Elige el par y el importe o usa 25%, 50%, 75% o MAX. Revisa la estimación. Si se pide permiso, confirma el intercambio por separado después.",
-   "Escolha o par e o valor ou use 25%, 50%, 75% ou MAX. Confira a estimativa. Se houver autorização, confirme a troca separadamente depois.",
-   "选择交易对，输入金额或选择 25%、50%、75% 或 MAX。核对预计到账金额。如需授权，授权后再确认兑换。",
-   "Pilih pasangan dan jumlah atau gunakan 25%, 50%, 75% atau MAX. Periksa estimasi. Setelah izin token, konfirmasi pertukaran secara terpisah.",
-   "Выберите пару и сумму или нажмите 25%, 50%, 75% либо MAX. Проверьте расчёт. После разрешения токена отдельно подтвердите обмен."
+   "Pariteyi seç. Tutar gir veya %25, %50, %75 ya da Tümü düğmesini kullan. Tahmini karşılığı incele. Token izni istenirse izin işleminden sonra takası ayrıca onayla.",
+   "Elige el par y el importe o usa 25%, 50%, 75% o MÁX.. Revisa la estimación. Si se pide permiso, confirma el intercambio por separado después.",
+   "Escolha o par e o valor ou use 25%, 50%, 75% ou MÁX.. Confira a estimativa. Se houver autorização, confirme a troca separadamente depois.",
+   "选择交易对，输入金额或选择 25%、50%、75% 或 全部。核对预计到账金额。如需授权，授权后再确认兑换。",
+   "Pilih pasangan dan jumlah atau gunakan 25%, 50%, 75% atau MAKS. Periksa estimasi. Setelah izin token, konfirmasi pertukaran secara terpisah.",
+   "Выберите пару и сумму или нажмите 25%, 50%, 75% либо МАКС.. Проверьте расчёт. После разрешения токена отдельно подтвердите обмен."
   ],
   [
    "Likidite ekle",

@@ -303,7 +303,7 @@ export async function gasFee(tx: object) {
   const price = await request("eth_gasPrice").catch(() => null);
   return price && gas ? formatUnits(BigInt(gas) * BigInt(price), 18) : "—";
 }
-async function priceImpact(symbols: string[], input: bigint, output: bigint) {
+export async function priceImpact(symbols: string[], input: bigint, output: bigint) {
   let top = input,
     bottom = BigInt(1);
   for (let i = 1; i < symbols.length; i++) {

@@ -110,8 +110,9 @@ async function call(method: string, params: unknown[] = []) {
     redirect: "error",
     signal: AbortSignal.timeout(20000),
   });
-  const data = await response.json();
-  if (!response.ok || data.id !== id || data.error || !("result" in data))
+  const data = await response.json().catch(()=>null);
+  if(data?.id===id&&data.error)throw Object.assign(new Error(data.error.message||"Please try again."),{code:data.error.code,rpcFault:true})
+  if (!response.ok || !data || data.id !== id || !("result" in data))
     throw Error("QMS RPC unavailable");
   return data.result;
 }
@@ -209,11 +210,10 @@ export function provider(
         !gasPrice ||
         gasLimit > BigInt(3000000) ||
         gasLimit < BigInt(21000) ||
-        !Number.isSafeInteger(nonce) ||
-        BigInt(await call("eth_getBalance", [address, "pending"])) <
-          value + gasPrice * gasLimit
-      )
-        throw reject();
+        !Number.isSafeInteger(nonce)
+      ) throw reject();
+      if(BigInt(await call("eth_getBalance",[address,"pending"]))<value+gasPrice*gasLimit)
+        throw Object.assign(Error("Insufficient balance for amount and network fee."),{beforeSigning:true});
       let used = false;
       return await approve(
         {

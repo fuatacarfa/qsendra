@@ -49,6 +49,8 @@ export default function Queue({
   const [selected, select] = useState("");
   const [working, wait] = useState(false);
   const [missing, mark] = useState("");
+  const [checking,setChecking]=useState(true)
+  function recheck(){setChecking(true);update(n=>n+1)}
   const [tick, update] = useState(0);
   useEffect(() => {
     let active = true;
@@ -62,7 +64,7 @@ export default function Queue({
       } catch {
         if (active) setBlock(undefined);
       } finally {
-        running = false;
+        if(active)setChecking(false);running = false;
       }
     }
     poll();
@@ -84,12 +86,12 @@ export default function Queue({
     }, 1000);
     return () => clearInterval(id);
   }, [rows]);
-  const status = health(block?.time || 0);
+  const status = checking?"Checking network…":health(block?.time || 0);
   const age = block
     ? Math.max(0, Math.floor((Date.now() - block.time) / 1000))
     : 0;
   const ago =
-    block && status !== "Active"
+    !checking && block && status !== "Active"
       ? new Intl.RelativeTimeFormat(lang).format(
           age >= 60 ? -Math.floor(age / 60) : -age,
           age >= 60 ? "minute" : "second",
@@ -220,7 +222,7 @@ export default function Queue({
     <div className="queueInner">
       <div className="statusDock">
         <details
-          ref={info}
+          ref={info} onToggle={e=>{if(e.currentTarget.open)recheck()}}
           className="networkState"
           data-state={status}
           onKeyDown={(e) => {
@@ -242,10 +244,10 @@ export default function Queue({
               <Activity size={16} /> QMS Testnet
             </strong>
             <span>
-              {tr(status)} {ago} {block && <b>#{block.height}</b>}
+              {tr(status)} {ago} {!checking&&block && <b>#{block.height}</b>}
             </span>
-            {block && <time>{new Date(block.time).toLocaleString(lang)}</time>}
-            <button onClick={() => update((n) => n + 1)}>
+            {!checking&&block && <time>{new Date(block.time).toLocaleString(lang,{timeZone:"UTC"})} UTC</time>}
+            <button onClick={recheck}>
               <RefreshCw size={14} />
               {tr("Refresh")}
             </button>
@@ -256,7 +258,7 @@ export default function Queue({
             className="queueToggle"
             aria-haspopup="dialog"
             onClick={() => {
-              now(Date.now());
+              recheck();now(Date.now());
               dialog.current?.showModal();
               dialog.current?.querySelector(".queueFeed")?.scrollTo(0, 0);
             }}
@@ -298,12 +300,12 @@ export default function Queue({
               <i />
               QMS Testnet · {tr(status)} {ago && " · " + ago}
             </strong>
-            {block && (
+            {!checking&&block && (
               <small>
-                #{block.height} · {new Date(block.time).toLocaleString(lang)}
+                #{block.height} · {new Date(block.time).toLocaleString(lang,{timeZone:"UTC"})} UTC
               </small>
             )}
-            {(!block || status === "Stalled") && (
+            {!checking&&(!block || status === "Stalled") && (
               <p role="alert">
                 <AlertCircle size={16} />
                 {tr(pause)}
@@ -340,7 +342,7 @@ export default function Queue({
                             (t.legacy ? "Transaction details" : "Send"),
                     )}
                   </strong>
-                  <small>{new Date(t.time).toLocaleString(lang)}</small>
+                  <small>{new Date(t.time).toLocaleString(lang,{timeZone:"UTC"})} UTC</small>
                   {t.status === "Pending" && (
                     <div className="qsBadge">
                       {tr("Elapsed")} ·{" "}
@@ -349,7 +351,7 @@ export default function Queue({
                       {t.expires && (
                         <div>
                           {tr("Deadline")} ·{" "}
-                          {new Date(t.expires * 1000).toLocaleTimeString(lang)}
+                          {new Date(t.expires * 1000).toLocaleTimeString(lang,{timeZone:"UTC"})} UTC
                         </div>
                       )}
                       <div>

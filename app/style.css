@@ -1950,7 +1950,7 @@ html[data-theme="dark"] {
   font-family: "Noto Sans SC";
   src: url("./zh.woff") format("woff");
   font-display: swap;
-  unicode-range: U+2192,U+2194,U+2197,U+2248,U+2605-2606,U+3000-FFFF;
+  unicode-range: U+2605-2606,U+3000-FFFF;
 }
 .reviewHero > svg {
   width: 67%;
@@ -3671,3 +3671,15 @@ img.coinGlyph{clip-path:circle(49.8%);object-fit:cover;flex-shrink:0}
 .app .billMeter details{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
 .app .billMeter summary,.app .partDemo summary{cursor:pointer;font-size:13px;font-weight:600}
 .app .billMeter .surplus{color:var(--blue);font-weight:700}
+.app .language button[lang=zh]{font-family:system-ui,sans-serif}
+.app .sendFunds,.app .firstFunds{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px}
+.app .sendFunds small{font-size:13px;overflow-wrap:anywhere}
+.app .sendFunds button,.app .firstFunds a{padding:9px 14px;border-radius:12px;background:#396df21c;color:var(--blue);font-weight:750}
+.app .firstFunds{padding:12px 14px;border:1px solid #5587f544;border-radius:16px;background:#5587f509;margin-top:12px}
+.app .firstFunds a{display:flex;align-items:center;gap:8px;background:#154de7;color:white}
+.app .inputIssue:not(:empty){display:block;color:#b22534;font-size:14px;line-height:1.5;margin:4px 0}
+html[data-theme=dark] .app .inputIssue:not(:empty){color:#ff9b9b}
+.app .receiverCheck{display:block;margin-top:7px;font-variant-numeric:tabular-nums}
+.app .liveQuote{padding:12px 14px;margin:12px 0;border-radius:14px;background:#608aff10;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+.app .desk section>.line>button{min-width:44px;min-height:44px;display:grid;place-items:center}
+.app .desk :is(small,.coinBox label,.coinBox button){font-size:max(12px,.8rem)}

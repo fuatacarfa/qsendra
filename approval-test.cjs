@@ -105,14 +105,14 @@ const assert = require("node:assert/strict"),
     await p.waitForTimeout(440);
     await input.fill("2,5");
     await p.waitForTimeout(1250);
-    assert.equal(await out.inputValue(), "1.25");
+    assert.equal(await out.inputValue(), "1,25");
     await p.click('.assetFunds [data-percent="100"]');
     assert.equal(await input.inputValue(), "9.99965");
     await p.locator(".desk .tabs button").last().click();
     await p.click('.assetFunds [data-percent="100"]');
-    await p.waitForFunction(() => document.querySelectorAll(".desk input")[1].value === "2.0");
+    await p.waitForFunction(() => document.querySelectorAll(".desk input")[1].value === "2,00");
     assert.equal(await input.inputValue(), "4.0");
-    assert.equal(await out.inputValue(), "2.0");
+    assert.equal(await out.inputValue(), "2,00");
 
     for (let i = 0; i < 3; i+=2) {
       if (i === 2) {

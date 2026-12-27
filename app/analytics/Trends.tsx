@@ -28,11 +28,11 @@ export default function Trends({
     };
   }, []);
   const sum = (a: number[]) => a.reduce((x, y) => x + y, 0),
-    fmt = (n: number) => new Date(n).toLocaleTimeString(lang);
+    fmt = (n: number) => new Date(n).toLocaleTimeString(lang,{timeZone:"UTC"})+" UTC";
   return (
     <div className="qsBadge">
       <strong>
-        {tr("Last successful update")} · {new Date(now).toLocaleString(lang)}
+        {tr("Last successful update")} · {new Date(now).toLocaleString(lang,{timeZone:"UTC"})} UTC
       </strong>
       <div className="trendRow">
         {[1, 7, 30]

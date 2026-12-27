@@ -19,7 +19,7 @@ for (const a of assets) {
     shares[id] = 0n;
     supply[id] = 10n ** 24n;
     for (const t of [a, b].map((s) => (s === "tQMS" ? "WQMS" : s)))
-      pools[id][t] = parseUnits(t === "WBTC" ? "10" : "1000000", decimals(t));
+      pools[id][t] = parseUnits(t === "WBTC" ? "10" : t === "WQMS" ? "2000000" : "1000000", decimals(t));
   }
 }
 function swap(amount, path, apply = false) {

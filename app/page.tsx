@@ -58,7 +58,8 @@ import {
   Star,
 } from "lucide-react";
 import QRCard from "./QRCard";
-import { formatEther, parseEther } from "ethers";
+import {feedback} from "./feedback";
+import { parseUnits,formatUnits,formatEther, parseEther } from "ethers";
 import {
   Tx,
   demo,
@@ -424,6 +425,61 @@ function Dashboard({
   const [receiveAsset,setReceiveAsset]=useState<Asset>("tQMS")
   const draft = useRef("");
   draft.current = JSON.stringify([account,to,amount,sendAsset,page,receive,modal]);
+  const [contactChecked,setContactChecked]=useState(false)
+  const [editingAmount,editAmount]=useState(false)
+  const [formIssue,issue]=useState(""),[previewFee,previewCost]=useState("")
+  const [stableFunds,setStableFunds]=useState("")
+  const sending=!!account&&page==="Overview"&&!modal&&!receive
+  const fundsText=sendAsset==="tQMS"?balance:stableFunds
+  const low="Insufficient tQMS balance"
+  const gasError="Insufficient balance for amount and network fee."
+  function validAddress(v:string){try{return address(v)}catch{return ""}}
+  function inputError(){
+    if(!amount)return ""
+    try{
+      const value=rawAmount(amount,sendAsset)
+      if(fundsText&&value>parseAmount(fundsText))return low
+      if(balance&&parseEther(balance)<=(sendAsset==="tQMS"?value:BigInt(0)))return gasError
+    }catch(e:any){return e.message}
+    return ""
+  }
+  function parseAmount(v:string){return parseUnits(v,sendAsset==="tQMS"?18:6)}
+  const invalid=inputError()
+  const receiverError=to&&!validAddress(to)?"Enter a valid, nonzero wallet address.":to&&validAddress(to)===account?"Choose a different recipient.":""
+  useEffect(()=>{
+    let live=true
+    setStableFunds("")
+    if(sending&&sendAsset!=="tQMS")tokenRead(stables[sendAsset],"balanceOf",[account]).then(([v])=>{if(live)setStableFunds(formatUnits(v,6))}).catch(()=>{})
+    return ()=>{live=false}
+  },[account,sendAsset,sending,balance])
+  async function estimateCost(tx:object){
+    const [gas,price]=await Promise.all([request("eth_estimateGas",[tx]),request("eth_gasPrice")])
+    return (internal?BigInt(gas)*BigInt(12)/BigInt(10):BigInt(gas))*BigInt(price)
+  }
+  useEffect(()=>{
+    issue("");previewCost("")
+    if(!sending||!to||!amount||invalid||receiverError||!fundsText||!balance)return
+    let live=true
+    const id=setTimeout(async()=>{
+      try{
+        const v=rawAmount(amount,sendAsset),native=sendAsset==="tQMS"
+        const cost=await estimateCost({from:account,to:native?to:stables[sendAsset],value:native?"0x"+v.toString(16):"0x0",...(!native?{data:transferData(to,v)}:{})})
+        if(live){previewCost(formatEther(cost));if(cost+(native?v:BigInt(0))>parseEther(balance))issue(gasError)}
+      }catch(e){if(live)issue(feedback(e))}
+    },450)
+    return ()=>{live=false;clearTimeout(id)}
+  },[sending,account,to,amount,sendAsset,balance,fundsText,invalid,receiverError])
+  async function fillAll(){
+    const snapshot=draft.current
+    if(sendAsset!=="tQMS"){setAmount(stableFunds);return}
+    if(!validAddress(to)||receiverError){document.getElementById("recipient")?.focus();issue(receiverError||"Enter a valid, nonzero wallet address.");return}
+    const b=BigInt(await request("eth_getBalance",[account,"latest"]))
+    if(!b){issue(low);return}
+    const fee=await estimateCost({from:account,to,value:"0x1"})
+    if(snapshot!==draft.current)return
+    if(b<=fee){issue(gasError);return}
+    setAmount(formatEther(b-fee))
+  }
   const detail = items.find((t) => t.hash === selected);
   const [incoming, showLink] = useState<ReturnType<typeof payment>>();
   function decode(s: string) {
@@ -613,7 +669,7 @@ function Dashboard({
       local.some((t) => t.status === "Pending") ? 5000 : 12000,
     );
     document.addEventListener("visibilitychange", sync);
-    window.addEventListener("online", sync);
+    window.addEventListener("online", sync);window.addEventListener("focus",sync);
     let older = false,
       fetching = false;
     function updateHistory() {
@@ -656,7 +712,7 @@ function Dashboard({
       alive = false;
       clearInterval(id);
       document.removeEventListener("visibilitychange", sync);
-      window.removeEventListener("online", sync);
+      window.removeEventListener("online", sync);window.removeEventListener("focus",sync);
       clearInterval(polling);
       window.removeEventListener("focus", updateHistory);
     };
@@ -704,11 +760,11 @@ function Dashboard({
         say("A request is already open in your wallet.");
         return;
       }
-      say(
-        Number(e?.code) === 4001
-          ? "Request cancelled."
-          : e?.shortMessage || e?.message?.slice(0, 145) || "Please try again.",
-      );
+      const reason=feedback(e,e?.shortMessage||e?.message?.slice(0,145)||"Please try again.")
+      if(sending&&(fn===send||fn===fillAll)&&Number(e?.code)!==4001){
+        issue(reason)
+        document.getElementById(!amount||invalid?"amount":"recipient")?.focus()
+      }else say(reason)
     } finally {
       lock.current = false;
       wait(false);
@@ -932,19 +988,17 @@ function Dashboard({
       throw Error(
         "An identical transfer is pending. Check Activity before sending again.",
       );
+    const nativeBalance=BigInt(await request("eth_getBalance",[account,"latest"]))
+    if(!token&&value>nativeBalance)throw Error(low)
+    if(nativeBalance<=(token?BigInt(0):value))throw Error(gasError)
     if(token){
       const [balance]=await tokenRead(stables[token],"balanceOf",[account])
       if(balance<value)throw Error("Insufficient balance for amount and network fee.")
     }
     if (!modal) {
       approve(false);
-      const cost =
-        BigInt(await request("eth_estimateGas", [tx])) *
-        BigInt(await request("eth_gasPrice"));
-      if (
-        (token?BigInt(0):value) + cost >
-        BigInt(await request("eth_getBalance", [account, "latest"]))
-      )
+      const cost = await estimateCost(tx)
+      if ((token?BigInt(0):value) + cost > nativeBalance)
         throw Error("Insufficient balance for amount and network fee.");
       if (snapshot !== draft.current)
         throw Error("Details changed. Review again.");
@@ -965,7 +1019,7 @@ function Dashboard({
       report(ticket, hash);
     } catch (e: any) {
       if (
-        [4001, 4100, -32002].includes(Number(e?.code)) ||
+        e?.rpcFault || e?.beforeSigning || [4001, 4100, -32002].includes(Number(e?.code)) ||
         /not been authorized/i.test(e?.message || "")
       )
         throw e;
@@ -1011,6 +1065,7 @@ function Dashboard({
     valid = false;
   }
   function contact(c?: Contact) {
+    setContactChecked(false);
     setAddr(c?.addr || "");
     edit(c?.addr || "");
     setName(c?.name || "");
@@ -1108,7 +1163,7 @@ function Dashboard({
             spellCheck={false}
             inputMode="decimal"
             maxLength={60}
-            placeholder="0.00"
+            placeholder={(0).toLocaleString(lang,{minimumFractionDigits:2})}
             value={receiveAmount}
             onChange={(e) => setReceiveAmount(e.target.value.replace(",", "."))}
           />
@@ -1406,7 +1461,7 @@ function Dashboard({
           <nav>
             {["Overview", "Activity", "Contacts", "Portfolio"].map((n) => (
               <button
-                data-page={n}
+                data-page={n} aria-current={page===n?"page":undefined}
                 className={page === n ? "active" : ""}
                 key={n}
                 onClick={() => {
@@ -1598,6 +1653,10 @@ function Dashboard({
                     <Copy />
                   </button>
                 </div>
+                {!demo&&!hidden&&balance&&parseEther(balance)===BigInt(0)&&<div className="firstFunds">
+                  <a href="https://faucet.testnet.qms.finance/" target="_blank" rel="noreferrer">{tr("Get test tokens")} <ExternalLink size={16}/></a>
+                  <button onClick={()=>copy(account)}>{tr("Copy address")}</button>
+                </div>}
                 <div className="actions">
                   <button
                     onClick={() => {
@@ -1723,13 +1782,16 @@ function Dashboard({
                         autoCorrect="off"
                         autoCapitalize="none"
                         spellCheck={false}
-                        id="amount"
+                        id="amount" aria-invalid={!!invalid} aria-describedby="sendIssue"
                         inputMode="decimal"
-                        placeholder="0.00"
+                        placeholder={(0).toLocaleString(lang,{minimumFractionDigits:2})}
                         maxLength={60}
-                        value={amount}
+                        value={editingAmount?amount:amount.replace(".",(1.1).toLocaleString(lang)[1])}
+                        onFocus={()=>editAmount(true)} onBlur={()=>editAmount(false)}
                         onChange={(e) => {
-                          setAmount(e.target.value.replace(",", "."));
+                          const v=e.target.value.replace(",",".")
+                          if(!/^\d{0,40}(\.\d*)?$/.test(v)||(v.split(".")[1]?.length||0)>(sendAsset==="tQMS"?18:6))return
+                          setAmount(v);
                           setFee("");
                         }}
                       />
@@ -1737,6 +1799,9 @@ function Dashboard({
                         {["tQMS","USDT","USDC"].map(s=><option key={s}>{s}</option>)}
                       </select>
                     </div>
+                    <div className="sendFunds"><small>{tr("Available balance")} · {hidden?"••••":fundsText?display(fundsText,lang):"—"} {sendAsset}</small>
+                    <button type="button" disabled={busy||!fundsText||hidden} onClick={()=>run(fillAll)}>{tr("MAX")}</button></div>
+                    <div id="sendIssue" className="inputIssue" role="status">{invalid===low?tr(low).replace("tQMS",sendAsset):tr(invalid||(!receiverError&&formIssue!=="Enter a valid, nonzero wallet address."?formIssue:""))}</div>
                     <div
                       ref={recipientBox}
                       className="recipientBox"
@@ -1756,7 +1821,7 @@ function Dashboard({
                           autoCorrect="off"
                           autoCapitalize="none"
                           spellCheck={false}
-                          id="recipient"
+                          id="recipient" aria-invalid={!!receiverError} aria-describedby="receiverIssue"
                           onFocus={() => chooseContact(contacts.length > 0)}
                           onClick={() => chooseContact(contacts.length > 0)}
                           onKeyDown={(e) => {
@@ -1808,6 +1873,8 @@ function Dashboard({
                           <ScanLine />
                         </button>
                       </div>
+                      <div className="inputIssue" id="receiverIssue" role="status">{tr(receiverError||(formIssue==="Enter a valid, nonzero wallet address."?formIssue:""))}</div>
+                      {to&&!receiverError&&<small className="receiverCheck">{short(to)}</small>}
                       {choosing && (
                         <div
                           className="contactPicker"
@@ -1851,12 +1918,15 @@ function Dashboard({
                     </div>
                     <div className="line">
                       <span>{tr("Network fee")}</span>
-                      {fee || "—"} tQMS
+                      {previewFee?display(previewFee,lang):"—"} tQMS
                     </div>
+                    {previewFee&&amount&&!invalid&&<div className="line"><span>{tr("Estimated total")}</span>
+                      <strong>{sendAsset==="tQMS"?display(formatEther(parseEther(amount)+parseEther(previewFee)),lang)+" tQMS":display(amount,lang)+" "+sendAsset+" + "+display(previewFee,lang)+" tQMS"}</strong>
+                    </div>}
                     <button
                       className="primary"
-                      disabled={busy}
-                      onClick={() => run(send)}
+                      disabled={busy||!!invalid||!!receiverError||formIssue===gasError}
+                      onClick={() => {if(!amount||!to){issue(!amount?"Enter a positive amount with up to 18 decimal places.":"Enter a valid, nonzero wallet address.");document.getElementById(!amount?"amount":"recipient")?.focus();return}run(send)}}
                     >
                       {busy ? tr("Please wait…") : tr(primary)}
                       <ArrowRight />
@@ -1929,12 +1999,12 @@ function Dashboard({
                 {tr("Add contact")}
               </button>
             </div>
-            <p>
+            {!contacts.length&&!demo?<p>{tr("No contacts yet. Contacts stay on this device.")}</p>:<p>
               {demo
                 ? tr("In this session for")
                 : tr("Saved on this device for")}{" "}
               {short(account)}.
-            </p>
+            </p>}
             {contactRows}
           </section>
         )}
@@ -2366,10 +2436,10 @@ function Dashboard({
                 autoCapitalize="none"
                 spellCheck={false}
                 maxLength={35}
-                value={name}
+                id="personName" value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-            </label>
+            {contactChecked&&!name.trim()&&<small className="inputIssue">{tr("Enter a name.")}</small>}</label>
             <label>
               {tr("Wallet address")}
               <input
@@ -2377,14 +2447,16 @@ function Dashboard({
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                value={addr}
+                id="personAddress" value={addr}
                 onChange={(e) => setAddr(e.target.value.trim())}
               />
-            </label>
+            {contactChecked&&!validAddress(addr)&&<small className="inputIssue">{tr("Enter a valid, nonzero wallet address.")}</small>}</label>
             <button
               className="primary"
               onClick={() =>
                 run(async () => {
+                  setContactChecked(true)
+                  if(!name.trim()||!validAddress(addr)){document.getElementById(!name.trim()?"personName":"personAddress")?.focus();return}
                   const a = address(addr);
                   if (
                     !name.trim() ||
@@ -2488,12 +2560,12 @@ function Dashboard({
             <div className="summary">
               <div className="line">
                 <small>{tr("Estimated fee")}</small>
-                <span>{fee} tQMS</span>
+                <span>{display(fee,lang)} tQMS</span>
               </div>
               <div className="line">
                 <strong>{tr("Estimated total")}</strong>
                 <strong>
-                  {sendAsset==="tQMS"?formatEther(units(amount)+parseEther(fee))+" tQMS":amount+" "+sendAsset+" + "+fee+" tQMS"}
+                  {sendAsset==="tQMS"?display(formatEther(units(amount)+parseEther(fee)),lang)+" tQMS":display(amount,lang)+" "+sendAsset+" + "+display(fee,lang)+" tQMS"}
                 </strong>
               </div>
             </div>

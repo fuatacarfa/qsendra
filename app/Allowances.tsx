@@ -1,3 +1,4 @@
+import {feedback} from "./feedback";
 import { useState, useRef, useEffect } from "react";
 import { formatUnits } from "ethers";
 import { read, router, abi, tokens, pools, decimals, gasFee } from "./qwap";
@@ -118,7 +119,7 @@ export default function Allowances({
       say("Pending");
     } catch (e: any) {
       if (Number(e.code) === 4100) stop();
-      say(Number(e.code) === 4001 ? "Request cancelled." : "Data unavailable");
+      say(feedback(e,"Data unavailable"));
     } finally {
       wait(false);
     }
