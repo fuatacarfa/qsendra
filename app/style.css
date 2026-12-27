@@ -3913,3 +3913,30 @@ html[data-theme=dark] .app .inputIssue:not(:empty){color:#ff9b9b}
  .app .signedIn .appHeader .queueBar .simulationBadge a{font-size:11px;gap:4px}
  html:lang(ru) .app .signedIn .appHeader .modeBar .markets>button svg{display:none}
 }
+
+/* Keep the animated artwork inside a single rounded edge. */
+.card:has(> .sig), .reviewHero {
+  overflow: clip;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+  max-width: 100%;
+  min-width: 0;
+}
+.card:has(> .sig)::before { border-radius: inherit; }
+.card > .sig { display: grid; place-items: center; }
+.app .walletPanel .walletCard {
+  flex: none;
+  height: auto;
+  padding: 20px clamp(14px, 5%, 24px);
+}
+.walletCard.card .money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+  min-width: 0;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.walletCard.card .money.longBalance { font-size: clamp(14px, 6.1cqi, 26px); }
+.walletCard.card .money em { letter-spacing: normal; white-space: nowrap; }

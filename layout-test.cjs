@@ -11,7 +11,7 @@ const { chromium } = require("playwright"),
     const issues = [];
     p.on("pageerror", (e) => issues.push(e.message));
     const base = process.env.APP_URL;
-    const widths = [320, 390, 482, 768, 1024, 1440];
+    const widths = [320, 390, 482, 521, 768, 1024, 1440];
     async function scan(name) {
       for (const width of widths) {
         await p.setViewportSize({ width, height: 880 });
@@ -47,6 +47,8 @@ const { chromium } = require("playwright"),
               e.matches(".card") &&
               boxes.some(
                 (r) =>
+                  r.left < e.getBoundingClientRect().left - 1 ||
+                  r.top < e.getBoundingClientRect().top - 1 ||
                   r.bottom > e.getBoundingClientRect().bottom + 1 ||
                   r.right > e.getBoundingClientRect().right + 1,
               )
@@ -82,6 +84,13 @@ const { chromium } = require("playwright"),
         n.classList.add("longBalance");
       });
       await scan(lang + " wallet");
+      await p.evaluate(() => {
+        document.documentElement.dataset.theme = "dark";
+        document.querySelector(".walletCard .money").firstChild.textContent =
+          "123456789012345678901234567890.123456789012345678";
+      });
+      await scan(lang + " wallet dark");
+      await p.evaluate(() => { document.documentElement.dataset.theme = "light"; });
       await p.keyboard.press("Escape");
       for (const i of [0, 1]) {
         await p.locator(".markets > button").nth(i).click();

@@ -1,4 +1,4 @@
-# Qsendra · 2.0 Beta 7.1
+# Qsendra · 2.0 Beta 7.2
 
 [Testnet analytics](https://qsendra.vercel.app/analytics) · [Try the wallet-free simulation](https://qsendra.vercel.app/demo) · [User guide](https://qsendra.vercel.app/docs) · [Security](SECURITY.md)
 
